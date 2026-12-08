@@ -22,3 +22,16 @@ npm run build    # static site in dist/ (upload anywhere: Vercel, Netlify, any h
 
 Anything in `[brackets]` is a placeholder waiting for your real info.
 The contact form opens the visitor's mail app addressed to `CONTACT.email`.
+
+## Live site
+
+https://abu-portfolio-ten.vercel.app (Vercel project `abu-portfolio`)
+
+## Adding work without slowing the site down
+
+- **Videos (editing, AI ads):** upload the full video to YouTube (unlisted is fine) or Vimeo and paste the link as `video`.
+  The site then streams it from YouTube/Vimeo only when someone taps play, and shows YouTube's own thumbnail.
+  Only put short clips (under ~10 MB, compressed MP4) in `public/work/`.
+- **Thumbnails:** JPG or WebP, about 900 px on the long side, under 200 KB.
+- **Websites & apps / automations:** a screenshot as `thumb` and the live site, app store page or a demo video as `link`/`video`.
+- Every thumbnail loads lazily, so a long grid does not slow the first screen.
