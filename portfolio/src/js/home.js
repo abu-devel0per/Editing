@@ -44,13 +44,17 @@ async function typeLoop() {
     setInterval(() => { wi = (wi + 1) % 4; show(wi); tw.textContent = WORDS[wi].t; }, 4000);
     return;
   }
+  tw.style.transition = 'opacity .35s ease';
   for (;;) {
+    // new verb lights up and its line starts typing on the same frame
+    tw.textContent = ''; tw.style.opacity = '1';
     show(wi);
     const t = WORDS[wi].t;
-    for (let n = 0; n <= t.length; n++) { tw.textContent = t.slice(0, n); await sleep(28 + Math.random() * 30); }
-    await sleep(1900);
-    for (let n = t.length; n >= 0; n -= 2) { tw.textContent = t.slice(0, n); await sleep(12); }
-    await sleep(250);
+    for (let n = 1; n <= t.length; n++) { tw.textContent = t.slice(0, n); await sleep(t[n - 1] === ' ' ? 34 : 20 + Math.random() * 14); }
+    await sleep(1700);
+    // line fades out (no backspacing), then the next one comes in
+    tw.style.opacity = '0';
+    await sleep(380);
     wi = (wi + 1) % WORDS.length;
   }
 }
@@ -96,20 +100,39 @@ document.querySelectorAll('.svc').forEach(svc => {
 const draw = document.querySelector('.proc .draw');
 if (draw && !reduced) gsap.to(draw, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.proc', start: 'top 75%', end: 'bottom 60%', scrub: true } });
 const tags = [...document.querySelectorAll('.tagcard')];
-const st = tags.map(t => ({ el: t, base: +t.dataset.rot || 0, a: 0, v: 0 }));
-st.forEach(s => (s.el.style.transform = `rotate(${s.base}deg)`));
+// each card: intro offset (x, y, r, s, o) driven by scroll, plus a spring swing (a, v) driven by scroll speed
+const st = tags.map(t => ({ el: t, base: +t.dataset.rot || 0, a: 0, v: 0, x: 0, y: 0, r: 0, s: 1, o: 1 }));
+const paint = s => {
+  s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.base + s.r + s.a}deg) scale(${s.s})`;
+  s.el.style.opacity = s.o;
+};
+st.forEach(paint);
 if (!reduced) {
+  // intro: cards are thrown in from below and land on their pins as the section scrolls in
+  mm.add('(min-width: 981px)', () => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.proc', start: 'top 92%', end: 'top 20%', scrub: 0.8 } });
+    st.forEach((s, i) => tl.fromTo(s,
+      { x: (1.5 - i) * 90, y: 360, r: i % 2 ? 38 : -38, s: 0.72, o: 0 },
+      { x: 0, y: 0, r: 0, s: 1, o: 1, ease: 'back.out(1.4)', duration: 1 }, i * 0.32));
+  });
+  mm.add('(max-width: 980px)', () => {
+    st.forEach((s, i) => gsap.fromTo(s,
+      { x: (i % 2 ? 1 : -1) * innerWidth * 0.7, y: 40, r: i % 2 ? 26 : -26, s: 0.9, o: 0 },
+      { x: 0, y: 0, r: 0, s: 1, o: 1, ease: 'back.out(1.2)', scrollTrigger: { trigger: s.el, start: 'top 100%', end: 'top 60%', scrub: 0.6 } }));
+  });
+
   let vel = 0;
   if (lenis) lenis.on('scroll', e => { vel = e.velocity; });
   gsap.ticker.add(() => {
     st.forEach((s, i) => {
       const f = -vel * (0.08 + i * 0.015);
       s.v += (f - s.a) * 0.06; s.v *= 0.86; s.a += s.v;
-      s.el.style.transform = `rotate(${s.base + s.a}deg)`;
+      paint(s);
     });
     vel *= 0.9;
   });
-  tags.forEach(t => t.addEventListener('pointerenter', () => { const s = st.find(x => x.el === t); s.v += 2.2; }));
+  const kick = t => { const s = st.find(x => x.el === t); s.v += 2.6; };
+  tags.forEach(t => { t.addEventListener('pointerenter', () => kick(t)); t.addEventListener('pointerdown', () => kick(t)); });
 }
 
 /* ================================================================ contact form */

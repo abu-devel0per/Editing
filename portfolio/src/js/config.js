@@ -1,11 +1,9 @@
 // Edit these to your real details. They are used on every page.
 export const CONTACT = {
-  email: 'you@yourdomain.com',        // [your email]
-  whatsapp: '',                       // e.g. '919876543210' (country code, no +). Leave '' to hide.
-  whatsappLabel: '[+00 00000 00000]',
-  instagram: 'https://instagram.com/', // [your Instagram link]
-  instagramHandle: '[@handle]',
-  linkedin: 'https://linkedin.com/',   // [your LinkedIn link]
+  email: 'abudigitalworks@gmail.com',
+  whatsapp: '919585744477',           // country code + number, no + or spaces
+  whatsappText: 'Hi Abu, I saw your portfolio and have a project in mind.',
+  instagramUser: '',                  // [your Instagram username, without @] -> opens a DM to you
 };
 
 export const SERVICES = [

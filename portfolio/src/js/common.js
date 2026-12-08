@@ -106,15 +106,41 @@ export function initCursor() {
   if (!cur || !finePointer) return { setGrab() {} };
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
   window.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; }, { passive: true });
+
+  // liquid trail: a chain of dots merged by an SVG "goo" filter, so it stretches and drips as it moves
+  const N = reduced ? 1 : 18;
+  const liq = document.createElement('div');
+  liq.className = 'liquid';
+  liq.setAttribute('aria-hidden', 'true');
+  liq.innerHTML = `<svg width="0" height="0" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12"/></filter></svg>` + '<i></i>'.repeat(N);
+  document.body.appendChild(liq);
+  const dots = [...liq.querySelectorAll('i')].map((el, i) => {
+    const r = 30 - i * 1.3;                // head 30px, tail ~8px
+    el.style.width = el.style.height = `${r}px`;
+    return { el, r, x, y };
+  });
+  let hidden = false;
+  document.addEventListener('pointerleave', () => liq.classList.add('off'));
+  document.addEventListener('pointerenter', () => !hidden && liq.classList.remove('off'));
+
   gsap.ticker.add(() => {
     cx += (x - cx) * 0.22; cy += (y - cy) * 0.22;
     cur.style.transform = `translate(${cx}px, ${cy}px)`;
+    let px = x, py = y;
+    const dr = gsap.ticker.deltaRatio(60); // same feel at any frame rate
+    dots.forEach((d, i) => {
+      const k = 1 - Math.pow(1 - (i === 0 ? 0.4 : 0.6), dr); // each dot chases the one before it
+      d.x += (px - d.x) * k; d.y += (py - d.y) * k;
+      d.el.style.transform = `translate(${d.x - d.r / 2}px, ${d.y - d.r / 2}px)`;
+      px = d.x; py = d.y;
+    });
   });
+  const setHide = on => { hidden = on; liq.classList.toggle('off', on); };
   const sel = 'a, button, label, input, textarea, .tile';
-  document.addEventListener('pointerover', e => { if (e.target.closest(sel)) cur.classList.add('big'); });
-  document.addEventListener('pointerout', e => { if (e.target.closest(sel)) cur.classList.remove('big'); });
+  document.addEventListener('pointerover', e => { if (e.target.closest(sel)) { cur.classList.add('big'); setHide(true); } });
+  document.addEventListener('pointerout', e => { if (e.target.closest(sel)) { cur.classList.remove('big'); setHide(false); } });
   document.addEventListener('pointerdown', () => gsap.to(cur, { scale: 0.8, duration: 0.15, yoyo: true, repeat: 1 }));
-  return { setGrab(on) { cur.classList.toggle('grab', on); document.body.style.cursor = on ? 'grab' : ''; } };
+  return { setGrab(on) { cur.classList.toggle('grab', on); setHide(on); document.body.style.cursor = on ? 'grab' : ''; } };
 }
 
 export function initMagnetic() {
@@ -133,16 +159,13 @@ export function initMagnetic() {
 
 /* ---------- contact details from config */
 export function fillContacts() {
-  document.querySelectorAll('[data-contact]').forEach(a => {
-    const k = a.dataset.contact, span = a.querySelector('span');
-    if (k === 'email') { a.href = `mailto:${CONTACT.email}`; span.textContent = CONTACT.email; }
-    if (k === 'whatsapp') {
-      if (CONTACT.whatsapp) a.href = `https://wa.me/${CONTACT.whatsapp}`; else a.removeAttribute('href');
-      span.textContent = CONTACT.whatsappLabel;
-    }
-    if (k === 'instagram') { a.href = CONTACT.instagram; span.textContent = CONTACT.instagramHandle; }
-    if (k === 'linkedin') { a.href = CONTACT.linkedin; }
-  });
+  const links = {
+    email: `mailto:${CONTACT.email}?subject=${encodeURIComponent('Project enquiry')}`,
+    whatsapp: `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(CONTACT.whatsappText)}`,
+    // ig.me/m/<user> opens the visitor's Instagram straight into a DM with you
+    instagram: CONTACT.instagramUser ? `https://ig.me/m/${CONTACT.instagramUser}` : 'https://www.instagram.com/direct/inbox/',
+  };
+  document.querySelectorAll('[data-contact]').forEach(a => { if (links[a.dataset.contact]) a.href = links[a.dataset.contact]; });
   document.querySelectorAll('.year').forEach(y => (y.textContent = new Date().getFullYear()));
 }
 
