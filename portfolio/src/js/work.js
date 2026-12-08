@@ -27,7 +27,10 @@ const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-h
 const openIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const grid = document.querySelector('.grid');
 grid.innerHTML = page.projects.map((p, i) => {
-  const media = p.thumb ? `<img src="${p.thumb}" alt="" loading="lazy">` : `<span class="ph" style="background:linear-gradient(160deg,${hues[i % hues.length]})"></span>`;
+  // no thumb but a YouTube link? use YouTube's own thumbnail
+  const ytId = typeof p.video === 'string' && (p.video.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || [])[1];
+  const thumb = p.thumb || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '');
+  const media = thumb ? `<img src="${thumb}" alt="" loading="lazy" decoding="async">` : `<span class="ph" style="background:linear-gradient(160deg,${hues[i % hues.length]})"></span>`;
   const icon = p.video ? play : openIc;
   const hint = p.placeholder ? `<span class="up">${p.video ? 'Your video goes here' : 'Your project goes here'}</span>` : '';
   const inner = `<div class="th">${media}<span class="fmt">${p.format}</span><span class="pl">${icon}</span>${hint}</div><h3>${p.title}</h3><p>${p.client}</p>`;
@@ -53,7 +56,7 @@ function embed(url) {
   if (yt) return `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`;
   const vm = url.match(/vimeo\.com\/(\d+)/);
   if (vm) return `<iframe src="https://player.vimeo.com/video/${vm[1]}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`;
-  return `<video src="${url}" controls autoplay playsinline></video>`;
+  return `<video src="${url}" controls autoplay playsinline preload="metadata"></video>`;
 }
 let lastFocus = null;
 grid.addEventListener('click', e => {
