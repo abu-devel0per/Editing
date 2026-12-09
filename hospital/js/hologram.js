@@ -40,26 +40,46 @@
     }
   }
 
-  // sample the cut-out photo -> points with depth from a volumetric bulge
+  // sample the cut-out photo -> a volumetric scan:
+  // depth from a distance transform of the real silhouette (so aorta, vessels and
+  // ventricles keep their own rounded volume), bright lines from luminance edges
+  // (coronary arteries, chamber borders) and a crisp outer rim.
   function fromImage(img) {
-    const sw = coarse ? 140 : 190, sh = Math.round(sw * img.naturalHeight / img.naturalWidth);
+    const sw = coarse ? 180 : 250, sh = Math.round(sw * img.naturalHeight / img.naturalWidth);
     const c = document.createElement('canvas'); c.width = sw; c.height = sh;
     const x = c.getContext('2d'); x.drawImage(img, 0, 0, sw, sh);
-    const d = x.getImageData(0, 0, sw, sh).data;
-    const pts = [], step = 2, half = Math.max(sw, sh) / 2;
-    let cx = 0, cy = 0, n = 0;
-    for (let y = 0; y < sh; y += step) for (let xx = 0; xx < sw; xx += step) if (d[(y*sw+xx)*4+3] > 140) { cx += xx; cy += y; n++; }
-    cx /= n; cy /= n;
-    for (let y = 0; y < sh; y += step) for (let xx = 0; xx < sw; xx += step) {
-      const i = (y * sw + xx) * 4; if (d[i+3] <= 140) continue;
-      let lum = Math.pow((d[i] * .3 + d[i+1] * .55 + d[i+2] * .15) / 255, 1.3);
-      const a = (o) => d[o * 4 + 3] || 0, e = y * sw + xx;
-      if (a(e - 3) < 90 || a(e + 3) < 90 || a(e - 3 * sw) < 90 || a(e + 3 * sw) < 90) lum = 1.15;   // bright silhouette rim
-      const nx = (xx - cx + (Math.random() - .5) * step) / half, ny = (y - cy + (Math.random() - .5) * step) / half;
-      const r2 = (nx / .62) ** 2 + (ny / .9) ** 2;
-      const bulge = Math.sqrt(Math.max(0, 1 - Math.min(r2, 1))) * .42 + .03;
-      pts.push(nx, ny, bulge, lum);
-      if ((xx + y) % 4 === 0) pts.push(nx, ny, -bulge * .9, lum * .55);   // back shell
+    const d = x.getImageData(0, 0, sw, sh).data, n = sw * sh;
+    const M = new Uint8Array(n), Lu = new Float32Array(n), D = new Float32Array(n);
+    for (let i = 0; i < n; i++) { M[i] = d[i*4+3] > 140 ? 1 : 0; Lu[i] = (d[i*4] * .3 + d[i*4+1] * .55 + d[i*4+2] * .15) / 255; D[i] = M[i] ? 1e6 : 0; }
+    // chamfer distance transform (two passes)
+    for (let y = 0; y < sh; y++) for (let xx = 0; xx < sw; xx++) { const i = y*sw+xx; if (!M[i]) continue;
+      if (xx > 0) D[i] = Math.min(D[i], D[i-1] + 1); if (y > 0) D[i] = Math.min(D[i], D[i-sw] + 1);
+      if (xx > 0 && y > 0) D[i] = Math.min(D[i], D[i-sw-1] + 1.41); if (xx < sw-1 && y > 0) D[i] = Math.min(D[i], D[i-sw+1] + 1.41);
+      if (xx === 0 || y === 0 || xx === sw-1 || y === sh-1) D[i] = 1; }
+    let maxD = 1;
+    for (let y = sh-1; y >= 0; y--) for (let xx = sw-1; xx >= 0; xx--) { const i = y*sw+xx; if (!M[i]) continue;
+      if (xx < sw-1) D[i] = Math.min(D[i], D[i+1] + 1); if (y < sh-1) D[i] = Math.min(D[i], D[i+sw] + 1);
+      if (xx < sw-1 && y < sh-1) D[i] = Math.min(D[i], D[i+sw+1] + 1.41); if (xx > 0 && y < sh-1) D[i] = Math.min(D[i], D[i+sw-1] + 1.41);
+      if (D[i] > maxD) maxD = D[i]; }
+    let cx = 0, cy = 0, cnt = 0;
+    for (let i = 0; i < n; i++) if (M[i]) { cx += i % sw; cy += (i / sw) | 0; cnt++; }
+    cx /= cnt; cy /= cnt;
+    const half = Math.max(sw, sh) / 2, pts = [], step = 2;
+    for (let y = 1; y < sh - 1; y += step) for (let xx = 1; xx < sw - 1; xx += step) {
+      const i = y * sw + xx; if (!M[i]) continue;
+      // sobel on luminance -> internal structure lines
+      const g = (o) => Lu[o];
+      const gx = g(i-sw+1) + 2*g(i+1) + g(i+sw+1) - g(i-sw-1) - 2*g(i-1) - g(i+sw-1);
+      const gy = g(i+sw-1) + 2*g(i+sw) + g(i+sw+1) - g(i-sw-1) - 2*g(i-sw) - g(i-sw+1);
+      const edge = Math.min(1, Math.hypot(gx, gy) * 1.6);
+      const t = D[i] / maxD, depth = Math.sqrt(t) * .34 + .02;
+      let lum = .28 + .5 * Math.pow(Lu[i], 1.4);
+      if (edge > .32 && D[i] > 2.5) lum = .8 + edge * .4;   // vessels, chamber borders
+      if (D[i] < 2.2) lum = 1.2;                              // silhouette rim
+      const jx = (Math.random() - .5) * step * .8, jy = (Math.random() - .5) * step * .8;
+      const nx = (xx - cx + jx) / half, ny = (y - cy + jy) / half;
+      pts.push(nx, ny, depth, lum);
+      if (((xx + y) >> 1) % 3 === 0) pts.push(nx, ny, -depth * .85, lum * .45);   // back shell
     }
     return pts;
   }
@@ -90,8 +110,8 @@
     if (!visible || !N) return;
     const t = now - t0;
     const idle = now - lastMove > 2200;
-    auto = reduce ? 0 : Math.sin(t / 2600) * .55;
-    const ty = Math.max(-.85, Math.min(.85, (idle ? auto : tYaw) + scrollYaw)); yaw += (ty - yaw) * 0.06;
+    auto = reduce ? 0 : Math.sin(t / 2600) * .4;
+    const ty = Math.max(-.6, Math.min(.6, (idle ? auto : tYaw) + scrollYaw)); yaw += (ty - yaw) * 0.06;
     pitch += ((idle ? Math.sin(t / 2400) * .12 : tPitch) - pitch) * 0.06;
     const b = reduce ? 0 : beat(t), sc = S * (1 + b * 0.045);
     if (bpmEl && !reduce && (t % 2000) < 17) bpmEl.textContent = 70 + Math.round(Math.random() * 4);
@@ -127,7 +147,7 @@
     const alphas = [.4, .55, .7, .85];
     for (let bk = 0; bk < 4; bk++) {
       const arr = buckets[bk]; ctx.fillStyle = COLS[bk] + (alphas[bk] * flick).toFixed(3) + ')';
-      for (let j = 0; j < arr.length; j += 3) { const s = 1.5 * arr[j+2]; ctx.fillRect(arr[j], arr[j+1], s, s); }
+      for (let j = 0; j < arr.length; j += 3) { const s = 1.25 * arr[j+2]; ctx.fillRect(arr[j], arr[j+1], s, s); }
     }
     // orbit rings
     const ra = reduce ? 0 : t / 4000;
@@ -161,7 +181,7 @@
   new IntersectionObserver(es => es.forEach(en => visible = en.isIntersecting), { rootMargin: '100px' }).observe(canvas);
   addEventListener('resize', resize);
 
-  window.holoHeart = { setScroll(p) { scrollYaw = (p - .5) * 1.0; }, pulse() { shock = 1; shockX = W/2; shockY = H/2; } };
+  window.holoHeart = { setScroll(p) { scrollYaw = (p - .5) * .7; }, pulse() { shock = 1; shockX = W/2; shockY = H/2; } };
 
   resize();
   const img = new Image();

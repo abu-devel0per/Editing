@@ -52,7 +52,7 @@ html.has-cursor input,html.has-cursor textarea,html.has-cursor select{cursor:tex
 .nav .sp{flex:1}
 .navcta{display:flex;align-items:center;gap:8px}
 .pill{font-size:14px;font-weight:500;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);text-decoration:none}
-.menu-btn{display:none;background:#fff;border:1px solid var(--line);flex-direction:column;gap:5px}
+.menu-btn{display:none;background:#fff;border:1px solid var(--line);flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0}
 .menu-btn span{display:block;width:16px;height:1.6px;background:var(--ink);transition:transform .3s}
 .menu-btn[aria-expanded=true] span:first-child{transform:translateY(3.3px) rotate(45deg)}.menu-btn[aria-expanded=true] span:last-child{transform:translateY(-3.3px) rotate(-45deg)}
 .hcopy{position:relative;z-index:4;padding:clamp(40px,7vh,80px) 56px 0;max-width:640px}
@@ -163,7 +163,7 @@ html.has-cursor input,html.has-cursor textarea,html.has-cursor select{cursor:tex
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ct-form .btn{justify-self:start;margin-top:6px}
 .form-msg{font-size:14px;font-weight:500;color:var(--red);min-height:1.4em}
-footer{display:flex;justify-content:space-between;padding:30px 56px 110px;font-size:13px;color:var(--grey);flex-wrap:wrap;gap:10px}
+footer{display:flex;justify-content:space-between;padding:28px 56px 40px;font-size:13px;color:var(--grey);flex-wrap:wrap;gap:10px}
 footer a{text-decoration:none}
 
 /* dock + sheet */
@@ -205,13 +205,13 @@ html.js .rv{transform:translateY(28px)}
  .holo{width:min(92vw,420px);top:46%}
  .holo-tip{bottom:0}
  .co{position:static;max-width:none}.c3,.c4{order:3}.co p{font-size:13px;margin-left:0}.co a{margin-left:0}.co h3{font-size:15px}
- .when-in{height:auto;min-height:0;padding:60px 0 120px}
+ .when-in{height:auto;min-height:0;padding:60px 0 28vw}
  .when .hd{flex-direction:column;align-items:start;padding:0 20px 28px;gap:14px}
- .row-wrap{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.row-wrap::-webkit-scrollbar{display:none}
+ .row-wrap{padding-block:8px 24px;position:relative;z-index:2;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.row-wrap::-webkit-scrollbar{display:none}
  .row{padding:0 20px}.wc{width:240px;min-height:220px;scroll-snap-align:start}
- .wm{font-size:34vw;bottom:10px}
+ .wm{font-size:34vw;bottom:-4vw;z-index:0}
  .contact{grid-template-columns:1fr;padding:80px 20px 40px;gap:36px}.ct-form{padding:22px}.f2{grid-template-columns:1fr}
- footer{padding:24px 20px 150px}
+ footer{padding:20px 20px 28px;flex-direction:column;gap:6px}
  .dock{left:10px;right:10px;bottom:10px;transform:translateY(170%);border-radius:26px;padding:12px;gap:12px}.dock.show{transform:none}
  .dock p{font-size:13px}.dock .btn{padding:12px 12px 12px 18px;font-size:14px;white-space:nowrap}.dock .btn i{display:none}
  .dk-l .ic{width:36px;height:36px}

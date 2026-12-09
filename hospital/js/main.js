@@ -100,7 +100,8 @@
   function bars() {
     const past = hero.getBoundingClientRect().bottom < 60;
     const atContact = contact.getBoundingClientRect().top < innerHeight * .75;
-    topbar.classList.toggle('show', past); dock.classList.toggle('show', past && !atContact);
+    const tr = $('#technology').getBoundingClientRect(), inTech = innerWidth <= 760 && tr.top < innerHeight * .6 && tr.bottom > innerHeight * .4;
+    topbar.classList.toggle('show', past); dock.classList.toggle('show', past && !atContact && !inTech);
     const h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
   }
   addEventListener('scroll', bars, { passive: true }); bars();
@@ -128,7 +129,7 @@
 
     // generic reveals
     $$('.rv').filter(el => !el.closest('.hero')).forEach(el => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
-    gsap.from('.wc', { y: 60, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: '.when', start: 'top 70%' } });
+    if (innerWidth > 760) gsap.from('.wc', { y: 60, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: '.when', start: 'top 70%' } });
   }
 
   // fan spreads open as it scrolls into view
