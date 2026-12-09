@@ -23,7 +23,7 @@
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     canvas.width = W * DPR; canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    S = Math.min(W, H) * 0.36;
+    S = Math.min(W, H) * (W < 520 ? 0.4 : 0.35);
   }
 
   function build(pts) {
@@ -120,7 +120,7 @@
     ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const cx = W / 2, cy = H * 0.5, f = 3.2;
+    const cx = W / 2, cy = H * (W < 520 ? 0.5 : 0.47), f = 3.2;
     const scan = reduce ? -9 : ((t / 2600) % 1.4) * 2.4 - 1.2;              // scanning band in model space
     const R = Math.min(W, H) * (coarse ? .2 : .16), R2 = R * R;
     for (let k = 0; k < 4; k++) buckets[k].length = 0;
