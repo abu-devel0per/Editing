@@ -6,7 +6,7 @@ const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), fmt = n => n.toLocaleString('en-US');
 
 /* ---------- renderer ---------- */
 const canvas = $('#gl');
@@ -76,6 +76,8 @@ const M = {
   gold: std({ color: 0xd9a441, metalness: 1, roughness: .3 }),
   cell: std({ color: 0x8a8d93, metalness: .8, roughness: .3, roughnessMap: grain }),
   copper: std({ color: 0xb8653a, metalness: 1, roughness: .35 }),
+  cap: std({ color: 0x0e0e10, metalness: .5, roughness: .3 }),
+  led: std({ color: 0xffffff, emissive: 0x6effa0, emissiveIntensity: 2 }),
   display: new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }),
   cover: phys({ color: 0x000000, metalness: 0, roughness: .02, clearcoat: 1, transparent: true, opacity: .18 }),
 };
@@ -102,17 +104,22 @@ front.add(cyl(.07, .02, M.dark, 0, -.6, .19, 'z'), mesh(new THREE.TorusGeometry(
 for (let i = 0; i < 5; i++) front.add(cyl(.006, .01, M.dark, -.06 + i * .03, -1.05, .19, 'z', 8));
 { const d = rplane(.5, 1.5, .02, new THREE.MeshBasicMaterial({ map: backTex, transparent: true, depthWrite: false }), 0, -.35, -.1915); d.rotation.y = Math.PI; P.back.add(d); }
 part('screen').add(rplane(.5, .68, .05, M.display, 0, .17, .192), rplane(.54, .74, .07, M.cover, 0, .17, .195));
-// gimbal
-part('yaw').add(cyl(.16, .1, M.motor, 0, .66, 0), cyl(.17, .02, M.steel, 0, .6, 0), cyl(.12, .04, M.dark, 0, .73, 0));
+// gimbal (scaled up, detailed)
+const screws = (g, r, n, y, axis, cy = 0) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r;
+  g.add(axis === 'x' ? cyl(.011, .012, M.steel, y, cy + c, s, 'x', 10) : cyl(.011, .012, M.steel, c, y, s, 'y', 10)); } };
+const yaw = part('yaw'); yaw.add(cyl(.2, .12, M.motor, 0, .68, 0, 'y', 64), cyl(.21, .02, M.steel, 0, .61, 0, 'y', 64), cyl(.15, .04, M.cap, 0, .76, 0, 'y', 64)); screws(yaw, .18, 6, .745);
 const gim = new THREE.Group(); dev.add(gim);
-part('arm', gim).add(rbox(.44, .07, .14, .03, M.body, .17, .78, 0), rbox(.08, .5, .14, .035, M.body, .36, 1.0, 0));
-part('tilt', gim).add(cyl(.12, .1, M.motor, .27, 1.2, 0, 'x'), cyl(.125, .015, M.steel, .21, 1.2, 0, 'x'));
+const arm = part('arm', gim); arm.add(rbox(.5, .09, .17, .04, M.body, .2, .82, 0), rbox(.1, .64, .17, .045, M.body, .46, 1.1, 0), mesh(new THREE.BoxGeometry(.004, .5, .12), M.steel, .512, 1.12, 0));
+const tiltM = part('tilt', gim); tiltM.add(cyl(.16, .12, M.motor, .35, 1.36, 0, 'x', 64), cyl(.168, .018, M.steel, .28, 1.36, 0, 'x', 64), cyl(.11, .02, M.cap, .415, 1.36, 0, 'x', 64)); screws(tiltM, .135, 6, .418, 'x', 1.36);
 const head = part('head', gim), headInner = new THREE.Group(); head.add(headInner);
-headInner.add(rbox(.38, .38, .38, .1, M.body, 0, 0, 0), cyl(.04, .02, M.dark, -.19, 0, 0, 'x'));
+headInner.add(rbox(.5, .5, .5, .14, M.body, 0, 0, 0), cyl(.05, .02, M.cap, -.25, 0, 0, 'x'), mesh(new THREE.TorusGeometry(.2, .01, 12, 64), M.steel, 0, 0, .25));
+for (let i = 0; i < 5; i++) headInner.add(mesh(new THREE.BoxGeometry(.006, .018, .16), M.dark, -.251, -.08 + i * .04, -.04));
+for (let i = 0; i < 3; i++) headInner.add(cyl(.008, .01, M.dark, -.04 + i * .04, .251, -.1, 'y', 10));
+headInner.add(cyl(.012, .006, M.led, .15, .15, .251, 'z', 12));
 const lens = part('lens', headInner), optics = part('optics', headInner), sensor = part('sensor', headInner);
-lens.add(cyl(.135, .08, M.dark, 0, 0, .22, 'z', 64), mesh(new THREE.RingGeometry(.085, .132, 64), M.ring, 0, 0, .261), mesh(new THREE.CircleGeometry(.086, 48), M.glass, 0, 0, .262), cyl(.088, .005, M.steel, 0, 0, .259, 'z', 64));
-optics.add(cyl(.082, .012, M.coat, 0, 0, .235, 'z', 48), cyl(.07, .012, M.coat, 0, 0, .21, 'z', 48), cyl(.03, .02, M.chip, 0, 0, .19, 'z', 32));
-sensor.add(mesh(new THREE.BoxGeometry(.26, .26, .015), M.ceramic, 0, 0, .06), mesh(new THREE.BoxGeometry(.17, .13, .006), M.sensor, 0, 0, .07));
+lens.add(cyl(.17, .09, M.dark, 0, 0, .29, 'z', 64), mesh(new THREE.RingGeometry(.11, .168, 64), M.ring, 0, 0, .336), mesh(new THREE.CircleGeometry(.112, 48), M.glass, 0, 0, .337), cyl(.114, .005, M.steel, 0, 0, .334, 'z', 64));
+optics.add(cyl(.105, .014, M.coat, 0, 0, .31, 'z', 48), cyl(.09, .014, M.coat, 0, 0, .28, 'z', 48), cyl(.04, .02, M.chip, 0, 0, .26, 'z', 32));
+sensor.add(mesh(new THREE.BoxGeometry(.3, .3, .016), M.ceramic, 0, 0, .08), mesh(new THREE.BoxGeometry(.2, .15, .006), M.sensor, 0, 0, .09));
 
 // contact shadow
 const shTex = tex(cnv(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
@@ -121,13 +128,13 @@ const shadow = mesh(new THREE.PlaneGeometry(1.6, .9), new THREE.MeshBasicMateria
 /* ---------- explode layout + labels ---------- */
 // [key, name, spec, offset, anchor(local), side]
 const PARTS = [
-  ['optics', 'Optics', '7 multi-coated elements', [0, 0, .8], [.08, .05, .23], 'r'],
-  ['lens', 'Lens', '20 mm f/2.0, sapphire front', [0, 0, .42], [.13, -.05, .24], 'r'],
-  ['head', 'Camera head', 'Magnesium, sealed', [0, 1.3, 0], [-.19, .12, .05], 'l'],
-  ['sensor', 'Image sensor', '1-inch stacked CMOS', [0, 0, -.55], [-.13, .1, .06], 'l'],
-  ['tilt', 'Tilt motor', 'Brushless, 0.005° steps', [1.0, 1.15, 0], [.32, 1.27, 0], 'r'],
-  ['arm', 'Gimbal arm', 'Machined aluminium', [.5, .72, 0], [.4, .98, 0], 'r'],
-  ['yaw', 'Pan motor', '360° continuous', [0, .42, 0], [-.16, .66, 0], 'l'],
+  ['optics', 'Optics', '7 multi-coated elements', [0, 0, .95], [.1, .06, .31], 'r'],
+  ['lens', 'Lens', '20 mm f/2.0, sapphire front', [0, 0, .5], [.17, -.06, .3], 'r'],
+  ['head', 'Camera head', 'Magnesium, sealed', [0, 1.45, 0], [-.25, .16, .05], 'l'],
+  ['sensor', 'Image sensor', '1-inch stacked CMOS', [0, 0, -.62], [-.15, .12, .08], 'l'],
+  ['tilt', 'Tilt motor', 'Brushless, 0.005° steps', [1.05, 1.25, 0], [.41, 1.43, 0], 'r'],
+  ['arm', 'Gimbal arm', 'Machined aluminium', [.55, .8, 0], [.51, 1.1, 0], 'r'],
+  ['yaw', 'Pan motor', '360° continuous', [0, .46, 0], [-.2, .68, 0], 'l'],
   ['screen', 'Touchscreen', '2-inch OLED, 700 nits', [0, 0, .85], [-.25, .4, .195], 'l'],
   ['front', 'Front shell', 'Anodised aluminium', [0, 0, .38], [.31, -.75, .15], 'r'],
   ['board', 'Logic board', 'Dual ISP, 10-bit encode', [0, 0, -.18], [.24, -.25, .07], 'r'],
@@ -135,7 +142,7 @@ const PARTS = [
   ['back', 'Rear shell', 'USB-C, heat-spreading', [0, 0, -.95], [-.31, -.95, -.15], 'l'],
 ];
 const BODY = [front, P.back, P.arm].map(g => g.children[0].material).concat(headInner.children[0].material);
-const CEN = .4;
+const CEN = .48;
 const labWrap = $('#labels'), svg = $('#leaders'), NS = 'http://www.w3.org/2000/svg';
 const LAB = PARTS.map(p => { const el = document.createElement('div'); el.className = 'lab ' + p[5]; el.innerHTML = `<b>${p[1]}</b><span>${p[2]}</span>`; labWrap.appendChild(el);
   const ln = document.createElementNS(NS, 'polyline'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 2.5); svg.append(ln, dot);
@@ -144,7 +151,7 @@ $('#exlist').innerHTML = PARTS.map(p => `<li><b>${p[1]}</b>${p[2]}</li>`).join('
 
 /* ---------- scroll keyframes ---------- */
 const E = { io: t => t * t * (3 - 2 * t), out: t => 1 - Math.pow(1 - t, 3), back: t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
-const KEYS = ['x', 'y', 's', 'rx', 'ry', 'ex', 'op', 'fy', 'wob', 'lit', 'pan'];
+const KEYS = ['x', 'y', 's', 'rx', 'ry', 'ex', 'op', 'fy', 'wob', 'pan', 'cz', 'cy', 'roll'];
 let K = [], sec = {}, vh = innerHeight, mob = false;
 function build() {
   vh = innerHeight; mob = innerWidth < 800;
@@ -152,28 +159,28 @@ function build() {
   ['hero', 'inside', 'moves', 'numbers', 'specs', 'buy'].forEach(id => sec[id] = top(id));
   const v = (d, m) => mob ? m : d, { hero: H, inside: I, moves: M2, numbers: N, specs: S, buy: B } = sec;
   const max = document.documentElement.scrollHeight - vh;
-  K = []; let cur = { x: 0, y: v(-.3, -.2), s: v(.56, .52), rx: .08, ry: -.55, ex: 0, op: 1, fy: .05, wob: 0, lit: 1, pan: 0 };
+  K = []; let cur = { x: v(.42, 0), y: v(-.04, -.3), s: v(.74, .5), rx: .06, ry: -.65, ex: 0, op: 1, fy: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 };
   const k = (y, o = {}, e = 'io') => { cur = { ...cur, ...o }; const l = K[K.length - 1]; K.push({ y: l ? Math.max(y, l.y + 1) : y, st: cur, e }); };
   k(0);
-  k(H.t + H.h - vh, { y: v(-.1, -.05), s: v(.7, .6), ry: .45 });
-  k(I.t, { y: v(-.08, .02), s: v(.68, .58), rx: .16, ry: -.65 });
-  k(I.t + vh * .9, { ex: 1, s: v(.74, .42), y: v(-.08, .36), ry: -.5, rx: .26 });
-  k(I.t + vh * 1.45, { ry: -.22 });
-  k(I.t + vh * 2.05, { ex: 0, s: v(.56, .5), y: v(.14, .18), ry: -.45, rx: .1 }, 'back');
-  k(I.t + I.h - vh, { ry: -.15 });
+  k(H.t + H.h - vh, { x: 0, y: v(-.04, -.06), s: v(.7, .6), ry: .35, rx: .1, cz: .96, cy: .25 });
+  k(I.t, { y: v(-.06, .02), s: v(.68, .56), rx: .16, ry: -.6, cz: .95, cy: .3, roll: -.02 });
+  k(I.t + vh * .9, { ex: 1, s: v(.66, .38), y: v(-.1, .36), ry: -.5, rx: .24, cz: .9, cy: .6, roll: .03 });
+  k(I.t + vh * 1.45, { ry: -.2, cz: .86, roll: -.02 });
+  k(I.t + vh * 2.05, { ex: 0, s: v(.52, .46), y: v(.16, .18), ry: -.45, rx: .1, cz: 1.04, cy: -.35, roll: 0 }, 'back');
+  k(I.t + I.h - vh, { ry: -.15, cz: 1, cy: -.25 });
   const st = [ // highlights: lens, gimbal (pan / tilt / roll), screen
-    { x: v(.24, 0), y: v(0, .5), s: v(2.3, 1.7), fy: 1.15, rx: .05, ry: -.42, wob: 0, pan: 0 },
-    { x: v(.24, 0), y: v(-.05, .36), s: v(1.35, .85), fy: .85, rx: .14, ry: -.75, wob: 1, pan: 1 },
-    { x: v(.24, 0), y: v(-.04, .34), s: v(1.02, .85), fy: .15, rx: 0, ry: .05, wob: 0, pan: 0 },
+    { x: v(.24, 0), y: v(0, .5), s: v(2.05, 1.5), fy: 1.36, rx: .05, ry: -.42, wob: 0, pan: 0, cz: .92, cy: .1, roll: 0 },
+    { x: v(.24, 0), y: v(-.2, .3), s: v(1.1, .78), fy: .95, rx: .14, ry: -.75, wob: 1, pan: 1, cz: 1, cy: .3, roll: .02 },
+    { x: v(.24, 0), y: v(-.04, .34), s: v(1, .84), fy: .15, rx: 0, ry: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 },
   ];
-  st.forEach((o, i) => { k(M2.t + i * vh, o); k(M2.t + i * vh + .5 * vh, { ry: o.ry + .1 }); });
+  st.forEach((o, i) => { k(M2.t + i * vh, o); k(M2.t + i * vh + .5 * vh, { ry: o.ry + .12, cz: o.cz - .03 }); });
   k(M2.t + M2.h - vh, {});
-  k(N.t - vh * .3, { y: -1.4, op: 0, ry: 2.6, x: 0 });
-  k(S.t - vh * .5, { x: v(-.42, 0), y: v(-.04, .46), s: v(.74, .36), rx: .1, ry: -2.6, op: 0, fy: .05, lit: 0 });
+  k(N.t - vh * .3, { y: -1.4, op: 0, ry: 2.6, x: 0, cz: 1, cy: 0 });
+  k(S.t - vh * .5, { x: v(-.42, 0), y: v(-.04, .46), s: v(.72, .34), rx: .1, ry: -2.6, op: 0, fy: .05 });
   k(S.t, { op: 1, ry: -.55 }, 'out');
   k(S.t + S.h - vh, { ry: .45 });
   k(B.t - vh * .5, { op: 0, y: v(.5, .6) });
-  k(B.t - vh * .2, { x: 0, y: v(.4, .36), s: v(.44, .44), rx: .08, ry: -2.2, op: 0, lit: 1 });
+  k(B.t - vh * .2, { x: 0, y: v(.4, .55), s: v(.42, .3), rx: .08, ry: -2.2, op: 0 });
   k(Math.max(B.t, max - 2), { op: 1, ry: -.5 }, 'out');
   k(max + 400, { ry: -.3 });
 }
@@ -186,11 +193,12 @@ function sample(y) {
 }
 
 /* ---------- DOM-driven scroll UI ---------- */
-const heroCopy = $('.hero-copy'), heroFoot = $('.hero-foot'), panels = $$('.panel'), dots = $$('.dots i'), headA = $('.ex-head.a'), promise = $('.promise'), exList = $('#exlist'), ringEl = $('.ring'), spot = $('#spot');
+const heroCopy = $('.hero-copy'), nums = $$('[data-n]'), panels = $$('.panel'), dots = $$('.dots i'), headA = $('.ex-head.a'), promise = $('.promise'), exList = $('#exlist'), ringEl = $('.ring'), spot = $('#spot');
 let step = -1, snapped = false, shake = 0;
 function ui(y, st) {
   const hp = clamp((y - sec.hero.t) / (sec.hero.h - vh));
-  heroCopy.style.opacity = 1 - hp * 1.6; heroCopy.style.transform = `translateY(${-hp * 90}px) scale(${1 - hp * .06})`; heroFoot.style.opacity = 1 - hp * 3;
+  heroCopy.style.opacity = 1 - hp * 1.6; heroCopy.style.transform = `translate(${-hp * (mob ? 0 : 120)}px,${-hp * 60}px)`;
+  const np = RM ? 1 : E.out(clamp((y - sec.numbers.t + vh * .75) / (vh * .8))); nums.forEach(b => b.textContent = fmt(Math.round(+b.dataset.n * np)));
   const f = (y - sec.inside.t) / vh;
   headA.style.opacity = clamp(f < .5 ? 1 - Math.abs(f - .05) * 2.2 : 0); headA.style.transform = `translateY(${-clamp(f / .5) * 40}px)`;
   const done = f > 1.95 && f < 3.2; promise.classList.toggle('on', done);
@@ -203,7 +211,7 @@ function ui(y, st) {
 }
 
 /* ---------- loop ---------- */
-let sy = scrollY, lastSec = -1;
+let sy = scrollY, lastSec = -1, lastY = scrollY, sv = 0;
 const t0 = performance.now(), intro = { v: RM ? 1 : 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, sweep = { v: RM ? 0 : 1 }, v3 = new THREE.Vector3();
 if (!RM) addEventListener('pointermove', e => { tilt.tx = (e.clientX / innerWidth - .5) * .3; tilt.ty = (e.clientY / innerHeight - .5) * .18; });
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); build(); }
@@ -225,49 +233,53 @@ function frame() {
   canvas.style.opacity = st.op;
   if (st.op < .005) return;
   if (!RM && Math.floor(t) !== lastSec) { lastSec = Math.floor(t); drawScreen(lastSec); }
-  const hH = Math.tan(THREE.MathUtils.degToRad(15)) * cam.position.z, hW = hH * cam.aspect, unit = Math.min(hW * .62, hH * .5);
+  const hH = Math.tan(THREE.MathUtils.degToRad(15)) * 8, hW = hH * cam.aspect, unit = Math.min(hW * .62, hH * .5);
   tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06; shake *= .88;
+  const vel = scrollY - lastY; lastY = scrollY; sv += (clamp(vel, -120, 120) - sv) * .08; if (RM) sv = 0;
+  cam.position.set(0, st.cy, 8 * st.cz); cam.lookAt(0, st.cy * .5, 0); cam.rotateZ(st.roll);
   const fl = RM ? 0 : Math.sin(t * 1.1) * .03, iv = intro.v;
   rig.position.set(st.x * hW + (Math.random() - .5) * shake * .04, st.y * hH + fl - (1 - iv) * .6, 0);
   rig.scale.setScalar(st.s * unit * (.8 + .2 * iv));
-  rig.rotation.set(st.rx + tilt.y, st.ry + tilt.x - (1 - iv) * 1.2, 0);
+  rig.rotation.set(st.rx + tilt.y + sv * .0012, st.ry + tilt.x - (1 - iv) * 1.2 + sv * .004, -sv * .0008);
   // explode
   const ex = st.ex; inner.position.y = -st.fy - CEN * ex;
-  PARTS.forEach(p => P[p[0]].position.set(p[3][0] * ex, p[3][1] * ex + (p[0] === 'head' ? 1.2 : 0), p[3][2] * ex));
+  PARTS.forEach(p => P[p[0]].position.set(p[3][0] * ex, p[3][1] * ex + (p[0] === 'head' ? 1.36 : 0), p[3][2] * ex));
   shadow.material.opacity = 1 - ex;
   // gimbal demo: body shakes, head stays level while the gimbal pans and tilts
   const w = RM ? 0 : st.wob, pn = RM ? 0 : st.pan, sh = (Math.sin(t * 3.1) * .7 + Math.sin(t * 7.3) * .3) * .2 * w, nod = Math.sin(t * 2.3) * .14 * w;
   dev.rotation.set(nod, 0, sh); headInner.rotation.set(-nod + Math.sin(t * 1.3) * .32 * pn, 0, -sh); gim.rotation.y = Math.sin(t * .9) * .75 * pn;
   // cinematic light: intro sweep + brighter in dark scenes
-  key.position.set(3 - sweep.v * 9, 5, 5); key.intensity = (1.6 + st.lit * 1.6) * (1 - sweep.v * .6);
-  rim.intensity = 2.2 + st.lit * 3; R.toneMappingExposure = 1.05 + st.lit * .25;
+  key.position.set(3 - sweep.v * 9, 5, 5); key.intensity = (1.6 + lit.v * 1.2) * (1 - sweep.v * .6);
+  rim.intensity = 2.2 + lit.v * 2.5; R.toneMappingExposure = 1 + lit.v * .1;
   R.render(scene, cam);
   rig.updateMatrixWorld(true);
   layoutLabels(clamp((ex - .55) / .3) * (mob ? 0 : 1), st);
 }
 
-/* ---------- finishes ---------- */
-const FIN = { obsidian: [0x1c1c1e, .55, .5], titanium: [0xa7a9ad, .85, .38] };
-$$('.sw').forEach(b => b.addEventListener('click', () => {
-  $$('.sw').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
-  const [c, metal, rough] = FIN[b.dataset.c], col = new THREE.Color(c), d = RM ? 0 : .8;
-  [...new Set(BODY)].forEach(m => { gsap.to(m.color, { r: col.r, g: col.g, b: col.b, duration: d, ease: 'power2.inOut' }); gsap.to(m, { metalness: metal, roughness: rough, duration: d }); });
-}));
+/* ---------- theme: dark site = white camera, light site = dark camera ---------- */
+const lit = { v: 1 }, BTN = $('.theme-tg');
+const LOOK = { dark: { body: 0xebebe8, metal: .08, rough: .4, motor: 0xd6d6d9, cap: 0xf4f4f2 }, light: { body: 0x1c1c1e, metal: .55, rough: .5, motor: 0x2a2a2d, cap: 0x0e0e10 } };
+function setTheme(th, instant) {
+  document.body.dataset.theme = th; BTN.setAttribute('aria-label', `Switch to ${th === 'dark' ? 'light' : 'dark'} theme`);
+  try { localStorage.setItem('kesi-theme', th); } catch (e) {}
+  const L = LOOK[th], d = instant || RM ? 0 : .9, tw = (c, hex) => { const k = new THREE.Color(hex); gsap.to(c, { r: k.r, g: k.g, b: k.b, duration: d, ease: 'power2.inOut' }); };
+  [...new Set(BODY)].forEach(m => { tw(m.color, L.body); gsap.to(m, { metalness: L.metal, roughness: L.rough, duration: d }); });
+  tw(M.motor.color, L.motor); tw(M.cap.color, L.cap); gsap.to(lit, { v: th === 'dark' ? 1 : 0, duration: d });
+}
+let saved = 'dark'; try { saved = localStorage.getItem('kesi-theme') || 'dark'; } catch (e) {}
+setTheme(saved, true);
+BTN.addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
 /* ---------- theme + reveals (GSAP / ScrollTrigger) ---------- */
-$$('section[data-theme]').forEach(s => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: e => e.isActive && (document.body.dataset.theme = s.dataset.theme) }));
-const fmt = n => n.toLocaleString('en-US');
-ScrollTrigger.create({ trigger: '#numbers', start: 'top 75%', once: true, onEnter: () => $$('[data-n]').forEach(b => {
-  const o = { v: 0 }, n = +b.dataset.n; if (RM) return b.textContent = fmt(n);
-  gsap.to(o, { v: n, duration: 1.8, ease: 'power3.out', onUpdate: () => b.textContent = fmt(Math.round(o.v)) }); }) });
 if (!RM) {
-  gsap.from('.hero-copy .eyebrow, .hero-copy .lede, .hero-foot', { y: 30, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: .9 });
+  gsap.from('.hero-copy .eyebrow, .hero-copy .lede, .hero-copy .sub, .hero-copy .ctas', { y: 30, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: .9 });
   gsap.from('.mask span', { yPercent: 105, duration: 1.4, ease: 'power4.out', delay: .5 });
   gsap.to(sweep, { v: 0, duration: 2.8, ease: 'power2.inOut', delay: .2 });
   $$('#numbers h2, .specs-in h2, .cta-in h2').forEach(h => gsap.from(h, { y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 90%', toggleActions: 'play none none reverse' } }));
   gsap.to(intro, { v: 1, duration: 2.2, ease: 'power3.out', delay: .1 });
-  ScrollTrigger.batch('.stats > div, .spec > div', { start: 'top 88%', once: true,
-    onEnter: els => gsap.from(els, { y: 30, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out' }) });
+  gsap.from('.spec > div', { y: 36, opacity: 0, stagger: .12, ease: 'none', scrollTrigger: { trigger: '#specs', start: 'top 75%', end: 'top 5%', scrub: 1 } });
+  gsap.from('.stats > div', { y: 60, opacity: 0, stagger: .15, ease: 'none', scrollTrigger: { trigger: '#numbers', start: 'top 85%', end: 'top 25%', scrub: 1 } });
+  gsap.to('.promise h2', { letterSpacing: '-0.02em', ease: 'none', scrollTrigger: { trigger: '#inside', start: '60% bottom', end: 'bottom bottom', scrub: 1 } });
 }
 resize(); addEventListener('resize', resize); addEventListener('load', () => { build(); ScrollTrigger.refresh(); });
 gsap.ticker.add(frame);
