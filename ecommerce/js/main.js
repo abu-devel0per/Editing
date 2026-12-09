@@ -1,7 +1,7 @@
 /* ELZA STORE — landing page interactions (vanilla JS + GSAP ScrollTrigger) */
 (() => {
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const IMG = (id, w = 600) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
+const IMG = id => `img/${id}.jpg`;
 const money = n => '$' + n.toLocaleString('en-US');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap, ST = window.ScrollTrigger;
@@ -175,11 +175,11 @@ mm.add({ desk: '(min-width: 821px)', mob: '(max-width: 820px)' }, ctx => {
 
   // 4 CATEGORIES — a stacked hand of cards fans out into the grid (pinned on desktop)
   const cards = $$('#cgrid .cat');
-  const toCenter = el => { const g = $('#cgrid').getBoundingClientRect(), r = el.getBoundingClientRect(); return g.left + g.width / 2 - (r.left + r.width / 2); };
+  const toCenter = el => { const g = $('#cgrid'); return g.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2); }; // layout positions, unaffected by transforms
   if (desk) {
     G.timeline({ scrollTrigger: { trigger: '#categories', start: 'top top', end: '+=90%', scrub: .8, pin: true, anticipatePin: 1, invalidateOnRefresh: true } })
-      .from(cards, { x: (i, el) => toCenter(el), rotation: i => (i - 1.5) * 7, y: i => Math.abs(i - 1.5) * 18, scale: .86, ease: 'power2.inOut', duration: 1 }, 0)
-      .from($$('#cgrid .cat .t'), { y: 30, opacity: 0, stagger: .08, duration: .4 }, .7);
+      .fromTo(cards, { x: (i, el) => toCenter(el), rotation: i => (i - 1.5) * 7, y: i => Math.abs(i - 1.5) * 18, scale: .86 }, { x: 0, rotation: 0, y: 0, scale: 1, ease: 'power2.inOut', duration: 1 }, 0)
+      .fromTo($$('#cgrid .cat .t'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .08, duration: .4 }, .7);
   } else {
     G.from(cards, { y: 80, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#cgrid', start: 'top 85%' } });
   }
