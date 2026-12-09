@@ -184,3 +184,7 @@ body.cart .drawer{transform:none}body.cart .scrim{opacity:1;pointer-events:auto}
  .cols{grid-template-columns:1fr 1fr}.legal{flex-direction:column;gap:12px;align-items:flex-start}
  .drawer{width:100%}.toast{white-space:normal;width:calc(100% - 32px);justify-content:center}
 }
+/* kinetic type band (category pages) */
+.marquee{overflow:hidden;padding:6vh 0;background:#fff;user-select:none}
+.mq-row{white-space:nowrap;font-size:clamp(54px,9vw,140px);font-weight:800;letter-spacing:-.045em;line-height:1.02;will-change:transform}
+.mq-row.rev{color:transparent;-webkit-text-stroke:1.5px #1d1d1f}

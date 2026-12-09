@@ -154,6 +154,20 @@ G.timeline({ scrollTrigger: { trigger: '#shoebox', start: 'top 60%' } })
   .add(() => { const b = $('.bx'); if (lastPt !== 'touch') { b.classList.add('open'); setTimeout(() => b.classList.remove('open'), 1400); } }, '+=.2')
   .from('.box-note', { y: 16, opacity: 0, duration: .6 }, '<');
 
+// parallax depth (desktop): hero layers drift at different speeds, the boxes float at their own pace
+const px = (el, trig, vars, from) => G.fromTo(el, from || {}, { ...vars, ease: 'none', scrollTrigger: { trigger: trig, start: from ? 'top bottom' : 'top top', end: 'bottom top', scrub: true } });
+G.matchMedia().add('(min-width: 821px)', () => {
+  px('.stext', '.shero', { y: -40 });
+  px('.stext .ln:first-child', '.shero', { y: -30 });
+  px('.stext .ln.grad', '.shero', { y: -80 });
+  px('.sticker', '.shero', { y: -170 });
+  $$('.bx-stage').forEach((s, i) => { const d = [70, 130, 50, 110][i % 4]; px(s, '#shoebox', { y: -d }, { y: d }); });
+  px('.box-note', '#shoebox', { y: -30 }, { y: 30 });
+});
+// kinetic band: the two rows slide in opposite directions as you scroll past
+G.fromTo('.mq-row:not(.rev)', { xPercent: 0 }, { xPercent: -33.3, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .5 } });
+G.fromTo('.mq-row.rev', { xPercent: -33.3 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .5 } });
+
 // grid tools + service band
 G.from('.tools > *', { y: 20, opacity: 0, duration: .7, stagger: .08, scrollTrigger: { trigger: '.shophd', start: 'top 85%' } });
 G.from('.svc-row > div', { y: 40, opacity: 0, duration: .9, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '.svc-row', start: 'top 85%' } });

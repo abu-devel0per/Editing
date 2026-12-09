@@ -64,3 +64,6 @@
  .gpage .tabs{gap:2px}.gpage .tabs button{padding:8px 9px;font-size:13px}
  .sh{padding:24px 16px 20px}.sh h3{font-size:18px}.sh p{font-size:13px;min-height:0}
 }
+.flare{position:absolute;z-index:1;right:8%;top:-12%;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,244,214,.85),rgba(255,226,160,.35) 45%,transparent 72%);mix-blend-mode:screen;pointer-events:none}
+.ln-stage img{object-position:50% calc(50% + var(--py,0px))}
+.gpage .marquee{background:var(--sand)}

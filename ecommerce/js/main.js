@@ -1,7 +1,7 @@
 /* ELZA STORE — landing page interactions (vanilla JS + GSAP ScrollTrigger) */
 (() => {
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const IMG = id => `img/${id}.jpg`;
+const IMG = id => String(id).startsWith('img/') ? id : `img/${id}.jpg`; // other pages store full paths in the shared bag
 const money = n => '$' + n.toLocaleString('en-US');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = window.gsap, ST = window.ScrollTrigger;

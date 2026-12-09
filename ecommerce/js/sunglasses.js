@@ -94,13 +94,13 @@ const TINT = {
 const stage = $('#lnStage'), tintImg = $('#lnTint');
 $('#lnPicks').innerHTML = S.map((s, i) => `<button class="ln-pick" role="option" data-i="${i}" aria-label="${s.name}, ${s.lens}" style="background-image:url(${PNG(s)})"></button>`).join('');
 let cur = 0;
-function pick(i) {
+function pick(i, animate = true) {
   cur = i; const s = S[i];
   $$('.ln-pick').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
   tintImg.style.webkitMaskImage = tintImg.style.maskImage = maskUrl(s.cat);
   tintImg.style.filter = TINT[s.tint]; $('#lnPath').setAttribute('d', frame(s.cat)); stage.style.setProperty('--fc', s.fc);
   $('#lnBadge').textContent = s.lens; $('#lnCat').textContent = SHAPE_NAME[s.cat]; $('#lnName').textContent = s.name; $('#lnPrice').textContent = money(s.price);
-  if (anim) G.fromTo('.ln-info > *', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .04, overwrite: true });
+  if (anim && animate) G.fromTo('.ln-info > *', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .04, overwrite: true });
 }
 $('#lnPicks').addEventListener('click', e => { const b = e.target.closest('.ln-pick'); if (b) pick(+b.dataset.i); });
 $('#lnAdd').addEventListener('click', () => add(S[cur], $(`.ln-pick[data-i="${cur}"]`)));
@@ -113,7 +113,9 @@ stage.addEventListener('pointerdown', point);
 function tick(t) {
   const r = size();
   if (r.bottom > 0 && r.top < innerHeight) {
-    if (idle) { tx = r.width * (.5 + .3 * Math.sin(t / 2600)); ty = r.height * (.5 + .16 * Math.sin(t / 1700)); }
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    if (idle) { tx = RM ? r.width / 2 : r.width * (.14 + .72 * p) + 16 * Math.sin(t / 900); ty = RM ? r.height / 2 : r.height * (.5 + .14 * Math.sin(t / 1700)); }
+    if (!RM) stage.style.setProperty('--py', ((p - .5) * -80).toFixed(1) + 'px');
     if (!seen) { cx = tx; cy = ty; seen = true; }
     const k = RM ? 1 : .12; cx += (tx - cx) * k; cy += (ty - cy) * k;
     stage.style.setProperty('--x', cx.toFixed(1) + 'px'); stage.style.setProperty('--y', cy.toFixed(1) + 'px');
@@ -121,7 +123,7 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-pick(0);
+pick(0, false);
 
 /* ---------- FRAME SHAPES ---------- */
 $('#shRow').innerHTML = Object.keys(SHAPE).map(k => `<article class="sh" style="--tint:${SH_TINT[k]}"><svg viewBox="-6 -6 312 122" aria-hidden="true"><path class="lensfill" d="${lenses(k)}"/><path class="outline" d="${frame(k)}"/></svg>
@@ -180,6 +182,18 @@ $$('.sh').forEach((c, i) => {
     .from($('.lensfill', c), { opacity: 0, duration: .8 }, 1.1)
     .from($$('h3, p, .lnk', c), { y: 12, opacity: 0, duration: .5, stagger: .06 }, .6);
 });
+
+// parallax depth (desktop): sun flare sinks as you scroll, hero copy lifts away, frame cards sway
+const px = (el, trig, vars, from) => G.fromTo(el, from || {}, { ...vars, ease: 'none', scrollTrigger: { trigger: trig, start: from ? 'top bottom' : 'top top', end: 'bottom top', scrub: true } });
+G.matchMedia().add('(min-width: 821px)', () => {
+  px('.flare', '.ghero', { y: 260, scale: 1.35 });
+  px('.gtext', '.ghero', { y: -60 });
+  px('.gtext .ln.grad', '.ghero', { y: -40 });
+  $$('.sh svg').forEach((s, i) => px(s, '#shapes', { y: -30, rotation: i % 2 ? 4 : -4 }, { y: 30, rotation: i % 2 ? -4 : 4 }));
+});
+// kinetic band: the two rows slide in opposite directions as you scroll past
+G.fromTo('.mq-row:not(.rev)', { xPercent: 0 }, { xPercent: -33.3, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .5 } });
+G.fromTo('.mq-row.rev', { xPercent: -33.3 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: .5 } });
 
 // grid tools + service band
 G.from('.tools > *', { y: 20, opacity: 0, duration: .7, stagger: .08, scrollTrigger: { trigger: '.shophd', start: 'top 85%' } });
