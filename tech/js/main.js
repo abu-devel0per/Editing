@@ -104,9 +104,10 @@ for (let i = 0; i < 5; i++) front.add(cyl(.006, .01, M.dark, -.06 + i * .03, -1.
 part('screen').add(rplane(.5, .68, .05, M.display, 0, .17, .192), rplane(.54, .74, .07, M.cover, 0, .17, .195));
 // gimbal
 part('yaw').add(cyl(.16, .1, M.motor, 0, .66, 0), cyl(.17, .02, M.steel, 0, .6, 0), cyl(.12, .04, M.dark, 0, .73, 0));
-part('arm').add(rbox(.44, .07, .14, .03, M.body, .17, .78, 0), rbox(.08, .5, .14, .035, M.body, .36, 1.0, 0));
-part('tilt').add(cyl(.12, .1, M.motor, .27, 1.2, 0, 'x'), cyl(.125, .015, M.steel, .21, 1.2, 0, 'x'));
-const head = part('head'), headInner = new THREE.Group(); head.add(headInner);
+const gim = new THREE.Group(); dev.add(gim);
+part('arm', gim).add(rbox(.44, .07, .14, .03, M.body, .17, .78, 0), rbox(.08, .5, .14, .035, M.body, .36, 1.0, 0));
+part('tilt', gim).add(cyl(.12, .1, M.motor, .27, 1.2, 0, 'x'), cyl(.125, .015, M.steel, .21, 1.2, 0, 'x'));
+const head = part('head', gim), headInner = new THREE.Group(); head.add(headInner);
 headInner.add(rbox(.38, .38, .38, .1, M.body, 0, 0, 0), cyl(.04, .02, M.dark, -.19, 0, 0, 'x'));
 const lens = part('lens', headInner), optics = part('optics', headInner), sensor = part('sensor', headInner);
 lens.add(cyl(.135, .08, M.dark, 0, 0, .22, 'z', 64), mesh(new THREE.RingGeometry(.085, .132, 64), M.ring, 0, 0, .261), mesh(new THREE.CircleGeometry(.086, 48), M.glass, 0, 0, .262), cyl(.088, .005, M.steel, 0, 0, .259, 'z', 64));
@@ -143,38 +144,38 @@ $('#exlist').innerHTML = PARTS.map(p => `<li><b>${p[1]}</b>${p[2]}</li>`).join('
 
 /* ---------- scroll keyframes ---------- */
 const E = { io: t => t * t * (3 - 2 * t), out: t => 1 - Math.pow(1 - t, 3), back: t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
-const KEYS = ['x', 'y', 's', 'rx', 'ry', 'ex', 'op', 'fy', 'wob', 'lit'];
+const KEYS = ['x', 'y', 's', 'rx', 'ry', 'ex', 'op', 'fy', 'wob', 'lit', 'pan'];
 let K = [], sec = {}, vh = innerHeight, mob = false;
 function build() {
   vh = innerHeight; mob = innerWidth < 800;
   const top = id => { const e = document.getElementById(id); return { t: e.getBoundingClientRect().top + scrollY, h: e.offsetHeight }; };
-  ['hero', 'design', 'features', 'stats', 'colors', 'inside', 'specs'].forEach(id => sec[id] = top(id));
-  const v = (d, m) => mob ? m : d, { hero: H, design: D, features: F, colors: C, inside: I, specs: S, stats: T } = sec;
-  K = []; let cur = { x: 0, y: v(-.5, -.4), s: v(.56, .55), rx: .12, ry: -.55, ex: 0, op: 1, fy: .05, wob: 0, lit: 0 };
+  ['hero', 'inside', 'moves', 'numbers', 'specs', 'buy'].forEach(id => sec[id] = top(id));
+  const v = (d, m) => mob ? m : d, { hero: H, inside: I, moves: M2, numbers: N, specs: S, buy: B } = sec;
+  const max = document.documentElement.scrollHeight - vh;
+  K = []; let cur = { x: 0, y: v(-.3, -.2), s: v(.56, .52), rx: .08, ry: -.55, ex: 0, op: 1, fy: .05, wob: 0, lit: 1, pan: 0 };
   const k = (y, o = {}, e = 'io') => { cur = { ...cur, ...o }; const l = K[K.length - 1]; K.push({ y: l ? Math.max(y, l.y + 1) : y, st: cur, e }); };
   k(0);
-  k(H.t + H.h - vh, { y: v(-.02, .02), s: v(.85, .78), ry: .5, rx: .05, lit: .6 });
-  k(D.t, { x: v(.4, 0), y: v(0, -.66), s: v(.78, .36), ry: -.35, rx: .1, lit: 1 });
-  k(D.t + D.h - vh, { ry: .45 });
-  const st = [ // feature steps: lens close-up, gimbal demo, screen, rear
-    { y: v(0, .5), s: v(2.1, 1.15), fy: 1.15, rx: .05, ry: -.42, wob: 0 },
-    { y: v(0, .3), s: v(.9, .62), fy: .05, rx: .08, ry: -.6, wob: 1 },
-    { y: v(-.04, .34), s: v(1.02, .85), fy: .15, rx: 0, ry: .05, wob: 0 },
-    { y: v(0, .3), s: v(1, .7), fy: -.3, rx: -.12, ry: 2.85, wob: 0 },
+  k(H.t + H.h - vh, { y: v(-.1, -.05), s: v(.7, .6), ry: .45 });
+  k(I.t, { y: v(-.08, .02), s: v(.68, .58), rx: .16, ry: -.65 });
+  k(I.t + vh * .9, { ex: 1, s: v(.74, .42), y: v(-.08, .36), ry: -.5, rx: .26 });
+  k(I.t + vh * 1.45, { ry: -.22 });
+  k(I.t + vh * 2.05, { ex: 0, s: v(.56, .5), y: v(.14, .18), ry: -.45, rx: .1 }, 'back');
+  k(I.t + I.h - vh, { ry: -.15 });
+  const st = [ // highlights: lens, gimbal (pan / tilt / roll), screen
+    { x: v(.24, 0), y: v(0, .5), s: v(2.3, 1.7), fy: 1.15, rx: .05, ry: -.42, wob: 0, pan: 0 },
+    { x: v(.24, 0), y: v(-.05, .36), s: v(1.35, .85), fy: .85, rx: .14, ry: -.75, wob: 1, pan: 1 },
+    { x: v(.24, 0), y: v(-.04, .34), s: v(1.02, .85), fy: .15, rx: 0, ry: .05, wob: 0, pan: 0 },
   ];
-  st.forEach((o, i) => { k(F.t + i * vh, o); k(F.t + i * vh + .45 * vh, { ry: o.ry + .1 }); });
-  k(F.t + F.h - vh * .8, {});
-  k(T.t - vh * .35, { y: -1.4, op: 0, ry: 3.2 });
-  k(C.t - vh * .6, { x: 0, y: v(-.26, -.12), s: v(.66, .56), rx: .1, ry: -2.4, op: 0, fy: .05, lit: 0 });
-  k(C.t, { op: 1, ry: -.6 }, 'out');
-  k(C.t + C.h - vh, { ry: .8 });
-  k(I.t, { y: v(-.16, -.02), s: v(.7, .6), rx: .16, ry: -.7, lit: 1 });
-  k(I.t + vh * 1.05, { ex: 1, s: v(.74, .4), y: v(-.08, .36), ry: -.5, rx: .26 });
-  k(I.t + vh * 1.95, { ry: -.25 });
-  k(I.t + vh * 2.65, { ex: 0, s: v(.62, .56), y: v(.2, .2), ry: -.5, rx: .12 }, 'back');
-  k(I.t + I.h - vh, { ry: -.35 });
-  k(S.t - vh * .45, {});
-  k(S.t - vh * .05, { op: 0, y: .9 });
+  st.forEach((o, i) => { k(M2.t + i * vh, o); k(M2.t + i * vh + .5 * vh, { ry: o.ry + .1 }); });
+  k(M2.t + M2.h - vh, {});
+  k(N.t - vh * .3, { y: -1.4, op: 0, ry: 2.6, x: 0 });
+  k(S.t - vh * .5, { x: v(-.42, 0), y: v(-.04, .46), s: v(.74, .36), rx: .1, ry: -2.6, op: 0, fy: .05, lit: 0 });
+  k(S.t, { op: 1, ry: -.55 }, 'out');
+  k(S.t + S.h - vh, { ry: .45 });
+  k(B.t - vh * .5, { op: 0, y: v(.5, .6) });
+  k(B.t - vh * .2, { x: 0, y: v(.4, .36), s: v(.44, .44), rx: .08, ry: -2.2, op: 0, lit: 1 });
+  k(Math.max(B.t, max - 2), { op: 1, ry: -.5 }, 'out');
+  k(max + 400, { ry: -.3 });
 }
 function sample(y) {
   if (y <= K[0].y) return K[0].st;
@@ -185,27 +186,25 @@ function sample(y) {
 }
 
 /* ---------- DOM-driven scroll UI ---------- */
-const heroCopy = $('.hero-copy'), words = (() => { const el = $('.reveal'); el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' '); return $$('.reveal .w'); })();
-const panels = $$('.panel'), dots = $$('.dots i'), headA = $('.ex-head.a'), headB = $('.ex-head.b'), exList = $('#exlist'), ringEl = $('.ring');
+const heroCopy = $('.hero-copy'), heroFoot = $('.hero-foot'), panels = $$('.panel'), dots = $$('.dots i'), headA = $('.ex-head.a'), promise = $('.promise'), exList = $('#exlist'), ringEl = $('.ring'), spot = $('#spot');
 let step = -1, snapped = false, shake = 0;
 function ui(y, st) {
   const hp = clamp((y - sec.hero.t) / (sec.hero.h - vh));
-  heroCopy.style.opacity = 1 - hp * 1.7; heroCopy.style.transform = `translateY(${-hp * 80}px)`;
-  const dp = RM ? 1 : clamp((y - sec.design.t + vh * .3) / (sec.design.h - vh * .5));
-  words.forEach((w, i) => w.classList.toggle('on', i < dp * words.length));
-  const s = clamp(Math.round((y - sec.features.t) / vh), 0, 3);
-  if (s !== step) { step = s; panels.forEach((p, i) => p.classList.toggle('on', i === s)); dots.forEach((d, i) => d.classList.toggle('on', i === s)); }
+  heroCopy.style.opacity = 1 - hp * 1.6; heroCopy.style.transform = `translateY(${-hp * 90}px) scale(${1 - hp * .06})`; heroFoot.style.opacity = 1 - hp * 3;
   const f = (y - sec.inside.t) / vh;
-  headA.style.opacity = clamp(1 - f / .45); headA.style.transform = `translateY(${-clamp(f / .45) * 40}px)`;
-  const done = f > 2.55; headB.classList.toggle('on', done);
+  headA.style.opacity = clamp(f < .5 ? 1 - Math.abs(f - .05) * 2.2 : 0); headA.style.transform = `translateY(${-clamp(f / .5) * 40}px)`;
+  const done = f > 1.95 && f < 3.2; promise.classList.toggle('on', done);
   if (done && !snapped) { snapped = true; if (!RM) { ringEl.classList.remove('go'); void ringEl.offsetWidth; ringEl.classList.add('go'); shake = 1; } }
-  if (f < 2.3) snapped = false;
+  if (f < 1.7) snapped = false;
+  const s = clamp(Math.round((y - sec.moves.t) / vh), 0, 2);
+  if (s !== step) { step = s; panels.forEach((p, i) => p.classList.toggle('on', i === s)); dots.forEach((d, i) => d.classList.toggle('on', i === s)); }
   exList.classList.toggle('on', st.ex > .85);
+  spot.style.setProperty('--sx', `${50 + st.x * 50}%`); spot.style.setProperty('--sy', `${52 - st.y * 40}%`);
 }
 
 /* ---------- loop ---------- */
 let sy = scrollY, lastSec = -1;
-const t0 = performance.now(), intro = { v: RM ? 1 : 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, v3 = new THREE.Vector3();
+const t0 = performance.now(), intro = { v: RM ? 1 : 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, sweep = { v: RM ? 0 : 1 }, v3 = new THREE.Vector3();
 if (!RM) addEventListener('pointermove', e => { tilt.tx = (e.clientX / innerWidth - .5) * .3; tilt.ty = (e.clientY / innerHeight - .5) * .18; });
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); build(); }
 function layoutLabels(on, st) {
@@ -221,7 +220,7 @@ function layoutLabels(on, st) {
 }
 function frame() {
   const t = (performance.now() - t0) / 1000;
-  sy = RM ? scrollY : sy + (scrollY - sy) * .14;
+  sy = RM ? scrollY : sy + (scrollY - sy) * .12;
   const st = sample(sy); ui(sy, st);
   canvas.style.opacity = st.op;
   if (st.op < .005) return;
@@ -229,17 +228,19 @@ function frame() {
   const hH = Math.tan(THREE.MathUtils.degToRad(15)) * cam.position.z, hW = hH * cam.aspect, unit = Math.min(hW * .62, hH * .5);
   tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06; shake *= .88;
   const fl = RM ? 0 : Math.sin(t * 1.1) * .03, iv = intro.v;
-  rig.position.set(st.x * hW + (Math.random() - .5) * shake * .04, st.y * hH + fl - (1 - iv) * 1.2, 0);
-  rig.scale.setScalar(st.s * unit * (.85 + .15 * iv));
-  rig.rotation.set(st.rx + tilt.y, st.ry + tilt.x - (1 - iv) * 1.6, 0);
+  rig.position.set(st.x * hW + (Math.random() - .5) * shake * .04, st.y * hH + fl - (1 - iv) * .6, 0);
+  rig.scale.setScalar(st.s * unit * (.8 + .2 * iv));
+  rig.rotation.set(st.rx + tilt.y, st.ry + tilt.x - (1 - iv) * 1.2, 0);
   // explode
   const ex = st.ex; inner.position.y = -st.fy - CEN * ex;
   PARTS.forEach(p => P[p[0]].position.set(p[3][0] * ex, p[3][1] * ex + (p[0] === 'head' ? 1.2 : 0), p[3][2] * ex));
   shadow.material.opacity = 1 - ex;
-  // gimbal stabilisation demo: the body shakes, the head stays level
-  const w = RM ? 0 : st.wob, sh = (Math.sin(t * 3.1) * .7 + Math.sin(t * 7.3) * .3) * .22 * w, nod = Math.sin(t * 2.3) * .16 * w;
-  dev.rotation.set(nod, 0, sh); headInner.rotation.set(-nod, 0, -sh);
-  key.intensity = 1.6 + st.lit * 1.6; rim.intensity = 2.2 + st.lit * 3; R.toneMappingExposure = 1.05 + st.lit * .25;
+  // gimbal demo: body shakes, head stays level while the gimbal pans and tilts
+  const w = RM ? 0 : st.wob, pn = RM ? 0 : st.pan, sh = (Math.sin(t * 3.1) * .7 + Math.sin(t * 7.3) * .3) * .2 * w, nod = Math.sin(t * 2.3) * .14 * w;
+  dev.rotation.set(nod, 0, sh); headInner.rotation.set(-nod + Math.sin(t * 1.3) * .32 * pn, 0, -sh); gim.rotation.y = Math.sin(t * .9) * .75 * pn;
+  // cinematic light: intro sweep + brighter in dark scenes
+  key.position.set(3 - sweep.v * 9, 5, 5); key.intensity = (1.6 + st.lit * 1.6) * (1 - sweep.v * .6);
+  rim.intensity = 2.2 + st.lit * 3; R.toneMappingExposure = 1.05 + st.lit * .25;
   R.render(scene, cam);
   rig.updateMatrixWorld(true);
   layoutLabels(clamp((ex - .55) / .3) * (mob ? 0 : 1), st);
@@ -256,13 +257,16 @@ $$('.sw').forEach(b => b.addEventListener('click', () => {
 /* ---------- theme + reveals (GSAP / ScrollTrigger) ---------- */
 $$('section[data-theme]').forEach(s => ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: e => e.isActive && (document.body.dataset.theme = s.dataset.theme) }));
 const fmt = n => n.toLocaleString('en-US');
-ScrollTrigger.create({ trigger: '#stats', start: 'top 75%', once: true, onEnter: () => $$('[data-n]').forEach(b => {
+ScrollTrigger.create({ trigger: '#numbers', start: 'top 75%', once: true, onEnter: () => $$('[data-n]').forEach(b => {
   const o = { v: 0 }, n = +b.dataset.n; if (RM) return b.textContent = fmt(n);
   gsap.to(o, { v: n, duration: 1.8, ease: 'power3.out', onUpdate: () => b.textContent = fmt(Math.round(o.v)) }); }) });
 if (!RM) {
-  gsap.from('.hero-copy > *', { y: 40, opacity: 0, duration: 1.2, stagger: .1, ease: 'power3.out', delay: .15 });
+  gsap.from('.hero-copy .eyebrow, .hero-copy .lede, .hero-foot', { y: 30, opacity: 0, duration: 1.2, stagger: .15, ease: 'power3.out', delay: .9 });
+  gsap.from('.mask span', { yPercent: 105, duration: 1.4, ease: 'power4.out', delay: .5 });
+  gsap.to(sweep, { v: 0, duration: 2.8, ease: 'power2.inOut', delay: .2 });
+  $$('#numbers h2, .specs-in h2, .cta-in h2').forEach(h => gsap.from(h, { y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 90%', toggleActions: 'play none none reverse' } }));
   gsap.to(intro, { v: 1, duration: 2.2, ease: 'power3.out', delay: .1 });
-  ScrollTrigger.batch('.spec > div, .stats > div, .about-g > div', { start: 'top 88%', once: true,
+  ScrollTrigger.batch('.stats > div, .spec > div', { start: 'top 88%', once: true,
     onEnter: els => gsap.from(els, { y: 30, opacity: 0, duration: .9, stagger: .07, ease: 'power3.out' }) });
 }
 resize(); addEventListener('resize', resize); addEventListener('load', () => { build(); ScrollTrigger.refresh(); });
