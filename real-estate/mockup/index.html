@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurelle Estates — Design Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bone:#F4EFE7;--sand:#E6DAC8;--stone:#CDBBA3;--clay:#B5835F;--umber:#5B4535;--ink:#211B16;--sage:#8E9A86;--dusk:#2A2633;--note:#2F6BFF;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E2DBD0;color:var(--ink);font:15px/1.5 var(--sans);padding:48px 32px 80px}
+.wrap{max-width:1376px;margin:0 auto}
+.doc-head{display:flex;justify-content:space-between;align-items:end;gap:24px;border-bottom:1px solid #0002;padding-bottom:24px;margin-bottom:40px;flex-wrap:wrap}
+.doc-head h1{font:500 44px/1 var(--serif)}
+.doc-head p{max-width:560px;color:#5d544b}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:64px;font-size:10px;color:#5d544b;text-align:center}
+.sw i{display:block;height:40px;border-radius:6px;margin-bottom:4px;border:1px solid #0001}
+.row{display:grid;grid-template-columns:1fr 300px;gap:28px;margin-bottom:56px;align-items:start}
+.tag{font:600 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7a6f64;margin-bottom:12px}
+.frame{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px #3a2a1a66;background:var(--bone)}
+.frame>svg.scene{position:absolute;inset:0;width:100%;height:100%}
+/* notes */
+.notes{position:sticky;top:24px;display:flex;flex-direction:column;gap:12px}
+.note{background:#fff;border-left:3px solid var(--note);padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.45;color:#333}
+.note b{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.04em;margin-bottom:4px;color:#111}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--note);color:#fff;font:600 11px var(--sans);flex:none}
+.frame .pin{position:absolute;z-index:5;box-shadow:0 0 0 4px #2f6bff33}
+/* site chrome inside frames */
+.nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 32px;color:#fff;z-index:3;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.logo{font:500 24px/1 var(--serif);letter-spacing:.22em}
+.nav ul{display:flex;gap:28px;list-style:none}
+.btn{display:inline-block;border:1px solid currentColor;padding:10px 18px;border-radius:40px;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.btn.solid{background:var(--ink);color:var(--bone);border-color:var(--ink)}
+.hero-copy{position:absolute;left:6%;bottom:14%;color:#fff;z-index:3;max-width:40%}
+.eyebrow{font:500 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
+.hero-copy h2{font:400 clamp(36px,4.6vw,66px)/.98 var(--serif)}
+.scrim{position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,#1b1620d9 0,#1b162080 32%,transparent 55%)}
+.scrim.r{background:linear-gradient(270deg,#2a1d2ab3 0,transparent 50%)}
+.label.tr{left:auto;right:5%;bottom:auto;top:14%}
+.hero-copy.tr{bottom:auto;top:16%;left:auto;right:6%;text-align:right;max-width:46%}
+.hero-copy h2 em{font-style:italic;color:#F1CF9F}
+.scroll-cue{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);color:#fff;font-size:10px;letter-spacing:.3em;text-transform:uppercase;z-index:3;text-align:center}
+.scroll-cue:after{content:"";display:block;width:1px;height:34px;background:#fff8;margin:8px auto 0}
+.rail{position:absolute;left:28px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:10px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.rail span{display:flex;align-items:center;gap:8px;opacity:.45}
+.rail span:before{content:"";width:14px;height:1px;background:currentColor}
+.rail span.on{opacity:1}.rail span.on:before{width:30px}
+.minimap{position:absolute;right:24px;bottom:24px;width:168px;background:#F4EFE7ee;backdrop-filter:blur(6px);border-radius:10px;padding:10px 10px 8px;z-index:4;color:var(--ink);box-shadow:0 10px 30px -10px #0005}
+.minimap small{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#7a6f64;margin-top:6px}
+.label{position:absolute;z-index:3;left:7%;bottom:10%;background:#F4EFE7f2;color:var(--ink);padding:26px 28px;border-radius:4px;width:min(360px,70%)}
+.label .num{font:italic 400 16px var(--serif);color:var(--clay)}
+.label h3{font:400 46px/1 var(--serif);margin:4px 0 14px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;border-top:1px solid #0002;padding-top:14px}
+.specs div{font-size:11px;color:#6b6157}.specs strong{display:block;font:500 15px var(--sans);color:var(--ink)}
+.zoomring{position:absolute;z-index:2;border:1.5px dashed #fff;border-radius:6px;pointer-events:none}
+.zoomring:after{content:attr(data-t);position:absolute;top:-24px;left:0;color:#fff;font:600 10px var(--sans);letter-spacing:.14em;white-space:nowrap;text-transform:uppercase}
+/* storyboard */
+.story{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.story div{aspect-ratio:3/4;border-radius:8px;padding:10px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;letter-spacing:.14em;text-transform:uppercase;position:relative}
+.story div em{font:italic 400 22px/1 var(--serif);letter-spacing:0;text-transform:none}
+.story div:not(:last-child):after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:#7a6f64;font-size:14px;z-index:2}
+/* sections */
+.page{background:var(--bone);border-radius:14px;padding:64px 56px;box-shadow:0 30px 60px -30px #3a2a1a55;position:relative}
+.sec-h{display:flex;justify-content:space-between;align-items:end;margin-bottom:32px;gap:20px;flex-wrap:wrap}
+.sec-h h2{font:400 56px/1 var(--serif)}.sec-h h2 em{color:var(--clay)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card .ph{aspect-ratio:4/5;border-radius:4px;overflow:hidden;position:relative}
+.card .ph svg{width:100%;height:100%;display:block}
+.card .ph span{position:absolute;top:12px;left:12px;background:#F4EFE7;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:20px}
+.card h4{font:400 28px/1.1 var(--serif);margin:14px 0 4px}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:#6b6157;border-top:1px solid #0002;padding-top:10px;margin-top:10px}
+.price{font:500 15px var(--sans)}
+.agent{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.portrait{aspect-ratio:4/5;border-radius:200px 200px 4px 4px;overflow:hidden}
+.agent blockquote{font:italic 400 34px/1.2 var(--serif);margin:12px 0 24px}
+.stats{display:flex;gap:40px;border-top:1px solid #0002;padding-top:20px}
+.stats strong{display:block;font:400 44px/1 var(--serif);color:var(--clay)}.stats span{font-size:12px;color:#6b6157}
+.contact{background:var(--ink);color:var(--bone)}
+.contact .grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.contact h2{font:400 64px/1 var(--serif)}.contact h2 em{color:#E7B98C}
+.field{border-bottom:1px solid #F4EFE755;padding:14px 0 10px;font-size:13px;color:#F4EFE799;margin-bottom:8px}
+.contact .btn{margin-top:18px;background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.foot{display:flex;justify-content:space-between;margin-top:56px;padding-top:20px;border-top:1px solid #F4EFE722;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F4EFE788}
+@media (max-width:820px){
+ body{padding:24px 16px 48px}
+ .row{grid-template-columns:1fr;gap:14px;margin-bottom:40px}
+ .notes{position:static}
+ .frame{aspect-ratio:9/16}
+ .nav{padding:16px}.nav ul{display:none}.logo{font-size:20px}
+ .hero-copy,.hero-copy.tr{max-width:none;left:16px;right:16px;bottom:16%;top:auto;text-align:left}
+ .scrim,.scrim.r{background:linear-gradient(0deg,#1b1620e6 0,#1b162066 45%,transparent 70%)}
+ .label.tr{top:auto;bottom:16px;left:16px;right:16px}
+ .zoomring:after{display:none}
+ .rail{display:none}
+ .minimap{width:112px;right:12px;bottom:auto;top:64px;padding:7px}
+ .minimap small{font-size:7px}
+ .label{left:16px;right:16px;width:auto;bottom:16px;padding:18px}
+ .label h3{font-size:34px}
+ .story{grid-template-columns:repeat(3,1fr)}
+ .story div:nth-child(3):after{display:none}
+ .page{padding:36px 20px}
+ .sec-h h2,.contact h2{font-size:40px}
+ .cards,.agent,.contact .grid{grid-template-columns:1fr;gap:28px}
+ .cards .card:nth-child(n+3){display:none}
+ .agent blockquote{font-size:26px}
+ .foot{flex-direction:column;gap:6px}
+ .doc-head h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="doc-head">
+ <div><div class="tag">Phase 1 · Design mockup · v1</div><h1>Aurelle Estates — “Tour &amp; explore”</h1>
+ <p>A scroll-driven walk through 14 Calloway Ridge. Each frame below is one pinned, full-screen moment. Blue pins mark animation behaviour.</p></div>
+ <div class="swatches">
+  <div class="sw"><i style="background:#F4EFE7"></i>Bone</div><div class="sw"><i style="background:#E6DAC8"></i>Sand</div>
+  <div class="sw"><i style="background:#B5835F"></i>Clay</div><div class="sw"><i style="background:#5B4535"></i>Umber</div>
+  <div class="sw"><i style="background:#8E9A86"></i>Sage</div><div class="sw"><i style="background:#211B16"></i>Ink</div>
+ </div>
+</header>
+
+<!-- 1 HERO / STREET -->
+<section class="row">
+ <div>
+  <div class="tag">01 — Hero · Street view (pinned 200vh)</div>
+  <div class="frame">
+   <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2838"/><stop offset=".55" stop-color="#8A5F5A"/><stop offset="1" stop-color="#E7B48A"/></linearGradient>
+     <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A0"/><stop offset="1" stop-color="#E9A35E"/></linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#dusk)"/>
+    <circle cx="1240" cy="250" r="3" fill="#fff" opacity=".7"/><circle cx="380" cy="150" r="2" fill="#fff" opacity=".6"/><circle cx="980" cy="110" r="2" fill="#fff" opacity=".5"/>
+    <path d="M0 640 Q300 560 620 610 T1250 590 T1600 600 V1000 H0Z" fill="#5E4A48" opacity=".75"/>
+    <!-- house -->
+    <g transform="translate(260 0)">
+     <rect x="430" y="470" width="760" height="300" fill="#E9DFD0"/>
+     <rect x="580" y="350" width="700" height="140" fill="#D8CAB6"/>
+     <rect x="560" y="340" width="740" height="14" fill="#2A2420"/><rect x="410" y="460" width="800" height="12" fill="#2A2420"/>
+     <rect x="610" y="378" width="420" height="92" fill="url(#glow)" opacity=".95"/>
+     <g stroke="#2A2420" stroke-width="3"><path d="M715 378v92M820 378v92M925 378v92"/></g>
+     <g fill="#8C6A4E"><rect x="1060" y="372" width="200" height="104"/></g>
+     <g stroke="#6E523D" stroke-width="5"><path d="M1075 372v104M1095 372v104M1115 372v104M1135 372v104M1155 372v104M1175 372v104M1195 372v104M1215 372v104M1235 372v104"/></g>
+     <rect x="470" y="520" width="250" height="230" fill="url(#glow)"/>
+     <rect x="930" y="520" width="220" height="230" fill="url(#glow)" opacity=".9"/>
+     <g stroke="#2A2420" stroke-width="3"><path d="M553 520v230M637 520v230M1003 520v230M1077 520v230"/></g>
+     <rect x="780" y="540" width="96" height="230" fill="#3A2C22"/>
+     <rect x="786" y="546" width="20" height="224" fill="#FFD9A0" opacity=".9"/>
+     <rect x="430" y="770" width="760" height="10" fill="#2A2420"/>
+    </g>
+    <path d="M1030 780 L1146 780 L1270 1000 L900 1000Z" fill="#C9B79E" opacity=".9"/>
+    <path d="M0 770 H1600 V1000 H0Z" fill="#3E3A2C" opacity=".55"/>
+    <!-- foreground trees -->
+    <g fill="#1E1D17"><ellipse cx="160" cy="560" rx="190" ry="150"/><rect x="150" y="600" width="18" height="400"/><ellipse cx="1480" cy="520" rx="210" ry="170"/><rect x="1470" y="580" width="20" height="420"/><path d="M0 880 Q200 820 400 900 V1000 H0Z M1200 900 Q1400 820 1600 870 V1000 H1200Z"/></g>
+   </svg>
+   <div class="zoomring" style="left:64.4%;top:52%;width:7%;height:26%" data-t="Zoom target"></div>
+   <div class="scrim"></div><nav class="nav"><span class="logo">AURELLE</span><ul><li>Tour</li><li>Residences</li><li>Atelier</li><li>Contact</li></ul><span class="btn">Book a viewing</span></nav>
+   <div class="hero-copy"><div class="eyebrow">14 Calloway Ridge · Santa Lucia Hills</div><h2>Step inside a house<br>that <em>holds the light.</em></h2></div>
+   <div class="scroll-cue">Scroll to enter</div>
+   <div class="minimap" data-room="street"></div>
+   <span class="pin" style="left:3%;top:28%">1</span><span class="pin" style="left:73%;top:56%">2</span><span class="pin" style="left:93%;top:66%">3</span><span class="pin" style="left:2.5%;top:72%">4</span>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="note"><b><span class="pin">1</span>Parallax depth</b>Sky 0.15× · hills 0.35× · house 0.6× · trees 1.3× (they slide past the edges as you “walk” up the path).</div>
+  <div class="note"><b><span class="pin">2</span>Zoom-through door</b>Scene scales from 1 → ~14 around the door’s centre; door light floods to bone-white and crossfades into Entry.</div>
+  <div class="note"><b><span class="pin">3</span>Floor-plan minimap</b>Fixed bottom-right. Active room fills clay; a dot traces your path. Click a room to jump.</div>
+  <div class="note"><b><span class="pin">4</span>Headline exit</b>Lines split & rise out (y −40, opacity 0) in the first 25% of the pin.</div>
+ </aside>
+</section>
+
+<!-- 2 ENTRY -->
+<section class="row">
+ <div>
+  <div class="tag">02 — Entry · after zoom-through</div>
+  <div class="frame">
+   <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="dl" x1="0" x2="1"><stop offset="0" stop-color="#FFF4E2"/><stop offset="1" stop-color="#F2C98F"/></linearGradient>
+    <pattern id="trav" width="160" height="80" patternUnits="userSpaceOnUse"><rect width="160" height="80" fill="#E6D9C6"/><path d="M0 79.5H160M80 0V80" stroke="#D3C3AC"/><path d="M10 30 Q60 24 120 34" stroke="#DCCDB8" fill="none"/></pattern></defs>
+    <rect width="1600" height="1000" fill="url(#trav)"/>
+    <rect x="560" y="80" width="480" height="920" fill="#2A2420"/>
+    <rect x="580" y="100" width="440" height="900" fill="url(#dl)"/>
+    <path d="M800 100 L1000 130 L1000 980 L800 1000Z" fill="#6E5440"/>
+    <g stroke="#5A4434" stroke-width="2" opacity=".6"><path d="M830 110v880M870 116v872M910 122v866M950 128v858"/></g>
+    <rect x="808" y="520" width="8" height="120" rx="4" fill="#C9A26B"/>
+    <path d="M580 1000 L800 1000 L800 100 Z" fill="#FFF8EE" opacity=".35"/>
+    <ellipse cx="1260" cy="900" rx="90" ry="22" fill="#0002"/><path d="M1190 760 h140 l-16 140 h-108z" fill="#B5835F"/>
+    <g fill="#6F7B64"><ellipse cx="1240" cy="640" rx="40" ry="110" transform="rotate(-18 1240 640)"/><ellipse cx="1290" cy="620" rx="36" ry="120" transform="rotate(14 1290 620)"/><ellipse cx="1265" cy="590" rx="30" ry="130"/></g>
+    <text x="420" y="430" font-family="Cormorant Garamond" font-size="64" fill="#5B4535">14</text>
+    <rect x="0" y="0" width="1600" height="1000" fill="#fff" opacity=".04"/>
+   </svg>
+   <div class="rail" style="color:#5B4535"><span>Street</span><span class="on">Entry</span><span>Living</span><span>Kitchen</span><span>Bedroom</span><span>Terrace</span></div>
+   <div class="label tr"><div class="num">01 / 06</div><h3>The Entry</h3>
+    <div class="specs"><div><strong>420 sq ft</strong>Area</div><div><strong>3.4 m</strong>Pivot door</div><div><strong>Travertine</strong>Floor</div><div><strong>White oak</strong>Joinery</div></div></div>
+   <div class="minimap" data-room="entry"></div>
+   <span class="pin" style="left:70%;top:9%">5</span><span class="pin" style="left:49%;top:46%">6</span>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="note"><b><span class="pin">5</span>Room label slide-in</b>Card slides from x +60 with a clip-path wipe; spec cells count up / stagger 0.08s. Exits left as the next room begins.</div>
+  <div class="note"><b><span class="pin">6</span>Door opens on scroll</b>Pivot leaf rotates (skewY + scaleX) as you scroll; the light gap widens, then we zoom through into Living.</div>
+  <div class="note"><b>Progress rail</b>Left edge lists all six rooms; the active one extends its rule. Same data as minimap.</div>
+ </aside>
+</section>
+
+<!-- 3 LIVING -->
+<section class="row">
+ <div>
+  <div class="tag">03 — Living room</div>
+  <div class="frame">
+   <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="view" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD0D4"/><stop offset=".6" stop-color="#E9DCC4"/><stop offset="1" stop-color="#A9B095"/></linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E7CF"/><stop offset="1" stop-color="#E2C9A6"/></linearGradient></defs>
+    <rect width="1600" height="1000" fill="#EFE6D9"/>
+    <rect x="140" y="120" width="760" height="560" fill="url(#view)"/>
+    <path d="M140 560 Q340 470 560 540 T900 520 V680 H140Z" fill="#8E9A86" opacity=".7"/>
+    <g stroke="#2A2420" stroke-width="8" fill="none"><rect x="140" y="120" width="760" height="560"/><path d="M393 120v560M647 120v560"/></g>
+    <path d="M1100 680 V330 a150 150 0 0 1 300 0 V680Z" fill="url(#arch)"/>
+    <rect x="1180" y="520" width="140" height="160" fill="#CDB89C"/><circle cx="1250" cy="430" r="26" fill="#F1D39E"/>
+    <rect y="680" width="1600" height="320" fill="#CDB394"/>
+    <g stroke="#BFA483" stroke-width="2"><path d="M0 760H1600M0 850H1600M0 940H1600"/></g>
+    <ellipse cx="620" cy="900" rx="520" ry="60" fill="#E4D6C2"/>
+    <rect x="260" y="660" width="660" height="150" rx="40" fill="#D9C9B2"/><rect x="280" y="600" width="620" height="110" rx="45" fill="#E3D5C0"/>
+    <rect x="300" y="700" width="280" height="70" rx="26" fill="#EADFCE"/><rect x="600" y="700" width="280" height="70" rx="26" fill="#EADFCE"/>
+    <ellipse cx="640" cy="880" rx="150" ry="26" fill="#5B4535"/><rect x="560" y="880" width="160" height="40" fill="#4A382B"/>
+    <g stroke="#2A2420" stroke-width="5"><path d="M1010 840V420"/></g><path d="M960 420 h100 l-20 -70 h-60z" fill="#F1E3C9"/>
+    <rect x="960" y="210" width="90" height="120" fill="#B5835F"/><rect x="970" y="220" width="70" height="100" fill="#D8A878"/>
+   </svg>
+   <div class="zoomring" style="left:68.7%;top:22%;width:19%;height:47%" data-t="Next: zoom through arch"></div>
+   <div class="rail" style="color:#5B4535"><span>Street</span><span>Entry</span><span class="on">Living</span><span>Kitchen</span><span>Bedroom</span><span>Terrace</span></div>
+   <div class="label"><div class="num">02 / 06</div><h3>Living Room</h3>
+    <div class="specs"><div><strong>860 sq ft</strong>Area</div><div><strong>4.2 m</strong>Ceiling</div><div><strong>Wide oak</strong>Floor planks</div><div><strong>South-west</strong>Glazing</div></div></div>
+   <div class="minimap" data-room="living"></div>
+   <span class="pin" style="left:8%;top:10%">7</span><span class="pin" style="left:86%;top:20%">8</span>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="note"><b><span class="pin">7</span>Interior parallax</b>Window view 0.3× · wall 0.6× · sofa &amp; table 1.1× · floor lamp 1.4× — a slow dolly forward.</div>
+  <div class="note"><b><span class="pin">8</span>Room-to-room zoom</b>Each room has a portal (arch, doorway, window). The camera scales into it; the next room fades in at scale 1.2 → 1.</div>
+  <div class="note"><b>Pin length</b>~150vh per room so labels can read before the next transition.</div>
+ </aside>
+</section>
+
+<!-- STORYBOARD -->
+<section class="row">
+ <div>
+  <div class="tag">Tour sequence — portals between rooms</div>
+  <div class="story">
+   <div style="background:linear-gradient(#2B2838,#E7B48A)">Street<em>front door</em></div>
+   <div style="background:linear-gradient(#E6D9C6,#B9A182);color:#3a2c22">Entry<em>pivot door</em></div>
+   <div style="background:linear-gradient(#EFE6D9,#CDB394);color:#3a2c22">Living<em>arch</em></div>
+   <div style="background:linear-gradient(#DCD3C5,#8E9A86)">Kitchen<em>pass-through</em></div>
+   <div style="background:linear-gradient(#E8DCCF,#9C7A66)">Bedroom<em>balcony glass</em></div>
+   <div style="background:linear-gradient(#F0A36B,#5B3E5A)">Terrace<em>sunset</em></div>
+  </div>
+ </div>
+ <aside class="notes"><div class="note"><b>Kitchen &amp; Bedroom</b>Same template as Living: scene layers + spec card (Kitchen: 540 sq ft, Calacatta island, brass; Bedroom: 610 sq ft, linen walls, oak).</div></aside>
+</section>
+
+<!-- 4 TERRACE -->
+<section class="row">
+ <div>
+  <div class="tag">06 — Terrace at sunset · tour finale</div>
+  <div class="frame">
+   <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E2F4E"/><stop offset=".45" stop-color="#C96A5A"/><stop offset=".7" stop-color="#F0A36B"/><stop offset="1" stop-color="#F7D4A0"/></linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B07A"/><stop offset="1" stop-color="#6E6E82"/></linearGradient></defs>
+    <rect width="1600" height="620" fill="url(#sun)"/>
+    <circle cx="980" cy="560" r="90" fill="#FFE2B0"/>
+    <rect y="580" width="1600" height="60" fill="#8A6A78"/>
+    <path d="M0 520 Q250 470 520 540 L520 600 H0Z" fill="#4E3A4A"/>
+    <rect y="620" width="1600" height="380" fill="#C7AE90"/>
+    <rect x="160" y="700" width="1000" height="180" fill="url(#pool)"/>
+    <rect x="930" y="720" width="100" height="140" fill="#FFE2B0" opacity=".45"/>
+    <g stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="#ffffff10"><rect x="0" y="540" width="1600" height="90"/></g>
+    <g fill="#2E2226"><rect x="1220" y="760" width="260" height="22" rx="8"/><path d="M1240 760 l40 -60 h20 l-36 60z"/><rect x="1230" y="782" width="8" height="40"/><rect x="1462" y="782" width="8" height="40"/></g>
+    <g fill="#2E2226"><path d="M70 980 h120 l-14 -110 h-92z"/><ellipse cx="130" cy="800" rx="120" ry="90"/><ellipse cx="60" cy="740" rx="70" ry="60"/></g>
+   </svg>
+   <div class="rail" style="color:#fff"><span>Street</span><span>Entry</span><span>Living</span><span>Kitchen</span><span>Bedroom</span><span class="on">Terrace</span></div>
+   <div class="scrim r"></div><div class="hero-copy tr"><div class="eyebrow">06 / 06 · Terrace · 1,150 sq ft</div><h2 style="font-size:clamp(34px,4.6vw,68px)">End the tour<br><em>where the day ends.</em></h2><br><span class="btn">Arrange a private viewing</span></div>
+   <div class="minimap" data-room="terrace"></div>
+   <span class="pin" style="left:61%;top:48%">9</span><span class="pin" style="left:93%;top:8%">10</span>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="note"><b><span class="pin">9</span>Scroll-scrubbed sunset</b>Sun sinks (y +120) and the sky gradient shifts amber → violet; pool reflection follows. Lights on the loungers fade in.</div>
+  <div class="note"><b><span class="pin">10</span>Hand-off</b>Pin releases; the page eases into normal flow for listings. Minimap tucks away.</div>
+  <div class="note"><b>Reduced motion</b>No pinning or zoom: each room becomes a static full-bleed panel with its spec card; parallax off; fades only.</div>
+ </aside>
+</section>
+
+<!-- LISTINGS / AGENT / CONTACT -->
+<section class="row">
+ <div>
+  <div class="tag">07 — Featured residences · Atelier · Contact (normal scroll)</div>
+  <div class="page">
+   <div class="sec-h"><h2>Featured <em>residences</em></h2><span class="btn">All listings →</span></div>
+   <div class="cards">
+    <article class="card"><div class="ph" data-house="#E8C9A0,#7B5A49,0"><span>New</span></div><h4>Calloway Ridge</h4><div style="font-size:13px;color:#6b6157">Santa Lucia Hills</div><div class="meta"><span>5 bd · 6 ba · 6,400 sq ft</span><span class="price">$8.95M</span></div></article>
+    <article class="card"><div class="ph" data-house="#BFD0D4,#8E9A86,1"><span>Coastal</span></div><h4>Maren House</h4><div style="font-size:13px;color:#6b6157">Driftwood Point</div><div class="meta"><span>4 bd · 4 ba · 4,180 sq ft</span><span class="price">$5.40M</span></div></article>
+    <article class="card"><div class="ph" data-house="#E9D7C4,#B5835F,2"><span>Off-market</span></div><h4>The Olive Court</h4><div style="font-size:13px;color:#6b6157">Vale de Sol</div><div class="meta"><span>6 bd · 7 ba · 7,900 sq ft</span><span class="price">On request</span></div></article>
+   </div>
+   <span class="pin" style="position:absolute;left:24px;top:24px">11</span>
+  </div>
+  <div class="page" style="margin-top:20px">
+   <div class="agent">
+    <div class="portrait"><svg viewBox="0 0 400 500" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"><rect width="400" height="500" fill="#D8C8B2"/><circle cx="200" cy="200" r="78" fill="#9C7A66"/><path d="M60 500 Q70 330 200 320 Q330 330 340 500Z" fill="#5B4535"/><path d="M130 170 Q150 100 200 104 Q262 104 276 180 Q250 140 200 140 Q150 140 130 170Z" fill="#2E2420"/></svg></div>
+    <div><div class="tag">The Atelier · Since 2009</div><h2 style="font:400 52px/1 var(--serif)">Elena Marchetti</h2><blockquote>“We don’t list houses. We walk you through the life you’d live in them.”</blockquote>
+     <div class="stats"><div><strong>$1.2B</strong><span>Sold</span></div><div><strong>340</strong><span>Homes placed</span></div><div><strong>16</strong><span>Years</span></div></div></div>
+   </div>
+  </div>
+  <div class="page contact" style="margin-top:20px">
+   <div class="grid">
+    <div><div class="tag" style="color:#E7B98C">Private viewings</div><h2>Let’s find your <em>next door.</em></h2><p style="margin-top:18px;color:#F4EFE7aa;max-width:380px">Studio 4, 22 Harbour Lane · Monday–Saturday by appointment · hello@aurelle.example</p></div>
+    <div><div class="field">Full name</div><div class="field">Email</div><div class="field">Interested in — Calloway Ridge ▾</div><div class="field">Message</div><span class="btn">Request a viewing</span></div>
+   </div>
+   <div class="foot"><span>© Aurelle Estates</span><span>Instagram · Journal · Privacy</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="note"><b><span class="pin">11</span>Listing cards</b>Stagger up on enter; image does a slow inner zoom (1.08 → 1) on hover with a clay “View tour” pill.</div>
+  <div class="note"><b>Atelier</b>Arch portrait reveals with a clip-path rising from the bottom; stats count up once.</div>
+  <div class="note"><b>Contact</b>Underline fields animate to clay on focus; dark section signals “end of the walk”.</div>
+ </aside>
+</section>
+
+</div>
+<script>
+// floor-plan minimap (shared SVG, active room highlighted)
+const rooms={street:[8,96,104,10],entry:[44,70,32,26],living:[6,36,58,34],kitchen:[64,36,50,34],bedroom:[6,4,58,32],terrace:[64,4,50,32]};
+document.querySelectorAll('.minimap').forEach(m=>{const a=m.dataset.room;
+ m.innerHTML=`<svg viewBox="0 0 120 110" width="100%">${Object.entries(rooms).filter(([k])=>k!=='street').map(([k,[x,y,w,h]])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${k===a?'#B5835F':'#E6DAC8'}" stroke="#5B4535" stroke-width="1.2"/>`).join('')}
+ <path d="M60 106V96" stroke="#5B4535" stroke-width="1.2"/>${a==='street'?'<circle cx="60" cy="104" r="3.5" fill="#B5835F"/>':''}</svg><small><span>Floor plan</span><span>${a}</span></small>`});
+// listing thumbnails
+document.querySelectorAll('[data-house]').forEach(p=>{const [s,g,v]=p.dataset.house.split(',');
+ const roof=v==1?'<path d="M60 300 L200 200 L340 300Z" fill="#3A2C22"/>':'<rect x="50" y="250" width="300" height="12" fill="#2A2420"/>';
+ p.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s}"/><stop offset="1" stop-color="${g}"/></linearGradient></defs><rect width="400" height="500" fill="url(#g${v})"/>${roof}<rect x="70" y="${v==1?300:262}" width="260" height="${v==1?130:168}" fill="#F1E8DA"/><rect x="100" y="320" width="90" height="90" fill="#F6CF96"/><rect x="220" y="320" width="80" height="110" fill="#3A2C22"/><rect y="430" width="400" height="70" fill="#00000026"/>${v==2?'<ellipse cx="350" cy="380" rx="60" ry="70" fill="#5F6A52"/>':''}</svg>`)});
+</script>
+</body>
+</html>
