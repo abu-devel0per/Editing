@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villa Aurelia</title>
+<meta name="claude:search" content="A cinematic luxury real estate portfolio website for a sample residence, Villa Aurelia. Scrolling walks the visitor through a real daylight house tour video, room by room, with frosted-glass chapter cards, a chapter progress bar, a photo gallery, specifications and a private viewing request form. Styled like a high-end property showcase or architectural house-tour site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, unhurried, five-star hospitality; few words, lots of air.
+   IDEA: a private viewing: the camera walks you through the house, room by room, as you scroll.
+   PICTURE: one continuous graded daylight walkthrough film, full screen, scrubbed by scroll.
+   COLOUR and TYPE: travertine white, warm ink, sage glass buttons; Cormorant Garamond titles, Manrope text.
+   LAYOUT: sticky full-bleed film with frosted chapter cards, then a calm sand-coloured dossier below. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f0e8,#14110d);--ink:light-dark(#1e1a15,#efe8dd);--mute:light-dark(#6d6457,#a89e90);
+ --line:light-dark(#ded5c7,#2e2821);--card:light-dark(#fbf8f3,#1c1813);--sage:#c9d4b4;--bronze:light-dark(#7d5f3c,#d2b48a);
+ --serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:24px;padding:16px max(4vw,16px);color:#fff;transition:background .5s,color .5s}
+.nav.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid var(--line)}
+.logo{font:500 24px/1 var(--serif);letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+.logo small{font:500 11px var(--sans);opacity:.75;margin-left:8px;letter-spacing:.04em}
+.tabs{display:flex;gap:4px;margin:0 auto;list-style:none;padding:0}
+.tabs button{background:none;border:0;color:inherit;opacity:.72;padding:10px 9px;font-size:13px;cursor:pointer;border-bottom:1px solid transparent}
+.tabs button.on{opacity:1;border-bottom-color:currentColor}
+.pill{border:1px solid currentColor;border-radius:99px;padding:10px 18px;font-size:13px;text-decoration:none;white-space:nowrap;background:rgba(255,255,255,.08);min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:1080px){.tabs{display:none}.nav{justify-content:space-between}}
+
+/* tour */
+#tour{position:relative;height:1350vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#1a1612}
+.stage video,.stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(15,12,8,.45) 0,rgba(15,12,8,0) 22%,rgba(15,12,8,0) 55%,rgba(15,12,8,.55) 100%),linear-gradient(90deg,rgba(15,12,8,.35),rgba(15,12,8,0) 55%)}
+.card{position:absolute;left:max(4vw,16px);width:min(440px,calc(100% - 32px));padding:28px 28px 22px;border-radius:18px;color:#fff;
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+ box-shadow:0 30px 60px -30px rgba(0,0,0,.45);opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .9s,transform .9s,filter .9s;pointer-events:none}
+.card.on{opacity:1;transform:none;filter:none;pointer-events:auto}
+.card.top{top:max(15vh,96px)}.card.bot{bottom:max(13vh,96px)}
+.card h1,.card h2{font:500 clamp(34px,4.2vw,52px)/1.02 var(--serif);margin:0 0 6px;text-wrap:balance}
+.card .sub{font:italic 400 20px/1.3 var(--serif);margin:0 0 14px;opacity:.95}
+.card p{font-size:14.5px;line-height:1.6;margin:0 0 18px;opacity:.9}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.btn{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.solid{background:var(--sage);border-color:var(--sage);color:#1e2416;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid rgba(255,255,255,.25);padding-top:14px}
+.facts b{display:block;font-size:11px;font-weight:500;opacity:.7;margin-bottom:2px}
+.facts span{font-size:13px;display:block;line-height:1.35}
+.hud{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:28px;display:flex;align-items:center;gap:16px;color:#fff;font-size:12.5px}
+.count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{width:140px;height:1px;background:rgba(255,255,255,.35);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:#fff;width:0}
+.hud .name{white-space:nowrap}
+.hud .hint{margin-left:auto;opacity:.8;white-space:nowrap}
+.load{position:absolute;right:max(4vw,16px);top:84px;color:#fff;font-size:12px;opacity:.85;transition:opacity .6s}
+.load.done{opacity:0}
+.form{display:grid;gap:10px;margin-bottom:6px}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form input,.form select{width:100%;min-height:44px;font-size:16px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(20,16,12,.35);color:#fff}
+.form select option{color:#1e1a15}
+.form input::placeholder{color:rgba(255,255,255,.65)}
+.card.enq{background:rgba(24,19,14,.55)}
+.ok{font:italic 20px/1.4 var(--serif);margin:6px 0 10px}
+@media(max-width:600px){
+ .card{padding:22px 20px 18px;left:16px}
+ .card.top,.card.bot{top:auto;bottom:84px}
+ .card p{font-size:14px}
+ .hud .hint,.bar{display:none}
+ .form .row{grid-template-columns:1fr}
+ .card.enq{bottom:72px}
+}
+
+/* dossier */
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:end}
+h2.t{font:500 clamp(36px,4.6vw,56px)/1.04 var(--serif);margin:0;text-wrap:balance}
+.lead p{color:var(--mute);margin:0;max-width:56ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:56px}
+.figs div{padding:24px 16px 22px 0}
+.figs b{display:block;font:500 clamp(28px,3vw,40px)/1 var(--serif);white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.lead{grid-template-columns:1fr}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gal-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,16px) 8px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 min(560px,82vw);margin:0;scroll-snap-align:start}
+.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block;cursor:pointer}
+.gal figcaption{display:flex;justify-content:space-between;gap:12px;padding:12px 2px 0;font-size:14px}
+.gal figcaption em{font:italic 19px var(--serif)}
+.gal figcaption span{color:var(--mute);white-space:nowrap}
+.spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(28px,6vw,96px)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);width:38%;padding-right:16px}
+@media(max-width:860px){.spec{grid-template-columns:1fr}}
+.studio{background:var(--card);border-top:1px solid var(--line)}
+.agent{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:40px;background:var(--bg)}
+.mono{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:#1e2416;font:500 26px var(--serif)}
+.agent h3{font:500 26px/1.1 var(--serif);margin:0 0 4px}
+.agent p{margin:0;color:var(--mute);font-size:14px}
+.agent .cta{display:flex;gap:10px;flex-wrap:wrap}
+.agent .btn{color:var(--ink);border-color:var(--line)}
+.agent .btn.solid{color:#1e2416}
+@media(max-width:700px){.agent{grid-template-columns:1fr}}
+footer{padding:36px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(12,10,8,.92);display:none;place-items:center;padding:24px}
+.lb.open{display:grid}
+.lb img{max-width:100%;max-height:86vh;border-radius:12px}
+.lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;font-size:20px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.card{transition:none;filter:none}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#tour">Aurelia <small>Private Residences</small></a>
+  <ul class="tabs" id="tabs"></ul>
+  <a class="pill" href="#" data-go="enquire">Request a viewing</a>
+</header>
+
+<section id="tour" aria-label="Scroll-driven house tour">
+  <div class="stage">
+    <img class="poster" src="media/stills/hero.jpg" alt="Villa Aurelia from the garden: a white modern two-storey house with walls of glass">
+    <video id="film" muted playsinline preload="none" poster="media/stills/hero.jpg" aria-hidden="true"></video>
+    <div class="shade"></div>
+    <div id="cards"></div>
+    <div class="load" id="load">Preparing the tour…</div>
+    <div class="hud" aria-hidden="true">
+      <span class="count" id="count">01 / 11</span>
+      <span class="bar"><i id="barfill"></i></span>
+      <span class="name" id="cname">Overview</span>
+      <span class="hint">Scroll to walk through the house</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="residence">
+  <div class="wrap">
+    <div class="lead">
+      <h2 class="t">A house composed around light, oak and a garden that never leaves the frame.</h2>
+      <p>Villa Aurelia is a contemporary family residence on a quiet coastal street. Two levels of open, sun-washed rooms are tied together by white oak, honed stone and walls of glass that slide away completely, so every room ends in the garden.</p>
+    </div>
+    <div class="figs">
+      <div><b>5</b><span>Bedrooms</span></div>
+      <div><b>6.5</b><span>Bathrooms</span></div>
+      <div><b>6,480</b><span>Interior sq ft</span></div>
+      <div><b>0.31</b><span>Acre lot</span></div>
+      <div><b>2024</b><span>Completed</span></div>
+      <div><b>POA</b><span>Price on application</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-inline:0;padding-top:0;padding-bottom:clamp(24px,4vw,56px)" aria-label="Gallery">
+  <div class="wrap" style="padding:0 max(5vw,16px)">
+    <div class="gal-head">
+      <h2 class="t">Rooms of the house</h2>
+      <div class="arrows"><button id="prev" aria-label="Previous photo">←</button><button id="next" aria-label="Next photo">→</button></div>
+    </div>
+  </div>
+  <div class="gal" id="gal" tabindex="0"></div>
+</section>
+
+<section class="band">
+  <div class="wrap spec">
+    <div>
+      <h2 class="t">Specifications</h2>
+      <p style="color:var(--mute);max-width:40ch">A summary of the finishes and systems. A full specification book and floor plans are shared at the private viewing.</p>
+    </div>
+    <table>
+      <tr><th>Architecture</th><td>Two-storey modern residence, smooth white plaster, bronze-framed glazing</td></tr>
+      <tr><th>Floors</th><td>Wide-plank European white oak; honed limestone in baths and terraces</td></tr>
+      <tr><th>Ceilings</th><td>12 ft in the great room with exposed oak beams</td></tr>
+      <tr><th>Kitchen</th><td>Marble waterfall island, 48 in. professional range, integrated refrigeration, scullery</td></tr>
+      <tr><th>Principal suite</th><td>Sunset terrace, dressing room, spa bath with freestanding tub and steam shower</td></tr>
+      <tr><th>Outdoors</th><td>Covered dining terrace, outdoor kitchen, lawn, mature planting</td></tr>
+      <tr><th>Systems</th><td>Whole-home automation, solar array, radiant heating, EV charging</td></tr>
+      <tr><th>Parking</th><td>Two-car garage plus motor court</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="band studio" id="studio">
+  <div class="wrap">
+    <h2 class="t">Represented by Aurelia Private Office</h2>
+    <div class="agent">
+      <div class="mono" aria-hidden="true">AP</div>
+      <div><h3>Private Office, Residential</h3><p>Viewings by appointment, seven days a week · hello@aurelia-residences.example · +1 (555) 014 2290</p></div>
+      <div class="cta"><a class="btn solid" href="#" data-go="enquire">Request a viewing</a><a class="btn" href="#tour">Replay the tour</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© Aurelia Private Residences · Portfolio demo with sample details</span>
+  <span>Tour footage: Pexels (free licence), edited and colour graded</span>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo"><button id="lbx" aria-label="Close">×</button><img id="lbimg" alt=""></div>
+
+<script>
+{
+const CH=[
+ {id:'overview',tab:'Overview',t:0,pos:'top',h:'Villa Aurelia',sub:'A cinematic coastal residence',p:'A modern family estate revealed as a sequence of spaces: from the garden approach and the great room to the private suite and the terrace at golden hour.',btns:[['Begin the tour','start',1],['View specifications','#residence']],facts:[['Location','Coastal California'],['Interior','6,480 sq ft'],['Chapters','10 scenes']]},
+ {id:'arrival',tab:'Arrival',t:2.4,pos:'bot',h:'Garden Approach',sub:'Arrival across a clipped lawn',p:'Low planted walls and a wall of glass announce the house quietly. The whole ground floor opens to the garden.',facts:[['Approach','Garden walk'],['Facade','Plaster and glass'],['Doors','14 ft sliders']]},
+ {id:'great',tab:'Great Room',t:7.3,pos:'top',h:'The Great Room',sub:'One long sightline of oak and light',p:'Exposed oak beams, wide-plank floors and a fireplace wall join living, lounge and dining in a single generous volume.',facts:[['Ceiling','12 ft beamed'],['Floor','White oak'],['Light','South-west']]},
+ {id:'dining',tab:'Dining',t:18.4,pos:'bot',h:'Dining Gallery',sub:'Under a constellation of glass',p:'A sculpted chandelier hangs over a glass table for ten, framed by clerestory windows and the garden beyond.',facts:[['Seats','Ten'],['Lighting','Sculpted glass'],['Outlook','Garden']]},
+ {id:'kitchen',tab:'Kitchen',t:23.5,pos:'top',h:"Chef's Kitchen",sub:'Marble, oak and a ribbon of sky',p:'A waterfall marble island, professional range and a run of clerestory glass that keeps the room bright all day.',facts:[['Island','Marble'],['Range','48 in. pro'],['Pantry','Scullery']]},
+ {id:'stair',tab:'Staircase',t:31.2,pos:'bot',h:'Floating Staircase',sub:'Oak treads rising to the light',p:'Cantilevered oak treads and a fine steel rail climb beneath a skylight, connecting the family rooms to the suites above.',facts:[['Treads','Solid oak'],['Rail','Steel cable'],['Above','Skylight']]},
+ {id:'passage',tab:'Passage',t:36.2,pos:'top',h:'Private Passage',sub:'A quiet corridor to the suites',p:'The light warms and softens. A long oak-floored gallery leads away from the living spaces towards the private wing.',facts:[['Mood','Warm light'],['Floor','White oak'],['Leads to','Suites']]},
+ {id:'suite',tab:'Suite',t:40.3,pos:'bot',h:'Principal Suite',sub:'Sunset, framed',p:'A calm bedroom that faces the evening sun, with its own terrace and an upholstered wall behind the bed.',facts:[['Aspect','West'],['Terrace','Private'],['Dressing','Walk-in']]},
+ {id:'spa',tab:'Spa Bath',t:42.5,pos:'top',h:'Spa Bath',sub:'Stone, glass and soft daylight',p:'A freestanding tub beneath obscured glass, a frameless steam shower and warm oak vanities.',facts:[['Tub','Freestanding'],['Shower','Steam'],['Stone','Honed marble']]},
+ {id:'terrace',tab:'Terrace',t:49.9,pos:'bot',h:'Garden Terrace',sub:'Where the house opens completely',p:'A covered dining terrace and outdoor kitchen step down to the lawn. With the glass walls open, inside and outside become one room.',facts:[['Dining','Covered'],['Kitchen','Outdoor'],['Lawn','Level']]},
+ {id:'enquire',tab:'Enquire',t:55.9,pos:'bot',enq:true,h:'Request a private viewing',sub:'Viewings by appointment'}
+];
+const DUR=56.5, HOLD0=.04, HOLD1=.9;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+$('#tabs').innerHTML=CH.map((c,i)=>`<li><button data-i="${i}">${esc(c.tab)}</button></li>`).join('');
+$('#cards').innerHTML=CH.map((c,i)=>{
+  const H=i?'h2':'h1';
+  let body='';
+  if(c.enq){
+    body=`<form class="form" id="enqform"><div class="row"><input required name="name" placeholder="Full name" autocomplete="name" aria-label="Full name"><input required type="email" name="email" placeholder="Email" autocomplete="email" aria-label="Email"></div>
+    <div class="row"><input type="date" name="date" aria-label="Preferred date"><select name="type" aria-label="Viewing type"><option>In person</option><option>Private video call</option></select></div>
+    <button class="btn solid" type="submit" style="justify-content:center">Send request</button></form><div id="enqok" hidden></div>`;
+  }else{
+    body=`<p>${esc(c.p)}</p>`+(c.btns?`<div class="btns">${c.btns.map(b=>`<a class="btn${b[2]?' solid':''}" href="${b[1].startsWith('#')?b[1]:'#'}" ${b[1]=='start'?'data-go="arrival"':''}>${esc(b[0])}</a>`).join('')}</div>`:'')
+      +`<div class="facts">${c.facts.map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div>`;
+  }
+  return `<article class="card ${c.pos}${c.enq?' enq':''}" data-i="${i}" aria-hidden="true"><${H}>${esc(c.h)}</${H}><div class="sub">${esc(c.sub)}</div>${body}</article>`;
+}).join('');
+
+const tour=$('#tour'), v=$('#film'), cards=[...document.querySelectorAll('.card')], tabs=[...document.querySelectorAll('#tabs button')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let target=0, cur=0, active=-1, ready=false;
+
+const span=()=>tour.offsetHeight-innerHeight;
+function p2t(p){ if(p<=HOLD0) return 0; if(p>=HOLD1) return DUR; return (p-HOLD0)/(HOLD1-HOLD0)*DUR; }
+function t2p(t){ return t<=0?0:HOLD0+(t/DUR)*(HOLD1-HOLD0); }
+function chapterAt(t,p){ if(p>=HOLD1-.005) return CH.length-1; let k=0; CH.forEach((c,i)=>{ if(t>=c.t-.01 && i<CH.length-1) k=i; }); return p<=HOLD0+.012?0:Math.max(k,1); }
+
+function go(id){
+  const i=CH.findIndex(c=>c.id===id); if(i<0) return;
+  const p=i===CH.length-1?.95:(i===0?0:t2p(CH[i].t+.6));
+  scrollTo({top:tour.offsetTop+p*span(),behavior:reduce?'auto':'smooth'});
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-go]'); if(a){e.preventDefault();go(a.dataset.go);return;}
+  const b=e.target.closest('#tabs button'); if(b){go(CH[+b.dataset.i].id);}
+});
+
+function setActive(i){
+  if(i===active) return; active=i;
+  cards.forEach((c,k)=>{const on=k===i;c.classList.toggle('on',on);c.setAttribute('aria-hidden',on?'false':'true');c.inert=!on;});
+  tabs.forEach((b,k)=>b.classList.toggle('on',k===i));
+  $('#count').textContent=`${pad(i+1)} / ${pad(CH.length)}`;
+  $('#cname').textContent=CH[i].tab;
+}
+function onScroll(){
+  const p=Math.min(1,Math.max(0,(scrollY-tour.offsetTop)/span()));
+  target=p2t(p);
+  setActive(chapterAt(target,p));
+  $('#barfill').style.width=(p*100).toFixed(2)+'%';
+  $('#nav').classList.toggle('solid',scrollY>tour.offsetTop+span()+innerHeight*.6);
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',onScroll);
+
+function tick(){
+  cur+=reduce?(target-cur):(target-cur)*.1;
+  if(Math.abs(target-cur)<.002) cur=target;
+  if(ready && !v.seeking && Math.abs(v.currentTime-cur)>.015) v.currentTime=Math.min(cur,v.duration-.05||cur);
+  requestAnimationFrame(tick);
+}
+
+async function load(){
+  const src=innerWidth<900||innerHeight<560?'media/tour-960.mp4':'media/tour-1600.mp4';
+  const el=$('#load');
+  try{
+    const r=await fetch(src); const len=+r.headers.get('Content-Length')||0;
+    const rd=r.body.getReader(); const parts=[]; let got=0;
+    for(;;){const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length;
+      el.textContent=len?`Preparing the tour… ${Math.round(got/len*100)}%`:`Preparing the tour… ${(got/1048576).toFixed(1)} MB`;}
+    v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+  }catch(err){ v.src=src; v.preload='auto'; }
+  v.addEventListener('loadeddata',()=>{ready=true;el.classList.add('done');document.querySelector('.poster').style.display='none';v.currentTime=cur;},{once:true});
+  v.load();
+}
+const unlock=()=>{v.play().then(()=>v.pause()).catch(()=>{});removeEventListener('touchstart',unlock);};
+addEventListener('touchstart',unlock,{passive:true});
+
+$('#enqform').addEventListener('submit',e=>{
+  e.preventDefault(); const f=new FormData(e.target);
+  const ok=$('#enqok'); ok.hidden=false;
+  ok.innerHTML=`<p class="ok">Thank you, ${esc(f.get('name'))}.</p><p>This is a portfolio demo, so no message was sent. In a live site your request for a ${esc(String(f.get('type')).toLowerCase())} viewing would go to the Private Office.</p>`;
+  e.target.hidden=true;
+});
+
+const G=[['arrival','Garden approach','Exterior'],['great','The great room','Ground floor'],['dining','Dining gallery','Ground floor'],['kitchen',"Chef's kitchen",'Ground floor'],['stair','Floating staircase','Hall'],['passage','Private passage','Upper floor'],['suite','Principal suite','Upper floor'],['spa','Spa bath','Upper floor'],['terrace','Garden terrace','Exterior']];
+const gal=$('#gal');
+gal.innerHTML=G.map(g=>`<figure><img loading="lazy" src="media/stills/${g[0]}.jpg" alt="${esc(g[1])}"><figcaption><em>${esc(g[1])}</em><span>${esc(g[2])}</span></figcaption></figure>`).join('');
+const step=d=>gal.scrollBy({left:d*(gal.querySelector('figure').offsetWidth+18),behavior:reduce?'auto':'smooth'});
+$('#prev').onclick=()=>step(-1); $('#next').onclick=()=>step(1);
+gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+const lb=$('#lb');
+gal.addEventListener('click',e=>{const im=e.target.closest('img'); if(!im) return; $('#lbimg').src=im.src; $('#lbimg').alt=im.alt; lb.classList.add('open'); $('#lbx').focus();});
+const close=()=>lb.classList.remove('open');
+$('#lbx').onclick=close; lb.addEventListener('click',e=>{if(e.target===lb) close();});
+addEventListener('keydown',e=>{if(e.key==='Escape') close();});
+
+onScroll(); requestAnimationFrame(tick); load();
+}
+</script>
+</body>
+</html>
