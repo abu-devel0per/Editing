@@ -292,7 +292,7 @@ function setTheme(th, instant) {
   [...new Set(BODY)].forEach(m => { tw(m.color, L.body); gsap.to(m, { metalness: L.metal, roughness: L.rough, duration: d }); });
   tw(M.motor.color, L.motor); tw(M.cap.color, L.cap); gsap.to(lit, { v: th === 'dark' ? 1 : 0, duration: d });
 }
-let saved = 'dark'; try { saved = localStorage.getItem('kesi-theme') || 'dark'; } catch (e) {}
+let saved = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; try { saved = localStorage.getItem('kesi-theme') || saved; } catch (e) {}
 setTheme(saved, true);
 BTN.addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
