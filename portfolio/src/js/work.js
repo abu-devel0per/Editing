@@ -33,7 +33,7 @@ grid.innerHTML = page.projects.map((p, i) => {
   const media = thumb ? `<img src="${thumb}" alt="" loading="lazy" decoding="async">` : `<span class="ph" style="background:linear-gradient(160deg,${hues[i % hues.length]})"></span>`;
   const icon = p.video ? play : openIc;
   const hint = p.placeholder ? `<span class="up">${p.video ? 'Your video goes here' : 'Your project goes here'}</span>` : '';
-  const inner = `<div class="th">${media}<span class="fmt">${p.format}</span><span class="pl">${icon}</span>${hint}</div><h3>${p.title}${p.link ? '<span class="ext" aria-hidden="true">↗</span>' : ''}</h3><p>${p.client}</p>`;
+  const inner = `<div class="th">${media}<span class="fmt">${p.format}</span>${p.concept ? '<span class="concept">Concept</span>' : ''}<span class="pl">${icon}</span>${hint}</div><h3>${p.title}${p.link ? '<span class="ext" aria-hidden="true">↗</span>' : ''}</h3><p>${p.client}</p>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}`;
   const action = (typeof p.video === 'string') ? `<button type="button" class="open" data-video="${p.video}" aria-label="Play ${p.title}">${inner}</button>`
     : p.link ? `<a class="open" href="${p.link}" target="_blank" rel="noopener" aria-label="Open ${p.title}">${inner}</a>` : `<div>${inner}</div>`;
   return `<article class="proj ${p.size || 'square'}" data-type="${p.type}">${action}</article>`;

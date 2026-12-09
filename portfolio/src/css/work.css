@@ -76,3 +76,6 @@
 .proj:hover .th img ~ .pl, .open:focus-visible .th img ~ .pl { opacity: 1; transform: none; }
 .proj h3 .ext { display: inline-block; margin-left: 6px; color: var(--accent); transition: transform .35s var(--ease); }
 .proj:hover h3 .ext { transform: translate(2px, -2px); }
+.th .concept { position: absolute; right: 12px; top: 12px; z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; color: #0A0A0B; background: var(--accent); }
+.proj p.desc { margin-top: 8px; color: var(--mute); opacity: .85; font-size: 14px; line-height: 1.5; max-width: 60ch; }
+@media (max-width: 600px) { .proj p.desc { font-size: 12.5px; } .th .concept { font-size: 10px; padding: 5px 8px; } }
