@@ -69,6 +69,7 @@
       if (!hasGsap) { c.style.transform = `translate(${v.x}px,${v.y}px) rotate(${v.rotation}deg) scale(${v.scale})`; return; }
       animate && !reduce ? gsap.to(c, { ...v, duration: 1, ease: 'expo.out', overwrite: true }) : gsap.set(c, v);
     });
+    $$('.fan-dots i').forEach((d, i) => d.classList.toggle('on', i === active));
     if (status) status.textContent = `${cards[active].querySelector('.t').firstChild.textContent}, ${active + 1} of ${cards.length}`;
   }
   const go = d => {
@@ -160,7 +161,7 @@
       // procedures: section holds while each scroll step brings in exactly one card
       linear = true; active = 0; layout(false);
       const n = cards.length;
-      fanST = ScrollTrigger.create({ trigger: '.sv', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .55, anticipatePin: 1,
+      fanST = ScrollTrigger.create({ trigger: '.sv', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .45, anticipatePin: 1,
         snap: { snapTo: 1 / (n - 1), duration: { min: .25, max: .6 }, delay: .05, ease: 'power2.inOut', directional: true },
         onUpdate: s => { const i = Math.round(s.progress * (n - 1)); if (i !== active) { active = i; layout(true); } } });
       ScrollTrigger.create({ trigger: '.tech', start: 'top bottom', end: 'bottom top', onUpdate: s => window.holoHeart && holoHeart.setScroll(s.progress * .6) });
@@ -177,7 +178,7 @@
       const wcs = $$('.wc', row), n = wcs.length; let cur = -1;
       const toCard = i => { if (i === cur) return; cur = i; const x = -Math.min(dist(), wcs[i].offsetLeft - 20);
         gsap.to(row, { x, duration: .8, ease: 'power3.out', overwrite: true }); gsap.to('.wm', { xPercent: -25 * i / (n - 1), duration: .8, ease: 'power3.out', overwrite: true }); };
-      ScrollTrigger.create({ trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .55, anticipatePin: 1, invalidateOnRefresh: true,
+      ScrollTrigger.create({ trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .45, anticipatePin: 1, invalidateOnRefresh: true,
         snap: { snapTo: 1 / (n - 1), duration: { min: .25, max: .6 }, delay: .05, ease: 'power2.inOut', directional: true },
         onUpdate: s => toCard(Math.round(s.progress * (n - 1))) });
       toCard(0);

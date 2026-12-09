@@ -91,6 +91,10 @@ html.has-cursor input,html.has-cursor textarea,html.has-cursor select{cursor:tex
 .fc .go{position:absolute;z-index:2;right:18px;top:18px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-weight:700;transition:transform .4s var(--ease)}
 .fc:hover .go{transform:rotate(45deg)}
 
+.fan-dots{display:flex;justify-content:center;gap:6px;padding:22px 0 26px;position:relative;z-index:12;background:var(--bg)}
+.fan-dots i{width:6px;height:6px;border-radius:6px;background:#D2D2D7;transition:width .5s var(--ease),background .5s}
+.fan-dots i.on{width:22px;background:var(--red)}
+
 /* TECH */
 .tech{position:relative}
 .tech-in{position:relative;height:100vh;min-height:720px;overflow:hidden}
