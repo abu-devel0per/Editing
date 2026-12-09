@@ -96,7 +96,7 @@
     e.preventDefault(); let ok = true;
     $$('[required]', form).forEach(f => { const bad = !f.value.trim() || (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(f.value)); f.setAttribute('aria-invalid', bad); if (bad && ok) { f.focus(); ok = false; } });
     const msg = $('.form-msg', form), first = form.elements.name.value.trim().split(' ')[0];
-    msg.textContent = ok ? `Thank you, ${first}. This preview doesn't send requests; on the live site the clinic would call you within one working day.` : 'Please fill in your name, phone and a valid email.';
+    msg.textContent = ok ? `Thank you, ${first}. This demo site doesn't send requests; in practice the clinic would call you within one working day.` : 'Please fill in your name, phone and a valid email.';
     if (ok) form.reset();
   });
 
