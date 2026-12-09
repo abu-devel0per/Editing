@@ -178,6 +178,12 @@ function build() {
   ['hero', 'inside', 'moves', 'numbers', 'specs', 'buy'].forEach(id => sec[id] = top(id));
   const v = (d, m) => mob ? m : d, { hero: H, inside: I, moves: M2, numbers: N, specs: S, buy: B } = sec;
   const max = document.documentElement.scrollHeight - vh;
+  const hH0 = Math.tan(Math.PI / 12) * 8, unit0 = Math.min(hH0 * innerWidth / vh * .62, hH0 * .5), pxw = vh / (2 * hH0);
+  const fit = (top, bot, cap) => { const s = Math.min(cap, Math.max(80, bot - top) * .84 / (2.95 * unit0 * pxw)); return { y: 1 - (top + bot) / vh - .21 * s * unit0 * pxw / vh * 2 * .5, s }; };
+  const vpTop = (el, scrollAt) => el.getBoundingClientRect().top + scrollY - scrollAt;
+  const stickyTop = el => el.getBoundingClientRect().top - el.closest('.sticky').getBoundingClientRect().top;
+  const ctaFit = fit(60, vpTop($('.cta-in h2'), max) - 24, v(.5, .62));
+  const specFit = mob ? fit(60, stickyTop($('.specs-in')) - 12, .66) : { y: -.02, s: .95 };
   const PI2 = Math.PI / 2;
   K = []; let cur = { x: v(.4, 0), y: v(-.06, -.4), s: v(.98, .86), rx: .06, ry: -.65, rz: 0, ex: 0, op: 1, fy: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 };
   const k = (y, o = {}, e = 'io') => { cur = { ...cur, ...o }; const l = K[K.length - 1]; K.push({ y: l ? Math.max(y, l.y + 1) : y, st: cur, e }); };
@@ -198,10 +204,10 @@ function build() {
   k(M2.t + M2.h - vh, {});
   // numbers stand alone: the camera pulls back into the dark and fades, then returns for the specs
   k(N.t - vh * .15, { op: 0, cz: 1.5, ry: .6, y: v(-.02, .3) });
-  k(N.t + N.h - vh * .7, { op: 0, x: v(-.42, 0), y: v(-.02, .5), s: v(.95, .62), fy: .05, rx: .1, ry: -1.6, cz: 1.15, cy: 0, roll: 0 });
-  k(S.t, { op: 1, ry: -.5, cz: 1 }, 'out');
+  k(N.t + N.h - vh * .7, { op: 0, x: v(-.42, 0), y: specFit.y, s: specFit.s, fy: .05, rx: .1, ry: -1.6, cz: 1.15, cy: 0, roll: 0 });
+  k(S.t, { op: 1, ry: -.5, cz: 1, y: specFit.y, s: specFit.s }, 'out');
   k(S.t + S.h - vh, { ry: .45 });
-  k(max - vh * .15, { x: 0, y: v(.47, .56), s: v(.48, .42), rx: .08, ry: -.5 });
+  k(max - vh * .15, { x: 0, y: ctaFit.y, s: ctaFit.s, rx: .08, ry: -.5 });
   k(max + 400, { ry: -.3 });
 }
 function sample(y) {
@@ -307,5 +313,34 @@ if (!RM) {
   gsap.from('.stats > div', { y: 60, opacity: 0, stagger: .15, ease: 'none', scrollTrigger: { trigger: '#numbers', start: 'top 85%', end: 'top 25%', scrub: 1 } });
   gsap.to('.promise h2', { letterSpacing: '-0.02em', ease: 'none', scrollTrigger: { trigger: '#inside', start: '60% bottom', end: 'bottom bottom', scrub: 1 } });
 }
-resize(); addEventListener('resize', resize); addEventListener('load', () => { build(); ScrollTrigger.refresh(); });
+/* ---------- section stepping: one gesture = one section, eased glide ---------- */
+let stops = [], si = 0, busy = false, ours = false, lockUntil = 0, idleT, ty0 = null;
+const now = () => performance.now();
+function buildStops() {
+  const { inside: I, moves: M2, numbers: N, specs: S } = sec, max = document.documentElement.scrollHeight - vh;
+  stops = [0, I.t + vh * .05, I.t + vh * 1.2, I.t + vh * 2.3, M2.t + vh * .1, M2.t + vh * 1.1, M2.t + vh * 2.1, N.t + vh * .4, S.t + vh * .35, max].map(y => Math.round(Math.min(y, max)));
+}
+const nearest = y => stops.reduce((b, s, i) => Math.abs(s - y) < Math.abs(stops[b] - y) ? i : b, 0);
+const ANCHOR = { top: 0, inside: 1, moves: 4, specs: 8, buy: 9 };
+function goTo(i, instant) {
+  si = clamp(i, 0, stops.length - 1); busy = true; ours = true;
+  const o = { y: scrollY }, d = instant || RM ? 0 : clamp(Math.abs(stops[si] - scrollY) / vh * .55, .9, 1.6);
+  gsap.to(o, { y: stops[si], duration: d, ease: 'power2.inOut', overwrite: true, onUpdate: () => scrollTo(0, o.y),
+    onComplete: () => { busy = false; lockUntil = now() + 380; setTimeout(() => ours = false, 60); } });
+}
+const stepBy = dir => { if (busy || now() < lockUntil) { lockUntil = Math.max(lockUntil, now() + 140); return; } goTo(si + dir); };
+addEventListener('wheel', e => { if (e.ctrlKey) return; e.preventDefault(); if (Math.abs(e.deltaY) < 3) return; stepBy(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+addEventListener('touchstart', e => { ty0 = e.touches[0].clientY; }, { passive: true });
+addEventListener('touchmove', e => { if (ty0 !== null && !e.target.closest('input,textarea')) e.preventDefault(); }, { passive: false });
+addEventListener('touchend', e => { if (ty0 === null) return; const dy = ty0 - e.changedTouches[0].clientY; ty0 = null; if (Math.abs(dy) > 36) { lockUntil = 0; stepBy(dy > 0 ? 1 : -1); } });
+addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return;
+  const k = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (k) { e.preventDefault(); lockUntil = 0; stepBy(e.shiftKey && e.key === ' ' ? -1 : k); }
+  if (e.key === 'Home') { e.preventDefault(); goTo(0); } if (e.key === 'End') { e.preventDefault(); goTo(stops.length - 1); } });
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const id = a.getAttribute('href').slice(1); if (id in ANCHOR) { e.preventDefault(); goTo(ANCHOR[id]); } }));
+// scrollbar drag, find-in-page etc.: settle on the nearest section once scrolling stops
+addEventListener('scroll', () => { if (ours) return; clearTimeout(idleT); idleT = setTimeout(() => { if (!busy) goTo(nearest(scrollY)); }, 200); }, { passive: true });
+
+function relayout() { resize(); buildStops(); si = nearest(scrollY); if (Math.abs(stops[si] - scrollY) > 2) goTo(si, true); }
+resize(); buildStops(); si = nearest(scrollY); addEventListener('resize', relayout); addEventListener('load', () => { build(); ScrollTrigger.refresh(); buildStops(); });
 gsap.ticker.add(frame);
