@@ -154,7 +154,7 @@ function build() {
   const k = (y, o = {}, e = 'io') => { cur = { ...cur, ...o }; const l = K[K.length - 1]; K.push({ y: l ? Math.max(y, l.y + 1) : y, st: cur, e }); };
   k(0);
   k(H.t + H.h - vh, { y: v(-.02, .02), s: v(.85, .78), ry: .5, rx: .05, lit: .6 });
-  k(D.t, { x: v(.4, 0), y: v(0, -.42), s: v(.78, .5), ry: -.35, rx: .1, lit: 1 });
+  k(D.t, { x: v(.4, 0), y: v(0, -.66), s: v(.78, .36), ry: -.35, rx: .1, lit: 1 });
   k(D.t + D.h - vh, { ry: .45 });
   const st = [ // feature steps: lens close-up, gimbal demo, screen, rear
     { y: v(0, .5), s: v(2.1, 1.15), fy: 1.15, rx: .05, ry: -.42, wob: 0 },
