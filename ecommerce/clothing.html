@@ -29,17 +29,12 @@
 
 <!-- 2 THE RAIL -->
 <section class="screen rail" id="rail"><div class="wrap wide">
- <div class="hd"><span class="eyebrow">The Rail</span><h2 class="words">Hover to try it on.</h2></div>
- <div class="rodbox">
+ <div class="hd"><span class="eyebrow">The Rail</span><h2 class="words">Turn a piece. Look closer.</h2></div>
+ <div class="rack">
   <div class="rod" id="rod"></div>
-  <div class="hangers" id="hangers" role="listbox" aria-label="Clothes on the rail"></div>
+  <div class="hangers" id="hangers" aria-label="Clothes on the rail"></div>
  </div>
- <div class="pick-panel" id="panel" aria-live="polite">
-  <img id="pImg" alt="">
-  <div class="pinfo"><small id="pCat"></small><b id="pName"></b><span id="pPrice"></span></div>
-  <div class="psizes" id="pSizes"></div>
-  <div class="pbtns"><button class="lnk" id="pView">Quick view</button><button class="pill" id="pAdd">Add to bag</button></div>
- </div>
+ <div class="cap" id="cap" aria-live="polite"><span class="ci n" id="capN"></span><i class="ci" id="capName"></i><span class="ci p" id="capPrice"></span><button class="pill ci" id="capBtn">See it closer</button></div>
 </div></section>
 
 <!-- 3 SHOP THE LOOK -->
@@ -91,6 +86,18 @@
 </div></footer>
 
 <!-- quick view -->
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-label="Garment detail">
+ <button class="fclose f-ui" id="fClose">Close <span aria-hidden="true">&times;</span></button>
+ <button class="fnav prev f-ui" id="fPrev" aria-label="Previous piece"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="fstage"><i class="fhook"></i><img id="fImg" alt=""></div>
+ <button class="fnav next f-ui" id="fNext" aria-label="Next piece"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ <div class="finfo">
+  <span class="fcount f-ui f-swap" id="fCount"></span>
+  <h3 class="f-ui f-swap" id="fName"></h3>
+  <p class="f-ui f-swap" id="fDesc"></p>
+  <div class="fbuy f-ui"><b id="fPrice" class="f-swap"></b><div class="psizes" id="fSizes"></div><button class="pill" id="fAdd">Add to bag</button></div>
+ </div>
+</div>
 <div class="qv" id="qv" role="dialog" aria-modal="true" aria-label="Quick view" hidden>
  <div class="qv-box">
   <button class="qv-x" id="qvClose" aria-label="Close">✕</button>

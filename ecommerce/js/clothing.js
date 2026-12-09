@@ -9,14 +9,19 @@ if (G && ST) G.registerPlugin(ST);
 
 /* ---------- catalogue ---------- */
 const P = [
-  { id: 'umber-knit', name: 'Umber Knit', cat: 'knitwear', price: 180, img: 'photo-1773747310662-e7cc9e681226', rail: 1, desc: 'Loose-gauge merino in a warm umber. Dropped shoulders, ribbed hem.' },
-  { id: 'atlas-shirt', name: 'Atlas Print Shirt', cat: 'shirts', price: 140, img: 'photo-1671736661957-60d25c55e17a', rail: 1, desc: 'Relaxed camp-collar shirt in a fine botanical print. Pure cotton.' },
-  { id: 'fern-cardigan', name: 'Fern Cardigan', cat: 'knitwear', price: 210, img: 'photo-1687275162316-a7aa04b036d3', rail: 1, desc: 'Soft mohair-blend cardigan with horn buttons. Wear open or closed.' },
-  { id: 'rust-bomber', name: 'Rust Bomber', cat: 'coats', price: 340, img: 'photo-1591047139829-d91aecb6caea', rail: 1, desc: 'Lightweight satin bomber with ribbed trims. Water-repellent.' },
-  { id: 'cloud-mohair', name: 'Cloud Mohair', cat: 'knitwear', price: 240, img: 'photo-1773747310674-b42a55d72003', rail: 1, desc: 'Featherlight open-knit mohair jumper. Layer over everything.' },
-  { id: 'fringe-poncho', name: 'Fringe Poncho', cat: 'knitwear', price: 220, img: 'photo-1434389677669-e08b4cac3105', rail: 1, desc: 'Hand-crocheted cotton poncho with a fringed edge.' },
-  { id: 'garden-shirt', name: 'Garden Shirt', cat: 'shirts', price: 150, img: 'photo-1651888947765-2e0ec570bc9d', rail: 1, desc: 'Short-sleeve shirt in a bold garden print. Breathable poplin.' },
-  { id: 'lilac-rib', name: 'Lilac Rib Knit', cat: 'knitwear', price: 170, img: 'photo-1687275164205-732738f0c7bc', rail: 1, desc: 'Chunky fisherman rib in soft lilac. Raglan sleeves.' },
+  { id: 'umber-knit', name: 'Umber Knit', cat: 'knitwear', price: 180, img: 'photo-1773747310662-e7cc9e681226', cut: 'umber', ar: .817, desc: 'Loose-gauge merino in a warm umber. Dropped shoulders, ribbed hem.' },
+  { id: 'navy-tee', name: 'Navy Long Tee', cat: 'shirts', price: 60, img: 'photo-1666358063213-9b7785eb71a9', cut: 'navy', ar: .599, desc: 'Heavyweight cotton tee with a curved, longline hem.' },
+  { id: 'rust-bomber', name: 'Rust Bomber', cat: 'coats', price: 340, img: 'photo-1591047139829-d91aecb6caea', cut: 'rust', ar: .72, desc: 'Lightweight satin bomber with ribbed trims. Water-repellent.' },
+  { id: 'white-tee', name: 'White Essential Tee', cat: 'shirts', price: 55, img: 'photo-1778671394516-8270eac13c42', cut: 'white', ar: .798, desc: 'The everyday tee. Dense Pima cotton that holds its shape.' },
+  { id: 'garden-shirt', name: 'Garden Shirt', cat: 'shirts', price: 150, img: 'photo-1651888947765-2e0ec570bc9d', cut: 'garden', ar: .546, desc: 'Short-sleeve shirt in a bold garden print. Breathable poplin.' },
+  { id: 'noir-pair', name: 'Noir Tee, Pair', cat: 'shirts', price: 95, img: 'photo-1562135291-7728cc647783', cut: 'noir', ar: .986, desc: 'Two jet-black crew tees in combed cotton. Wash after wash, still black.' },
+  { id: 'lilac-rib', name: 'Lilac Rib Knit', cat: 'knitwear', price: 170, img: 'photo-1687275164205-732738f0c7bc', cut: 'lilac', ar: .763, desc: 'Chunky fisherman rib in soft lilac. Raglan sleeves.' },
+  { id: 'sand-tee', name: 'Sand Long Tee', cat: 'shirts', price: 60, img: 'photo-1666358065297-18e26b09887b', cut: 'sand', ar: .445, desc: 'Longline tee in a warm sand tone with a curved hem.' },
+  { id: 'heather-tee', name: 'Heather Tee', cat: 'shirts', price: 58, img: 'photo-1564584217132-2271feaeb3c5', cut: 'heather', ar: .787, desc: 'Soft slub-cotton tee in heather blue. Rolled sleeves.' },
+  { id: 'atlas-shirt', name: 'Atlas Print Shirt', cat: 'shirts', price: 140, img: 'photo-1671736661957-60d25c55e17a', desc: 'Relaxed camp-collar shirt in a fine botanical print. Pure cotton.' },
+  { id: 'fern-cardigan', name: 'Fern Cardigan', cat: 'knitwear', price: 210, img: 'photo-1687275162316-a7aa04b036d3', desc: 'Soft mohair-blend cardigan with horn buttons. Wear open or closed.' },
+  { id: 'cloud-mohair', name: 'Cloud Mohair', cat: 'knitwear', price: 240, img: 'photo-1773747310674-b42a55d72003', desc: 'Featherlight open-knit mohair jumper. Layer over everything.' },
+  { id: 'fringe-poncho', name: 'Fringe Poncho', cat: 'knitwear', price: 220, img: 'photo-1434389677669-e08b4cac3105', desc: 'Hand-crocheted cotton poncho with a fringed edge.' },
   { id: 'camel-coat', name: 'Camel Wrap Coat', cat: 'coats', price: 690, img: 'photo-1678700266327-8959be9622fd', badge: 'Bestseller', desc: 'Double-faced camel wool with a removable belt. Cut long and easy.' },
   { id: 'sand-suit', name: 'Sand Suit', cat: 'tailoring', price: 820, img: 'photo-1668952135120-7d997b1b3778', badge: 'New', desc: 'Soft-shouldered suit in sand wool twill. Wide, high-waisted trouser.' },
   { id: 'ivory-blazer', name: 'Ivory Blazer', cat: 'tailoring', price: 480, img: 'photo-1632149877166-f75d49000351', desc: 'Oversized double-breasted blazer in ivory crepe.' },
@@ -95,32 +100,68 @@ $('#qvAdd').addEventListener('click', () => { add([item(qvP, qvSize)], [$('#qvIm
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeQV(); openCart(false); document.body.classList.remove('menu'); } });
 document.addEventListener('click', e => { const q = e.target.closest('[data-qv]'); if (q) openQV(q.dataset.qv); });
 
-/* ---------- THE RAIL: hover a hanger to select it ---------- */
-const railP = P.filter(p => p.rail), hangers = $('#hangers');
-const hook = '<svg class="hook" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 44V22c0-4 6-5 6-10a6 6 0 0 0-12 0"/></svg>';
-hangers.innerHTML = railP.map((p, i) => `<div class="hg" role="option" tabindex="0" data-i="${i}" aria-label="${p.name}, ${money(p.price)}">${hook}<div class="card"><img src="${IMG(p.img)}" alt="" loading="lazy"></div><span class="tagl">${p.name}</span></div>`).join('');
-let cur = 0, pSize = 'M';
-function select(i, swing = true) {
-  cur = i; const p = railP[i];
-  $$('.hg', hangers).forEach((h, k) => { h.classList.toggle('on', k === i); h.setAttribute('aria-selected', k === i); });
-  hangers.classList.add('dim');
-  if (swing) { const h = $$('.hg', hangers)[i]; h.classList.remove('swing'); void h.offsetWidth; h.classList.add('swing'); }
-  pSize = soldOut(p).includes(2) ? 'S' : 'M';
-  $('#pImg').src = IMG(p.img); $('#pCat').textContent = p.cat[0].toUpperCase() + p.cat.slice(1);
-  $('#pName').textContent = p.name; $('#pPrice').textContent = money(p.price); $('#pSizes').innerHTML = sizeButtons(p, pSize);
-  if (anim) G.fromTo('#panel .pinfo, #pImg', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .4, stagger: .05, ease: 'power2.out' });
+/* ---------- THE RAIL: garments hang side-on, turn to face you on hover, click to focus ---------- */
+const railP = P.filter(p => p.cut), hangers = $('#hangers'), CUT = p => `img/cut/${p.cut}.webp`;
+const pad = n => String(n).padStart(2, '0');
+hangers.innerHTML = railP.map((p, i) => `<button class="hg" style="--ar:${p.ar}" data-i="${i}" aria-label="${p.name}, ${money(p.price)}"><i class="hook"></i><span class="g"><img src="${CUT(p)}" alt="" draggable="false"></span></button>`).join('');
+const hgs = $$('.hg', hangers);
+let cur = -1;
+function turn(i) {
+  if (i === cur) return; cur = i; const p = railP[i];
+  hgs.forEach((h, k) => { h.classList.toggle('on', k === i); h.classList.toggle('l1', k === i - 1); h.classList.toggle('r1', k === i + 1); });
+  $('#capName').textContent = p.name; $('#capPrice').textContent = money(p.price); $('#capN').textContent = `${pad(i + 1)} / ${pad(railP.length)}`;
+  const rack = $('.rack'); if (rack.scrollWidth > rack.clientWidth + 4) setTimeout(() => rack.scrollTo({ left: hgs[i].offsetLeft + hgs[i].offsetWidth / 2 - rack.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' }), 820);
+  if (anim) G.fromTo('#cap .ci', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .35, stagger: .04, ease: 'power2.out', overwrite: true });
 }
-$$('.hg', hangers).forEach((h, i) => {
-  h.addEventListener('mouseenter', () => i !== cur || !hangers.classList.contains('dim') ? select(i) : null);
-  h.addEventListener('focus', () => select(i));
-  h.addEventListener('click', () => select(i));
-  h.addEventListener('keydown', e => { if (e.key === 'Enter') openQV(railP[i].id); if (e.key === 'ArrowRight') $$('.hg', hangers)[(i + 1) % railP.length].focus(); if (e.key === 'ArrowLeft') $$('.hg', hangers)[(i - 1 + railP.length) % railP.length].focus(); });
+let lastPt = 'mouse'; ['pointerover', 'pointerdown'].forEach(t => addEventListener(t, e => { lastPt = e.pointerType; }, true));
+hgs.forEach((h, i) => {
+  h.addEventListener('mouseenter', () => lastPt !== 'touch' && turn(i));
+  h.addEventListener('focus', () => h.matches(':focus-visible') && turn(i));
+  h.addEventListener('click', () => { if (lastPt === 'touch' && cur !== i) return turn(i); openFocus(i, h); });
 });
-$('.rodbox').addEventListener('mouseleave', () => hangers.classList.remove('dim'));
-$('#pSizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; pSize = b.dataset.s; $$('#pSizes button').forEach(x => x.classList.toggle('on', x === b)); });
-$('#pAdd').addEventListener('click', () => add([item(railP[cur], pSize)], [$('#pImg')]));
-$('#pView').addEventListener('click', () => openQV(railP[cur].id));
-select(0, false); hangers.classList.remove('dim'); $$('.hg', hangers)[0].classList.remove('on');
+$('#capBtn').addEventListener('click', () => openFocus(cur, hgs[cur]));
+
+/* focus mode: the rail blurs back, the garment comes forward */
+const fx = $('#focus'); let fi = 0, fSize = 'M', busy = false;
+function fill(i) {
+  fi = (i + railP.length) % railP.length; const p = railP[fi];
+  fSize = soldOut(p).includes(2) ? 'S' : 'M';
+  $('#fImg').src = CUT(p); $('#fImg').alt = p.name;
+  $('#fCount').textContent = `${pad(fi + 1)} / ${pad(railP.length)}`; $('#fName').textContent = p.name;
+  $('#fDesc').textContent = p.desc; $('#fPrice').textContent = money(p.price); $('#fSizes').innerHTML = sizeButtons(p, fSize);
+}
+function openFocus(i, from) {
+  fill(i); fx.hidden = false; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => {
+    fx.classList.add('in'); $('#fClose').focus({ preventScroll: true });
+    if (!anim || !from) return;
+    const a = $('img', from).getBoundingClientRect(), b = $('#fImg').getBoundingClientRect();
+    G.fromTo('#fImg', { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top - b.top, scale: a.height / b.height, opacity: 1 }, { x: 0, y: 0, scale: 1, duration: .85, ease: 'power3.inOut' });
+    G.fromTo('.f-ui', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .06, delay: .35, ease: 'power3.out' });
+  });
+}
+function closeFocus() {
+  if (fx.hidden) return; fx.classList.remove('in'); turn(fi);
+  const end = () => { fx.hidden = true; document.body.style.overflow = ''; hgs[fi].focus({ preventScroll: true }); };
+  if (!anim) return end();
+  G.to('#fImg, .f-ui', { opacity: 0, y: 20, duration: .3, onComplete: () => { G.set('#fImg, .f-ui', { clearProps: 'all' }); end(); } });
+}
+function step(d) {
+  if (!anim) return fill(fi + d);
+  if (busy) return; busy = true;
+  G.timeline({ onComplete: () => { busy = false; } })
+    .to('#fImg', { x: -110 * d, rotationY: 40 * d, opacity: 0, duration: .3, ease: 'power2.in' })
+    .to('.f-swap', { opacity: 0, y: -8, duration: .2 }, 0)
+    .add(() => fill(fi + d))
+    .fromTo('#fImg', { x: 110 * d, rotationY: -40 * d, opacity: 0 }, { x: 0, rotationY: 0, opacity: 1, duration: .6, ease: 'power3.out' })
+    .fromTo('.f-swap', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .4, stagger: .04 }, '<.1');
+}
+$('#fPrev').addEventListener('click', () => step(-1)); $('#fNext').addEventListener('click', () => step(1));
+$('#fClose').addEventListener('click', closeFocus); fx.addEventListener('click', e => { if (e.target === fx || e.target.classList.contains('fstage')) closeFocus(); });
+fx.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') closeFocus(); });
+$('#fSizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; fSize = b.dataset.s; $$('#fSizes button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#fAdd').addEventListener('click', () => add([item(railP[fi], fSize)], [$('#fImg')]));
+turn(Math.floor(railP.length / 2));
 
 /* ---------- SHOP THE LOOK ---------- */
 const LOOK = [
@@ -181,11 +222,11 @@ G.timeline({ defaults: { ease: 'power4.out' } })
 G.fromTo('#heroImg img', { yPercent: 0 }, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.chero', start: 'top top', end: 'bottom top', scrub: true } });
 G.to('.ctext', { y: -60, opacity: .3, ease: 'none', scrollTrigger: { trigger: '.chero', start: 'top top', end: 'bottom top', scrub: true } });
 
-// rail: the rod draws in, garments drop onto it and swing to rest
+// rail: the rod draws in, garments drop onto it one by one and sway to rest
 G.timeline({ scrollTrigger: { trigger: '#rail', start: 'top 65%' } })
   .from('#rod', { scaleX: 0, duration: 1.1, ease: 'power3.inOut' })
-  .from('#hangers .hg', { y: -180, opacity: 0, rotation: i => (i % 2 ? 16 : -16), duration: 1.8, ease: 'elastic.out(1,.32)', stagger: .08, clearProps: 'transform,opacity' }, .5)
-  .from('#panel', { y: 40, opacity: 0, duration: .8, ease: 'power3.out' }, 1.2);
+  .from('#hangers .hg', { y: -140, opacity: 0, rotation: i => (i % 2 ? 9 : -9), duration: 1.6, ease: 'elastic.out(1,.35)', stagger: .07, clearProps: 'transform,opacity' }, .45)
+  .from('#cap', { y: 30, opacity: 0, duration: .8, ease: 'power3.out' }, 1.2);
 
 // shop the look: photo opens, hotspots pop in turn, list slides
 G.timeline({ scrollTrigger: { trigger: '#look', start: 'top 65%' } })
