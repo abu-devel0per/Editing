@@ -75,3 +75,7 @@
 body:not(.anim) .cw-track{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 body:not(.anim) .cw-s{scroll-snap-align:start}
 .bx-meta>div:last-child{display:flex;align-items:baseline;gap:12px;white-space:nowrap}.bx-meta .lnk{font-size:14px}
+@media(max-width:820px){.spage .tabs{gap:2px}.spage .tabs button{padding:8px 7px;font-size:12.5px}.bx-meta{flex-direction:column;gap:4px}.bx-meta>div:last-child{justify-content:space-between}}
+@media(max-width:380px){.spage .tabs button{padding:7px 4px;font-size:12px}}
+/* touch screens can't hover: boxes rest open so the shoes are always visible */
+@media(hover:none){.bx .bx-lid{transform:translate(18%,-150%) rotate(9deg)}.bx .bx-shoe{transform:translateY(-58%) scale(1.04);opacity:1;z-index:4}.bx .bx-base::before{opacity:1}}
