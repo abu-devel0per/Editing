@@ -11,7 +11,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), fmt = n => n.toL
 /* ---------- renderer ---------- */
 const canvas = $('#gl');
 const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 R.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
@@ -67,7 +67,7 @@ const M = {
   steel: std({ color: 0xd4d4d8, metalness: 1, roughness: .18 }),
   red: std({ color: 0xff3b30, roughness: .35, emissive: 0x550000 }),
   ring: std({ map: ringTex, metalness: .6, roughness: .35 }),
-  glass: phys({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: .05, ior: 1.52, iridescence: .6, iridescenceIOR: 1.3, transparent: true, opacity: .25, envMapIntensity: 1.6 }),
+  glass: phys({ color: 0x0b0b10, metalness: 0, roughness: 0, clearcoat: 1, iridescence: .7, iridescenceIOR: 1.3, transparent: true, opacity: .55, envMapIntensity: 2 }),
   coat: phys({ color: 0x06060c, metalness: .1, roughness: .04, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [220, 680] }),
   sensor: phys({ color: 0x9fa0b0, metalness: 1, roughness: .12, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [150, 900] }),
   ceramic: std({ color: 0xc9b98f, roughness: .55, metalness: .1 }),
@@ -94,32 +94,38 @@ const P = {};
 const part = (k, parent = dev) => { const g = new THREE.Group(); parent.add(g); P[k] = g; return g; };
 
 // handle: split shells + internals
-part('back').add(rbox(.62, 1.9, .19, .09, M.body, 0, -.35, -.095), rbox(.12, .045, .06, .02, M.dark, 0, -1.3, -.02));
+const back = part('back'); back.add(rbox(.62, 1.9, .19, .09, M.body, 0, -.35, -.095));
+{ const d = rplane(.5, 1.5, .02, new THREE.MeshBasicMaterial({ map: backTex, transparent: true, depthWrite: false }), 0, -.35, -.1915); d.rotation.y = Math.PI; back.add(d); }
+part('port').add(rbox(.13, .05, .07, .02, M.dark, 0, -1.3, -.02), mesh(new THREE.BoxGeometry(.2, .012, .12), M.pcb, 0, -1.25, -.02), mesh(new THREE.BoxGeometry(.08, .02, .03), M.steel, 0, -1.27, .03));
+part('thermal').add(mesh(new THREE.BoxGeometry(.44, .86, .008), M.copper, 0, -.55, -.135));
 part('battery').add(rbox(.46, .92, .12, .03, M.cell, 0, -.74, -.07), mesh(new THREE.BoxGeometry(.3, .006, .08), M.copper, 0, -.27, -.07));
 const board = part('board'); board.add(mesh(new THREE.BoxGeometry(.48, .95, .02), M.pcb, 0, -.25, .06));
 [[0, -.05, .12, .12], [.13, -.32, .07, .1], [-.12, -.36, .08, .08], [0, -.55, .16, .06], [-.13, .08, .06, .06]].forEach(([x, y, w, h]) => board.add(mesh(new THREE.BoxGeometry(w, h, .02), M.chip, x, y, .078)));
 for (let i = 0; i < 6; i++) board.add(mesh(new THREE.BoxGeometry(.012, .05, .004), M.gold, -.2 + i * .016, -.68, .072));
 const front = part('front'); front.add(rbox(.62, 1.9, .19, .09, M.body, 0, -.35, .095));
-front.add(cyl(.07, .02, M.dark, 0, -.6, .19, 'z'), mesh(new THREE.TorusGeometry(.068, .008, 12, 48), M.red, 0, -.6, .2), cyl(.035, .016, M.dark, 0, -.84, .19, 'z'));
 for (let i = 0; i < 5; i++) front.add(cyl(.006, .01, M.dark, -.06 + i * .03, -1.05, .19, 'z', 8));
-{ const d = rplane(.5, 1.5, .02, new THREE.MeshBasicMaterial({ map: backTex, transparent: true, depthWrite: false }), 0, -.35, -.1915); d.rotation.y = Math.PI; P.back.add(d); }
-part('screen').add(rplane(.5, .68, .05, M.display, 0, .17, .192), rplane(.54, .74, .07, M.cover, 0, .17, .195));
-// gimbal (scaled up, detailed)
+part('buttons').add(cyl(.07, .02, M.dark, 0, -.6, .19, 'z'), mesh(new THREE.TorusGeometry(.068, .008, 12, 48), M.red, 0, -.6, .2), cyl(.035, .016, M.dark, 0, -.84, .19, 'z'));
+part('display').add(rplane(.5, .68, .05, M.display, 0, .17, .192), mesh(new THREE.BoxGeometry(.5, .68, .01), M.chip, 0, .17, .186));
+part('cover').add(rplane(.54, .74, .07, M.cover, 0, .17, .197));
+// gimbal (detailed, split into stator / rotor caps)
 const screws = (g, r, n, y, axis, cy = 0) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r;
   g.add(axis === 'x' ? cyl(.011, .012, M.steel, y, cy + c, s, 'x', 10) : cyl(.011, .012, M.steel, c, y, s, 'y', 10)); } };
-const yaw = part('yaw'); yaw.add(cyl(.2, .12, M.motor, 0, .68, 0, 'y', 64), cyl(.21, .02, M.steel, 0, .61, 0, 'y', 64), cyl(.15, .04, M.cap, 0, .76, 0, 'y', 64)); screws(yaw, .18, 6, .745);
+const yawS = part('yawS'); yawS.add(cyl(.2, .12, M.motor, 0, .68, 0, 'y', 64), cyl(.21, .02, M.steel, 0, .61, 0, 'y', 64), mesh(new THREE.TorusGeometry(.13, .025, 12, 48), M.copper, 0, .73, 0)); yawS.children[2].rotation.x = Math.PI / 2;
+const yawC = part('yawC'); yawC.add(cyl(.15, .04, M.cap, 0, .76, 0, 'y', 64)); screws(yawC, .18, 6, .745);
 const gim = new THREE.Group(); dev.add(gim);
 const arm = part('arm', gim); arm.add(rbox(.5, .09, .17, .04, M.body, .2, .82, 0), rbox(.1, .64, .17, .045, M.body, .46, 1.1, 0), mesh(new THREE.BoxGeometry(.004, .5, .12), M.steel, .512, 1.12, 0));
-const tiltM = part('tilt', gim); tiltM.add(cyl(.16, .12, M.motor, .35, 1.36, 0, 'x', 64), cyl(.168, .018, M.steel, .28, 1.36, 0, 'x', 64), cyl(.11, .02, M.cap, .415, 1.36, 0, 'x', 64)); screws(tiltM, .135, 6, .418, 'x', 1.36);
+const tiltS = part('tiltS', gim); tiltS.add(cyl(.16, .12, M.motor, .35, 1.36, 0, 'x', 64), cyl(.168, .018, M.steel, .28, 1.36, 0, 'x', 64));
+const tiltC = part('tiltC', gim); tiltC.add(cyl(.11, .02, M.cap, .415, 1.36, 0, 'x', 64)); screws(tiltC, .135, 6, .418, 'x', 1.36);
 const head = part('head', gim), headInner = new THREE.Group(); head.add(headInner);
 headInner.add(rbox(.5, .5, .5, .14, M.body, 0, 0, 0), cyl(.05, .02, M.cap, -.25, 0, 0, 'x'), mesh(new THREE.TorusGeometry(.2, .01, 12, 64), M.steel, 0, 0, .25));
 for (let i = 0; i < 5; i++) headInner.add(mesh(new THREE.BoxGeometry(.006, .018, .16), M.dark, -.251, -.08 + i * .04, -.04));
 for (let i = 0; i < 3; i++) headInner.add(cyl(.008, .01, M.dark, -.04 + i * .04, .251, -.1, 'y', 10));
 headInner.add(cyl(.012, .006, M.led, .15, .15, .251, 'z', 12));
-const lens = part('lens', headInner), optics = part('optics', headInner), sensor = part('sensor', headInner);
-lens.add(cyl(.17, .09, M.dark, 0, 0, .29, 'z', 64), mesh(new THREE.RingGeometry(.11, .168, 64), M.ring, 0, 0, .336), mesh(new THREE.CircleGeometry(.112, 48), M.glass, 0, 0, .337), cyl(.114, .005, M.steel, 0, 0, .334, 'z', 64));
-optics.add(cyl(.105, .014, M.coat, 0, 0, .31, 'z', 48), cyl(.09, .014, M.coat, 0, 0, .28, 'z', 48), cyl(.04, .02, M.chip, 0, 0, .26, 'z', 32));
+const sensor = part('sensor', headInner), optics = part('optics', headInner), barrel = part('barrel', headInner), glassP = part('glass', headInner);
 sensor.add(mesh(new THREE.BoxGeometry(.3, .3, .016), M.ceramic, 0, 0, .08), mesh(new THREE.BoxGeometry(.2, .15, .006), M.sensor, 0, 0, .09));
+optics.add(cyl(.04, .02, M.chip, 0, 0, .26, 'z', 32), cyl(.09, .014, M.coat, 0, 0, .28, 'z', 48), cyl(.105, .014, M.coat, 0, 0, .31, 'z', 48));
+barrel.add(cyl(.17, .09, M.dark, 0, 0, .29, 'z', 64), mesh(new THREE.RingGeometry(.11, .168, 64), M.ring, 0, 0, .336));
+glassP.add(mesh(new THREE.CircleGeometry(.112, 48), M.glass, 0, 0, .337), cyl(.114, .005, M.steel, 0, 0, .334, 'z', 64));
 
 // contact shadow
 const shTex = tex(cnv(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
@@ -127,31 +133,45 @@ const shadow = mesh(new THREE.PlaneGeometry(1.6, .9), new THREE.MeshBasicMateria
 
 /* ---------- explode layout + labels ---------- */
 // [key, name, spec, offset, anchor(local), side]
-const PARTS = [
-  ['optics', 'Optics', '7 multi-coated elements', [0, 0, .95], [.1, .06, .31], 'r'],
-  ['lens', 'Lens', '20 mm f/2.0, sapphire front', [0, 0, .5], [.17, -.06, .3], 'r'],
-  ['head', 'Camera head', 'Magnesium, sealed', [0, 1.45, 0], [-.25, .16, .05], 'l'],
-  ['sensor', 'Image sensor', '1-inch stacked CMOS', [0, 0, -.62], [-.15, .12, .08], 'l'],
-  ['tilt', 'Tilt motor', 'Brushless, 0.005° steps', [1.05, 1.25, 0], [.41, 1.43, 0], 'r'],
-  ['arm', 'Gimbal arm', 'Machined aluminium', [.55, .8, 0], [.51, 1.1, 0], 'r'],
-  ['yaw', 'Pan motor', '360° continuous', [0, .46, 0], [-.2, .68, 0], 'l'],
-  ['screen', 'Touchscreen', '2-inch OLED, 700 nits', [0, 0, .85], [-.25, .4, .195], 'l'],
-  ['front', 'Front shell', 'Anodised aluminium', [0, 0, .38], [.31, -.75, .15], 'r'],
-  ['board', 'Logic board', 'Dual ISP, 10-bit encode', [0, 0, -.18], [.24, -.25, .07], 'r'],
-  ['battery', 'Battery', '1,300 mAh, 166 min', [0, 0, -.55], [-.23, -.9, -.07], 'l'],
-  ['back', 'Rear shell', 'USB-C, heat-spreading', [0, 0, -.95], [-.31, -.95, -.15], 'l'],
+const PARTS = [ // key, name, spec, explode offset (device space; head children along lens axis), anchor (part-local)
+  ['port', 'USB-C module', '10 Gb/s, 27 W', [0, -2.5, -.1], [0, -1.3, 0]],
+  ['back', 'Rear shell', 'Bead-blasted aluminium', [0, -2.0, -.45], [0, -.35, -.19]],
+  ['thermal', 'Heat spreader', 'Copper vapour plate', [0, -1.55, -.3], [0, -.55, -.135]],
+  ['battery', 'Battery', '1,300 mAh, 166 min', [0, -1.15, -.2], [0, -.74, -.07]],
+  ['board', 'Logic board', 'Dual ISP, 10-bit encode', [0, -.75, -.05], [0, -.25, .07]],
+  ['front', 'Front shell', 'Anodised, 0.8 mm wall', [0, -.3, .1], [0, -.35, .19]],
+  ['buttons', 'Controls', 'Record + mode keys', [0, .02, .5], [0, -.6, .2]],
+  ['display', 'OLED panel', '2-inch, 700 nits', [0, .35, .35], [0, .17, .193]],
+  ['cover', 'Cover glass', 'Scratch-resistant', [0, .72, .55], [0, .17, .197]],
+  ['yawS', 'Pan motor', 'Brushless, 360°', [0, 1.05, 0], [0, .68, 0]],
+  ['yawC', 'Pan rotor cap', 'Steel, 6 screws', [0, 1.4, 0], [0, .76, 0]],
+  ['arm', 'Gimbal arm', 'Machined aluminium', [-.2, 1.65, 0], [.46, 1.1, 0]],
+  ['tiltS', 'Tilt motor', '0.005° steps', [-.35, 2.0, 0], [.35, 1.36, 0]],
+  ['tiltC', 'Tilt rotor cap', 'Steel, 6 screws', [-.3, 2.3, 0], [.415, 1.36, 0]],
+  ['head', 'Camera head', 'Magnesium, sealed', [0, 2.55, 0], [0, .25, 0]],
+  ['sensor', 'Image sensor', '1-inch stacked CMOS', [0, 0, .55], [0, 0, .09]],
+  ['optics', 'Optics', '7 coated elements', [0, 0, .95], [0, 0, .3]],
+  ['barrel', 'Lens barrel', '20 mm f/2.0', [0, 0, 1.6], [0, 0, .29]],
+  ['glass', 'Front element', 'Sapphire, AR-coated', [0, 0, 2.0], [0, 0, .337]],
 ];
-const BODY = [front, P.back, P.arm].map(g => g.children[0].material).concat(headInner.children[0].material);
-const CEN = .48;
+const BODY = [front, back, arm].map(g => g.children[0].material).concat(headInner.children[0].material);
+const EXS = .78, HEADY = 1.36;
+function setExplode(ex) {
+  PARTS.forEach(p => P[p[0]].position.set(p[3][0] * ex * EXS, p[3][1] * ex * EXS + (p[0] === 'head' ? HEADY : 0), p[3][2] * ex * EXS));
+  optics.children.forEach((c, i) => c.position.z = [.26, .28, .31][i] + i * .2 * ex);
+  if (ex > 0) headInner.rotation.set(-Math.PI / 2 * ex, 0, 0);
+}
+// centre of the exploded layout (device space), so it stays framed
+setExplode(1); dev.updateMatrixWorld(true); const CEN = new THREE.Box3().setFromObject(dev).getCenter(new THREE.Vector3()).y; setExplode(0);
 const labWrap = $('#labels'), svg = $('#leaders'), NS = 'http://www.w3.org/2000/svg';
-const LAB = PARTS.map(p => { const el = document.createElement('div'); el.className = 'lab ' + p[5]; el.innerHTML = `<b>${p[1]}</b><span>${p[2]}</span>`; labWrap.appendChild(el);
+const LAB = PARTS.map(p => { const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = `<b>${p[1]}</b><span>${p[2]}</span>`; labWrap.appendChild(el);
   const ln = document.createElementNS(NS, 'polyline'), dot = document.createElementNS(NS, 'circle'); dot.setAttribute('r', 2.5); svg.append(ln, dot);
-  return { el, ln, dot, side: p[5], a: new THREE.Vector3(...p[4]), k: p[0], px: 0, py: 0, ly: 0 }; });
+  return { el, ln, dot, a: new THREE.Vector3(...p[4]), k: p[0], px: 0, py: 0, lx: 0, top: 0 }; });
 $('#exlist').innerHTML = PARTS.map(p => `<li><b>${p[1]}</b>${p[2]}</li>`).join('');
 
 /* ---------- scroll keyframes ---------- */
 const E = { io: t => t * t * (3 - 2 * t), out: t => 1 - Math.pow(1 - t, 3), back: t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
-const KEYS = ['x', 'y', 's', 'rx', 'ry', 'ex', 'op', 'fy', 'wob', 'pan', 'cz', 'cy', 'roll'];
+const KEYS = ['x', 'y', 's', 'rx', 'ry', 'rz', 'ex', 'op', 'fy', 'wob', 'pan', 'cz', 'cy', 'roll'];
 let K = [], sec = {}, vh = innerHeight, mob = false;
 function build() {
   vh = innerHeight; mob = innerWidth < 800;
@@ -159,29 +179,30 @@ function build() {
   ['hero', 'inside', 'moves', 'numbers', 'specs', 'buy'].forEach(id => sec[id] = top(id));
   const v = (d, m) => mob ? m : d, { hero: H, inside: I, moves: M2, numbers: N, specs: S, buy: B } = sec;
   const max = document.documentElement.scrollHeight - vh;
-  K = []; let cur = { x: v(.42, 0), y: v(-.04, -.3), s: v(.74, .5), rx: .06, ry: -.65, ex: 0, op: 1, fy: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 };
+  const PI2 = Math.PI / 2;
+  K = []; let cur = { x: v(.4, 0), y: v(-.06, -.32), s: v(.98, .62), rx: .06, ry: -.65, rz: 0, ex: 0, op: 1, fy: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 };
   const k = (y, o = {}, e = 'io') => { cur = { ...cur, ...o }; const l = K[K.length - 1]; K.push({ y: l ? Math.max(y, l.y + 1) : y, st: cur, e }); };
   k(0);
-  k(H.t + H.h - vh, { x: 0, y: v(-.04, -.06), s: v(.7, .6), ry: .35, rx: .1, cz: .96, cy: .25 });
-  k(I.t, { y: v(-.06, .02), s: v(.68, .56), rx: .16, ry: -.6, cz: .95, cy: .3, roll: -.02 });
-  k(I.t + vh * .9, { ex: 1, s: v(.66, .38), y: v(-.1, .36), ry: -.5, rx: .24, cz: .9, cy: .6, roll: .03 });
-  k(I.t + vh * 1.45, { ry: -.2, cz: .86, roll: -.02 });
-  k(I.t + vh * 2.05, { ex: 0, s: v(.52, .46), y: v(.16, .18), ry: -.45, rx: .1, cz: 1.04, cy: -.35, roll: 0 }, 'back');
-  k(I.t + I.h - vh, { ry: -.15, cz: 1, cy: -.25 });
+  k(H.t + H.h - vh, { x: 0, y: v(-.04, -.06), s: v(.92, .74), ry: .35, rx: .1, cz: .96, cy: .25 });
+  k(I.t, { y: v(-.16, -.02), s: v(.8, .66), rx: .16, ry: -.5, cz: .96, cy: .2 });
+  // explode: laid horizontal on desktop to use the full width
+  k(I.t + vh * .95, { ex: 1, rz: v(-PI2, 0), s: v(.6, .4), y: v(.02, .3), x: 0, ry: v(-.28, -.5), rx: v(.42, .26), cz: .94, cy: .15, roll: 0 });
+  k(I.t + vh * 1.5, { ry: v(.12, -.15), rx: v(.32, .2), cz: .9 });
+  k(I.t + vh * 2.1, { ex: 0, rz: 0, s: v(.66, .58), y: v(.22, .2), ry: -.45, rx: .1, cz: 1.03, cy: -.3 }, 'back');
+  k(I.t + I.h - vh, { ry: -.15, cz: 1, cy: -.2 });
   const st = [ // highlights: lens, gimbal (pan / tilt / roll), screen
-    { x: v(.24, 0), y: v(0, .5), s: v(2.05, 1.5), fy: 1.36, rx: .05, ry: -.42, wob: 0, pan: 0, cz: .92, cy: .1, roll: 0 },
-    { x: v(.24, 0), y: v(-.2, .3), s: v(1.1, .78), fy: .95, rx: .14, ry: -.75, wob: 1, pan: 1, cz: 1, cy: .3, roll: .02 },
-    { x: v(.24, 0), y: v(-.04, .34), s: v(1, .84), fy: .15, rx: 0, ry: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 },
+    { x: v(.24, 0), y: v(0, .5), s: v(2.5, 1.8), fy: 1.36, rx: .05, ry: -.42, wob: 0, pan: 0, cz: .92, cy: .1, roll: 0 },
+    { x: v(.24, 0), y: v(-.2, .3), s: v(1.4, .95), fy: .95, rx: .14, ry: -.75, wob: 1, pan: 1, cz: 1, cy: .3, roll: .02 },
+    { x: v(.24, 0), y: v(-.08, .34), s: v(1.05, .9), fy: .15, rx: 0, ry: .05, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 },
   ];
   st.forEach((o, i) => { k(M2.t + i * vh, o); k(M2.t + i * vh + .5 * vh, { ry: o.ry + .12, cz: o.cz - .03 }); });
   k(M2.t + M2.h - vh, {});
-  k(N.t - vh * .3, { y: -1.4, op: 0, ry: 2.6, x: 0, cz: 1, cy: 0 });
-  k(S.t - vh * .5, { x: v(-.42, 0), y: v(-.04, .46), s: v(.72, .34), rx: .1, ry: -2.6, op: 0, fy: .05 });
-  k(S.t, { op: 1, ry: -.55 }, 'out');
+  // numbers + specs: camera glides to the left and stays, content on the right
+  k(N.t, { x: v(-.42, 0), y: v(-.02, .38), s: v(.95, .5), fy: .05, rx: .1, ry: -.35, wob: 0, pan: 0, cz: 1, cy: 0, roll: 0 });
+  k(N.t + N.h - vh, { ry: .2 });
+  k(S.t, { ry: -.5, y: v(-.02, .42), s: v(.95, .42) });
   k(S.t + S.h - vh, { ry: .45 });
-  k(B.t - vh * .5, { op: 0, y: v(.5, .6) });
-  k(B.t - vh * .2, { x: 0, y: v(.4, .55), s: v(.42, .3), rx: .08, ry: -2.2, op: 0 });
-  k(Math.max(B.t, max - 2), { op: 1, ry: -.5 }, 'out');
+  k(max - vh * .15, { x: 0, y: v(.47, .55), s: v(.48, .34), rx: .08, ry: -.5 });
   k(max + 400, { ry: -.3 });
 }
 function sample(y) {
@@ -194,66 +215,72 @@ function sample(y) {
 
 /* ---------- DOM-driven scroll UI ---------- */
 const heroCopy = $('.hero-copy'), nums = $$('[data-n]'), panels = $$('.panel'), dots = $$('.dots i'), headA = $('.ex-head.a'), promise = $('.promise'), exList = $('#exlist'), ringEl = $('.ring'), spot = $('#spot');
-let step = -1, snapped = false, shake = 0;
+let step = -1, snapped = false, pop = 0;
 function ui(y, st) {
   const hp = clamp((y - sec.hero.t) / (sec.hero.h - vh));
   heroCopy.style.opacity = 1 - hp * 1.6; heroCopy.style.transform = `translate(${-hp * (mob ? 0 : 120)}px,${-hp * 60}px)`;
-  const np = RM ? 1 : E.out(clamp((y - sec.numbers.t + vh * .75) / (vh * .8))); nums.forEach(b => b.textContent = fmt(Math.round(+b.dataset.n * np)));
+  const np = RM ? 1 : E.out(clamp((y - sec.numbers.t + vh * .5) / (vh * .85))); nums.forEach(b => b.textContent = fmt(Math.round(+b.dataset.n * np)));
   const f = (y - sec.inside.t) / vh;
   headA.style.opacity = clamp(f < .5 ? 1 - Math.abs(f - .05) * 2.2 : 0); headA.style.transform = `translateY(${-clamp(f / .5) * 40}px)`;
   const done = f > 1.95 && f < 3.2; promise.classList.toggle('on', done);
-  if (done && !snapped) { snapped = true; if (!RM) { ringEl.classList.remove('go'); void ringEl.offsetWidth; ringEl.classList.add('go'); shake = 1; } }
+  if (done && !snapped) { snapped = true; if (!RM) { ringEl.classList.remove('go'); void ringEl.offsetWidth; ringEl.classList.add('go'); pop = 1; } }
   if (f < 1.7) snapped = false;
   const s = clamp(Math.round((y - sec.moves.t) / vh), 0, 2);
   if (s !== step) { step = s; panels.forEach((p, i) => p.classList.toggle('on', i === s)); dots.forEach((d, i) => d.classList.toggle('on', i === s)); }
   exList.classList.toggle('on', st.ex > .85);
-  spot.style.setProperty('--sx', `${50 + st.x * 50}%`); spot.style.setProperty('--sy', `${52 - st.y * 40}%`);
 }
 
 /* ---------- loop ---------- */
-let sy = scrollY, lastSec = -1, lastY = scrollY, sv = 0;
+let sy = scrollY, lastSec = -1, sv = 0;
 const t0 = performance.now(), intro = { v: RM ? 1 : 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, sweep = { v: RM ? 0 : 1 }, v3 = new THREE.Vector3();
 if (!RM) addEventListener('pointermove', e => { tilt.tx = (e.clientX / innerWidth - .5) * .3; tilt.ty = (e.clientY / innerHeight - .5) * .18; });
 function resize() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); build(); }
-function layoutLabels(on, st) {
-  labWrap.style.opacity = on; if (on <= 0) return;
-  const W = innerWidth, Hh = innerHeight, cx = W / 2 + st.x * W / 2, off = Math.min(W * .3, 460);
+function layoutLabels(on) {
+  if (on <= 0) { if (labWrap.style.opacity !== '0') labWrap.style.opacity = 0; return; }
+  labWrap.style.opacity = on;
+  const W = innerWidth, Hh = innerHeight, rows = [Hh * .2, Hh * .82], gap = 138;
   LAB.forEach(L => { v3.copy(L.a); P[L.k].localToWorld(v3); v3.project(cam); L.px = (v3.x + 1) / 2 * W; L.py = (1 - v3.y) / 2 * Hh; });
-  ['l', 'r'].forEach(side => { const g = LAB.filter(L => L.side === side).sort((a, b) => a.py - b.py);
-    g.forEach((L, i) => L.ly = i ? Math.max(L.py, g[i - 1].ly + 50) : Math.max(L.py, 80));
-    const over = g.length ? g[g.length - 1].ly - (Hh - 60) : 0; if (over > 0) g.forEach(L => L.ly -= over);
-    g.forEach((L, i) => { const lx = cx + (side === 'r' ? off : -off), ex = lx + (side === 'r' ? -24 : 24);
-      L.el.style.transform = `translate(${lx + (side === 'r' ? 12 : -12)}px,${L.ly}px)`; L.el.style.opacity = clamp(on * 1.3 - i * .03);
-      L.ln.setAttribute('points', `${L.px},${L.py} ${ex},${L.ly} ${lx},${L.ly}`); L.dot.setAttribute('cx', L.px); L.dot.setAttribute('cy', L.py); }); });
+  const g = [...LAB].sort((a, b) => a.px - b.px), band = [[], []];
+  g.forEach((L, i) => { L.top = i % 2; band[L.top].push(L); });
+  band.forEach(b => { b.forEach((L, i) => L.lx = i ? Math.max(L.px, b[i - 1].lx + gap) : Math.max(L.px, 80));
+    const over = b.length ? b[b.length - 1].lx - (W - 80) : 0; if (over > 0) b.forEach(L => L.lx -= over); });
+  g.forEach(L => { const ly = rows[L.top ? 0 : 1], up = L.top === 1, ty = up ? ly - 44 : ly + 6;
+    L.el.style.transform = `translate(${L.lx - 75}px,${ty}px)`; L.el.style.opacity = on;
+    L.ln.setAttribute('points', `${L.px},${L.py} ${L.px},${(L.py + ly) / 2} ${L.lx},${ly}`); L.dot.setAttribute('cx', L.px); L.dot.setAttribute('cy', L.py); });
 }
+let lastOp = -1, spx = 0, spy = 0;
 function frame() {
-  const t = (performance.now() - t0) / 1000;
-  sy = RM ? scrollY : sy + (scrollY - sy) * .12;
+  const t = (performance.now() - t0) / 1000, dr = gsap.ticker.deltaRatio(60);
+  const prev = sy; sy = RM ? scrollY : sy + (scrollY - sy) * (1 - Math.pow(1 - .16, dr));
+  if (Math.abs(scrollY - sy) < .1) sy = scrollY;
+  sv += (clamp(sy - prev, -60, 60) - sv) * .08; if (RM) sv = 0;
   const st = sample(sy); ui(sy, st);
-  canvas.style.opacity = st.op;
+  if (Math.abs(st.op - lastOp) > .002) { canvas.style.opacity = st.op; lastOp = st.op; }
+  // spotlight follows the camera (transform only, no repaint)
+  const tx = st.x * innerWidth / 2, ty = -st.y * innerHeight * .4;
+  if (Math.abs(tx - spx) + Math.abs(ty - spy) > .5) { spx += (tx - spx) * .2; spy += (ty - spy) * .2; spot.style.transform = `translate3d(${spx}px,${spy}px,0)`; }
   if (st.op < .005) return;
   if (!RM && Math.floor(t) !== lastSec) { lastSec = Math.floor(t); drawScreen(lastSec); }
-  const hH = Math.tan(THREE.MathUtils.degToRad(15)) * 8, hW = hH * cam.aspect, unit = Math.min(hW * .62, hH * .5);
-  tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06; shake *= .88;
-  const vel = scrollY - lastY; lastY = scrollY; sv += (clamp(vel, -120, 120) - sv) * .08; if (RM) sv = 0;
   cam.position.set(0, st.cy, 8 * st.cz); cam.lookAt(0, st.cy * .5, 0); cam.rotateZ(st.roll);
-  const fl = RM ? 0 : Math.sin(t * 1.1) * .03, iv = intro.v;
-  rig.position.set(st.x * hW + (Math.random() - .5) * shake * .04, st.y * hH + fl - (1 - iv) * .6, 0);
-  rig.scale.setScalar(st.s * unit * (.8 + .2 * iv));
-  rig.rotation.set(st.rx + tilt.y + sv * .0012, st.ry + tilt.x - (1 - iv) * 1.2 + sv * .004, -sv * .0008);
-  // explode
-  const ex = st.ex; inner.position.y = -st.fy - CEN * ex;
-  PARTS.forEach(p => P[p[0]].position.set(p[3][0] * ex, p[3][1] * ex + (p[0] === 'head' ? 1.36 : 0), p[3][2] * ex));
-  shadow.material.opacity = 1 - ex;
+  const hH = Math.tan(THREE.MathUtils.degToRad(15)) * 8, hW = hH * cam.aspect, unit = Math.min(hW * .62, hH * .5);
+  tilt.x += (tilt.tx - tilt.x) * .05; tilt.y += (tilt.ty - tilt.y) * .05; pop *= .9;
+  const fl = RM ? 0 : Math.sin(t * 1.1) * .025, iv = intro.v;
+  rig.position.set(st.x * hW, st.y * hH + fl - (1 - iv) * .6, 0);
+  rig.scale.setScalar(st.s * unit * (.8 + .2 * iv) * (1 + pop * .035));
+  rig.rotation.set(st.rx + tilt.y + sv * .002, st.ry + tilt.x - (1 - iv) * 1.2 + sv * .006, 0);
+  // explode (horizontal on desktop via rz)
+  const ex = st.ex; inner.rotation.z = st.rz; dev.position.y = -st.fy - CEN * ex;
+  setExplode(ex);
+  shadow.material.opacity = (1 - ex) * (1 - Math.abs(st.rz));
   // gimbal demo: body shakes, head stays level while the gimbal pans and tilts
   const w = RM ? 0 : st.wob, pn = RM ? 0 : st.pan, sh = (Math.sin(t * 3.1) * .7 + Math.sin(t * 7.3) * .3) * .2 * w, nod = Math.sin(t * 2.3) * .14 * w;
-  dev.rotation.set(nod, 0, sh); headInner.rotation.set(-nod + Math.sin(t * 1.3) * .32 * pn, 0, -sh); gim.rotation.y = Math.sin(t * .9) * .75 * pn;
-  // cinematic light: intro sweep + brighter in dark scenes
+  dev.rotation.set(nod, 0, sh); gim.rotation.y = Math.sin(t * .9) * .75 * pn;
+  if (ex <= 0) headInner.rotation.set(-nod + Math.sin(t * 1.3) * .32 * pn, 0, -sh);
   key.position.set(3 - sweep.v * 9, 5, 5); key.intensity = (1.6 + lit.v * 1.2) * (1 - sweep.v * .6);
   rim.intensity = 2.2 + lit.v * 2.5; R.toneMappingExposure = 1 + lit.v * .1;
   R.render(scene, cam);
   rig.updateMatrixWorld(true);
-  layoutLabels(clamp((ex - .55) / .3) * (mob ? 0 : 1), st);
+  layoutLabels(clamp((ex - .6) / .3) * (mob ? 0 : 1));
 }
 
 /* ---------- theme: dark site = white camera, light site = dark camera ---------- */
