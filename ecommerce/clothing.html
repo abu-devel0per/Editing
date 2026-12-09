@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clothing — AURELLE</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+<style>.soon{padding:90px 0 120px;text-align:center}.soon .h2{margin:10px 0 18px}.soon .card{margin:60px auto 0;max-width:1180px;height:560px;border-radius:32px;overflow:hidden}.soon .card img{width:100%;height:100%;object-fit:cover}</style></head><body>
+<header class="nav"><div class="wrap">
+ <a class="logo" href="index.html" aria-label="Aurelle home">AURELLE</a>
+ <ul><li><a href="clothing.html" aria-current="page" style="color:#000;font-weight:600">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="#studio">Style Studio</a></li><li><a href="#perks">Membership</a></li><li><a href="#reviews">Reviews</a></li></ul>
+ <div class="ic"><button aria-label="Search" class="icb"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="bagc icb" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
+</div></header>
+<div class="mnav" id="mnav"><a href="clothing.html" aria-current="page" style="color:#000;font-weight:600">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="#studio">Style Studio</a><a href="#perks">Membership</a></div>
+<main class="soon"><div class="wrap"><div class="eyebrow">1,240 pieces</div><h1 class="h2">Clothing.</h1><p class="sub">Tailoring, knitwear and outerwear. The full clothing catalogue is being styled — it opens here soon.</p><p style="margin-top:30px"><a class="pill" href="index.html#categories">Back to all categories</a></p>
+<div class="card"><img src="https://images.unsplash.com/photo-1632149877166-f75d49000351?w=2000&q=80&auto=format&fit=crop" alt=""></div></div></main>
+<!-- 8. FOOTER -->
+<footer><div class="wrap">
+ <p class="note">Free express shipping on orders over $150 in eligible countries. Returns accepted within 30 days of delivery. Aurelle Circle perks apply to registered members. Aurelle is a fictional concept store; product photos via Unsplash.</p>
+ <div class="news"><div><b>Get the edit first.</b><small>New arrivals, styling notes and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
+ <div class="cols">
+  <div><h5>Shop</h5><ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li>Gift cards</li></ul></div>
+  <div><h5>Style Studio</h5><ul><li>Get ready with me</li><li>Book a stylist</li><li>Lookbook</li><li>Virtual try-on</li></ul></div>
+  <div><h5>Membership</h5><ul><li>Aurelle Circle</li><li>Perks &amp; rewards</li><li>Sign in</li></ul></div>
+  <div><h5>Help</h5><ul><li>Shipping</li><li>Returns &amp; exchanges</li><li>Size guide</li><li>Track an order</li><li>Contact us</li></ul></div>
+  <div><h5>About Aurelle</h5><ul><li>Our story</li><li>Studios</li><li>Careers</li><li>Press</li><li>Sustainability</li></ul></div>
+ </div>
+ <div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span><span>Wallet</span><div style="margin-left:auto" class="soc"><span>IG</span><span>TT</span><span>P</span><span>YT</span></div></div>
+ <div class="legal"><span>Copyright © 2026 Aurelle Inc. All rights reserved.</span><div><span>Privacy Policy</span><span>Terms of Use</span><span>Cookies</span><span>Site Map</span><span style="color:var(--ink)">United States</span></div></div>
+</div></footer>
+
+<script>document.getElementById('burger').onclick=()=>document.body.classList.toggle('menu');try{const c=JSON.parse(localStorage.getItem('aurelle-bag'))||[];document.getElementById('bagCount').textContent=c.reduce((a,b)=>a+b.qty,0)}catch(e){}</script>
+</body></html>
