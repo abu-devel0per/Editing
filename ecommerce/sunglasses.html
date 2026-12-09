@@ -1,15 +1,70 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sunglasses — Elza Store</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<title>Sunglasses — Elza Store</title>
+<meta name="description" content="Elza sunglasses: round, aviator, cat-eye and square frames with polarised UV400 lenses. Look through every tint, prescription available.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/clothing.css"><link rel="stylesheet" href="css/sunglasses.css">
+</head><body class="gpage">
 <div class="progress"><i></i></div>
 <header class="nav"><div class="wrap">
  <a class="logo" href="index.html" aria-label="Elza Store home">ELZA</a>
- <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html" aria-current="page" style="opacity:1;font-weight:600">Sunglasses</a></li><li><a href="index.html#studio">Style Studio</a></li><li><a href="index.html#perks">Membership</a></li></ul>
+ <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html" aria-current="page" class="cur">Sunglasses</a></li><li><a href="index.html#studio">Style Studio</a></li><li><a href="index.html#perks">Membership</a></li></ul>
  <div class="ic"><button class="icb" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icb bagc" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
 </div></header>
 <div class="mnav" id="mnav"><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="index.html#studio">Style Studio</a><a href="index.html#perks">Membership</a></div>
 
-<main><section class="screen soon"><div class="wrap"><span class="eyebrow">410 frames</span><h1 style="font-size:clamp(48px,9vh,88px);font-weight:700;letter-spacing:-.05em">Sunglasses.</h1><p class="sub" style="margin:2vh 0 3vh">Acetate, metal and polarised. The full catalogue opens soon.</p><a class="pill" href="index.html#categories">Back to the store</a>
-<div class="frame2"><img src="img/photo-1681622341237-96c1e17e12ae.jpg" alt=""></div></div></section></main>
+<main>
+<!-- 1 HERO -->
+<section class="screen ghero"><div class="ghero-img" id="gHeroImg"><img src="img/sun/hero.jpg" alt="Tortoiseshell sunglasses on a sunlit plaster ledge with palm shadows"></div>
+ <div class="wrap wide"><div class="gtext">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>Sunglasses</nav>
+  <h1 class="chars"><span class="ln">Made for</span><span class="ln grad">bright days.</span></h1>
+  <p class="sub">Polarised lenses, hand-finished acetate and light metal frames. UV400 on every pair.</p>
+  <div class="chips" id="heroChips"><a href="#gshop" data-f="round">Round</a><a href="#gshop" data-f="aviator">Aviator</a><a href="#gshop" data-f="cateye">Cat-eye</a><a href="#gshop" data-f="square">Square</a></div>
+  <div class="ctas"><a class="pill" href="#lens">Look through them</a><a class="lnk" href="#gshop">Shop all 268 pairs</a></div>
+ </div></div>
+</section>
+
+<!-- 2 THE LENS -->
+<section class="screen lens" id="lens"><div class="wrap wide">
+ <div class="lens-hd"><div><span class="eyebrow">The Lens</span><h2 class="words">See the day through them.</h2></div><p class="lens-tip">Move across the view. Pick a pair below to change the frame and the tint.</p></div>
+ <div class="ln-stage" id="lnStage" aria-label="A sunny seaside view seen through the selected sunglasses">
+  <img class="ln-base" src="img/sun/scene.jpg" alt="" draggable="false">
+  <img class="ln-tint" id="lnTint" src="img/sun/scene.jpg" alt="" draggable="false">
+  <svg class="ln-frame" id="lnFrame" viewBox="0 0 300 110" aria-hidden="true"><path id="lnPath"/></svg>
+  <span class="ln-badge" id="lnBadge">Brown gradient · polarised</span>
+ </div>
+ <div class="ln-bar">
+  <div class="ln-picks" id="lnPicks" role="listbox" aria-label="Choose a pair"></div>
+  <div class="ln-info" aria-live="polite"><small id="lnCat">Round</small><b id="lnName">Riviera</b><span id="lnPrice">$220</span><button class="pill" id="lnAdd">Add to bag</button></div>
+ </div>
+</div></section>
+
+<!-- 3 FRAME SHAPES -->
+<section class="screen shapes" id="shapes"><div class="wrap wide">
+ <div class="hd"><span class="eyebrow">Frame shapes</span><h2 class="words">Find your frame.</h2></div>
+ <div class="sh-row" id="shRow"></div>
+</div></section>
+
+<!-- 4 SHOP ALL -->
+<section class="shop" id="gshop"><div class="wrap wide">
+ <div class="shophd"><div><span class="eyebrow">All sunglasses</span><h2 class="words">Pick your pair.</h2></div>
+  <div class="tools"><div class="tabs" id="tabs"><button class="on" data-f="all">All</button><button data-f="round">Round</button><button data-f="aviator">Aviator</button><button data-f="cateye">Cat-eye</button><button data-f="square">Square</button></div>
+   <label class="sort">Sort<select id="sort"><option value="feat">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div></div>
+ <div class="grid ggrid" id="grid"></div>
+</div></section>
+
+<!-- 5 SERVICE CTA -->
+<section class="screen svc"><div class="wrap">
+ <div class="svc-row">
+  <div><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></svg><b>UV400 on every pair</b><span>Polarised lenses as standard.</span></div>
+  <div><svg viewBox="0 0 48 48"><circle cx="14" cy="26" r="9"/><circle cx="34" cy="26" r="9"/><path d="M23 26c0-3 2-3 2 0"/></svg><b>Prescription lenses</b><span>Any frame, your prescription.</span></div>
+  <div><svg viewBox="0 0 48 48"><path d="M30 8l10 10-20 20H10V28z"/><path d="M26 12l10 10"/></svg><b>Free repairs for 2 years</b><span>Hinges, nose pads and arms.</span></div>
+ </div>
+ <div class="svc-cta"><h2 class="words">Complete the look.</h2><div class="row"><a class="pill" href="index.html#studio">Try them in the Style Studio</a><a class="lnk" href="clothing.html">Shop clothing</a></div></div>
+</div></section>
+</main>
+
 <footer><div class="wrap">
  <div class="fnews"><div><b>Get the edit first.</b><small>New arrivals and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
  <div class="cols">
@@ -22,5 +77,15 @@
  <div class="legal"><span>© 2026 Elza Store. A fictional concept store; photos via Unsplash.</span><div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span></div></div>
 </div></footer>
 
-<script>document.getElementById('burger').onclick=()=>document.body.classList.toggle('menu');try{const c=JSON.parse(localStorage.getItem('elza-bag'))||[];document.getElementById('bagCount').textContent=c.reduce((a,b)=>a+b.qty,0)}catch(e){}</script>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag" aria-hidden="true">
+ <div class="dh"><b>Your bag <span id="dCount">(0)</span></b><button id="dClose" aria-label="Close bag">✕</button></div>
+ <div class="ship"><span id="shipTxt"></span><div class="sbar"><i id="shipBar"></i></div></div>
+ <div class="items" id="dItems"></div>
+ <div class="df"><div class="tot"><span>Subtotal</span><b id="dTotal">$0</b></div><button class="pill">Check out</button></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/sunglasses.js"></script>
 </body></html>
