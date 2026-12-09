@@ -35,3 +35,16 @@ https://abu-portfolio-ten.vercel.app (Vercel project `abu-portfolio`)
 - **Thumbnails:** JPG or WebP, about 900 px on the long side, under 200 KB.
 - **Websites & apps / automations:** a screenshot as `thumb` and the live site, app store page or a demo video as `link`/`video`.
 - Every thumbnail loads lazily, so a long grid does not slow the first screen.
+
+## Notes for Claude Code sessions
+
+- This folder is a Vite site: `cd portfolio && npm install && npm run build` (output in `portfolio/dist`).
+- Hosting: Vercel project **abu-portfolio** (team `themessmate`), root directory `portfolio`,
+  build `npm run build`, output `dist`. Production address: https://abu-portfolio-ten.vercel.app
+- Pushing to GitHub does **not** update the live site by itself. After committing, create a
+  production deployment of that commit with the Vercel connector (`create_deployment` with a
+  `gitSource` of this repo, the branch and the commit sha, `target: "production"`), then check it
+  reaches READY.
+- Contact details live in `src/js/config.js`; portfolio projects in `src/js/projects.js`
+  (fields explained at the top of that file). Thumbnails go in `public/work/`.
+- Keep facts honest: no invented client names, numbers or results. Self-initiated work gets `concept: true`.
