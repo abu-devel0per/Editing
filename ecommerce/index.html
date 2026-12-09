@@ -1,130 +1,138 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AURELLE — Style, considered.</title>
-<meta name="description" content="Aurelle is a styling house for clothing, watches, shoes and sunglasses. Trusted by over a million people in 40 countries since 2012.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.unsplash.com">
+<title>Elza Store — Style, considered.</title>
+<meta name="description" content="Elza Store: clothing, watches, shoes and sunglasses, styled together since 2012. Trusted by over a million people in 40 countries.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
+<div class="progress"><i></i></div>
 <header class="nav"><div class="wrap">
- <a class="logo" href="index.html" aria-label="Aurelle home">AURELLE</a>
- <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="#studio">Style Studio</a></li><li><a href="#perks">Membership</a></li><li><a href="#reviews">Reviews</a></li></ul>
- <div class="ic"><button aria-label="Search" class="icb"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="bagc icb" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
+ <a class="logo" href="index.html" aria-label="Elza Store home">ELZA</a>
+ <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="#studio">Style Studio</a></li><li><a href="#perks">Membership</a></li></ul>
+ <div class="ic"><button class="icb" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icb bagc" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
 </div></header>
 <div class="mnav" id="mnav"><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="#studio">Style Studio</a><a href="#perks">Membership</a></div>
-<main>
 
-<!-- 1. HERO — reputation -->
-<section class="hero" id="top"><div class="wrap hero-in">
- <div class="trust"><span class="stars">★★★★★</span><b>4.9</b> from 86,000 verified reviews</div>
- <h1><span class="ln"><span>Style,</span></span><span class="ln"><span class="grad">considered.</span></span></h1>
- <p class="sub">For fourteen years, Aurelle has dressed more than a million people in 40 countries — with clothing, watches, shoes and sunglasses chosen to work beautifully together.</p>
- <div class="ctas"><a class="pill" href="#categories">Shop the house</a><a class="lnk" href="#perks">Book a free stylist session</a></div>
- <div class="proof">
-  <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg><span><b>Authenticity guaranteed</b>Every piece certified</span></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg><span><b>Best Style Retailer 2025</b>The Style Ledger Awards</span></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span><b>Free express shipping</b>2–4 days, 40 countries</span></div>
+<main>
+<!-- 1 HERO -->
+<section class="screen hero" id="top">
+ <div class="hero-in">
+  <div class="trust"><span class="stars">★★★★★</span><b>4.9</b> · 86,000 reviews</div>
+  <h1 class="chars"><span class="ln">Style,</span><span class="ln grad">considered.</span></h1>
+  <p class="sub">Clothing, watches, shoes and sunglasses — styled together since 2012.</p>
+  <div class="ctas"><a class="pill" href="#categories">Shop the store</a><a class="lnk" href="#studio">Try the Style Studio</a></div>
  </div>
-</div>
- <div class="stage" id="stage"><div class="card" id="stageCard"><img id="stageImg" src="https://images.unsplash.com/photo-1786052914636-e21c22fa984c?w=2400&q=80&auto=format&fit=crop" alt="Two friends styled by Aurelle on a city street">
-  <div class="cap">Styled by Aurelle<small>The AW26 community edit</small></div>
-  <div class="tag"><div class="avs"><span style="background-image:url(https://images.unsplash.com/photo-1681622341237-96c1e17e12ae?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1611824204322-24963b44d68b?w=120&q=70&auto=format&fit=crop)"></span></div><div><b>1.2M+</b><br>people dressed</div></div>
- </div></div>
+ <div class="proof">
+  <span><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg>100% authentic</span>
+  <span><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg>Best Style Retailer 2025</span>
+  <span><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Free express shipping</span>
+ </div>
+ <div class="cue" aria-hidden="true"><i></i></div>
 </section>
 
-<section class="statement"><div class="wrap"><p id="statement">We don't just sell pieces. <span>We help you put them together — the right frame, the right watch, the right shoe — so every look feels like yours.</span></p></div></section>
-
-<!-- 2. RECORDS — trust -->
-<section class="rec" id="record"><div class="wrap">
- <div class="hd"><div class="eyebrow">Our record</div><h2 class="h2">Fourteen years of<br>getting it right.</h2><p class="sub">The numbers behind the name.</p></div>
- <div class="bento" id="bento">
-  <div class="tile big"><div class="avs"><span style="background-image:url(https://images.unsplash.com/photo-1681622341237-96c1e17e12ae?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1611824204322-24963b44d68b?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1632149877166-f75d49000351?w=120&q=70&auto=format&fit=crop)"></span><em>and counting</em></div><div><div class="n"><span class="num" data-to="1.2" data-dec="1">1.2</span>M<small>+</small></div><p><b>Customers dressed</b> since our first boutique opened in 2012.</p></div></div>
-  <div class="tile"><div class="n"><span class="num" data-to="4.9" data-dec="1">4.9</span><small style="color:#c9973f"> ★</small></div><div><p><b>86,000 reviews</b></p><div class="bars"><div>5★<i style="--w:92%"></i></div><div>4★<i style="--w:6%"></i></div><div>3★<i style="--w:2%"></i></div></div></div></div>
-  <div class="tile"><div class="n"><span class="num" data-to="40">40</span></div><p><b>Countries</b> delivered to, in 2–4 days.</p></div>
-  <div class="tile dark"><div class="n"><span class="num" data-to="98.7" data-dec="1">98.7</span><small>%</small></div><p><b style="color:#fff">On-time delivery</b> across 3.4 million orders.</p></div>
-  <div class="tile"><div class="n"><span class="num" data-to="100">100</span><small>%</small></div><p><b>Authentic.</b> Every watch and frame comes certified.</p></div>
-  <div class="tile img wide"><img src="https://images.unsplash.com/photo-1731505103716-7ee6fa96dee5?w=1200&q=80&auto=format&fit=crop" alt=""><div class="in"><div class="n" style="font-size:44px">Best Style Retailer</div><p>The Style Ledger Awards — 2023, 2024 and 2025.</p></div></div>
-  <div class="tile"><div class="n"><span class="num" data-to="12">12</span></div><p><b>Flagship studios</b> from Milan to Mumbai.</p></div>
-  <div class="tile"><div class="n"><span class="num" data-to="35">35</span><small>k</small></div><p><b>Stylist sessions</b> booked every year. All free.</p></div>
+<!-- 2 STAGE: photo expands while pinned -->
+<section class="stage" id="stage">
+ <div class="stage-in">
+  <div class="frame" id="frame"><img id="stageImg" src="https://images.unsplash.com/photo-1786052914636-e21c22fa984c?w=2400&q=80&auto=format&fit=crop" alt="Two friends styled by Elza on a city street"></div>
+  <div class="over">
+   <p class="o1"><b class="num" data-to="1.2" data-dec="1">1.2</b>M people dressed.</p>
+   <p class="o2"><b class="num" data-to="40">40</b> countries.</p>
+   <p class="o3">One house of style.</p>
+  </div>
  </div>
- <div class="press"><small>As featured in</small><div class="row"><span class="p1">THE STYLE LEDGER</span><span class="p2">Maison Journal</span><span class="p3">northquarterly</span><span class="p4">ATELIER</span><span class="p5">the daily edit</span></div></div>
+</section>
+
+<!-- 3 RECORD -->
+<section class="screen rec" id="record"><div class="wrap">
+ <div class="hd"><span class="eyebrow">Our record</span><h2 class="words">Fourteen years of getting it right.</h2></div>
+ <div class="bento" id="bento">
+  <div class="tile big"><div class="avs"><span style="background-image:url(https://images.unsplash.com/photo-1681622341237-96c1e17e12ae?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1605813808456-26c16c0dfb77?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1611824204322-24963b44d68b?w=120&q=70&auto=format&fit=crop)"></span><span style="background-image:url(https://images.unsplash.com/photo-1632149877166-f75d49000351?w=120&q=70&auto=format&fit=crop)"></span></div><div><div class="n"><span class="num" data-to="1.2" data-dec="1">1.2</span>M<small>+</small></div><p>Customers dressed</p></div></div>
+  <div class="tile"><div class="n"><span class="num" data-to="4.9" data-dec="1">4.9</span><small class="gold">★</small></div><p>86k reviews</p></div>
+  <div class="tile"><div class="n"><span class="num" data-to="40">40</span></div><p>Countries</p></div>
+  <div class="tile dark"><div class="n"><span class="num" data-to="98.7" data-dec="1">98.7</span><small>%</small></div><p>On-time delivery</p></div>
+  <div class="tile"><div class="n"><span class="num" data-to="100">100</span><small>%</small></div><p>Authentic</p></div>
+ </div>
+ <div class="press"><small>As featured in</small><span class="p1">THE STYLE LEDGER</span><span class="p2">Maison Journal</span><span class="p3">northquarterly</span><span class="p4">ATELIER</span><span class="p5">the daily edit</span></div>
 </div></section>
 
-<!-- 3. CATEGORIES -->
-<section class="cats" id="categories">
- <div class="wrap hd"><div class="eyebrow">Shop by category</div><h2 class="h2">Four departments.<br>One wardrobe.</h2><p class="sub">Every category has its own catalogue — explore the one you came for.</p></div>
+<!-- 4 CATEGORIES -->
+<section class="screen cats" id="categories"><div class="wrap wide">
+ <div class="hd"><span class="eyebrow">Shop by category</span><h2 class="words">Four departments. One wardrobe.</h2></div>
  <div class="cgrid" id="cgrid">
-  <a class="cat" href="clothing.html"><img src="https://images.unsplash.com/photo-1632149877166-f75d49000351?w=1400&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Clothing</h3><p>Tailoring, knitwear and outerwear.</p><div class="ls"><span class="pill">Shop clothing</span><span class="lnk">Lookbook</span></div></div><span class="ct">1,240 pieces</span></a>
-  <a class="cat" href="watches.html"><img src="https://images.unsplash.com/photo-1600071177478-88758260617d?w=1400&q=80&auto=format&fit=crop" alt="" style="object-position:50% 70%"><div class="t"><h3>Watches</h3><p>Automatic, chronograph and dress.</p><div class="ls"><span class="pill">Shop watches</span><span class="lnk">Book a viewing</span></div></div><span class="ct">320 timepieces</span></a>
-  <a class="cat" href="shoes.html"><img src="https://images.unsplash.com/photo-1559050993-d4e4fbf11769?w=1400&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Shoes</h3><p>Sneakers, loafers and boots.</p><div class="ls"><span class="pill">Shop shoes</span><span class="lnk">Find your fit</span></div></div><span class="ct">680 styles</span></a>
-  <a class="cat" href="sunglasses.html"><img src="https://images.unsplash.com/photo-1681622341237-96c1e17e12ae?w=1400&q=80&auto=format&fit=crop" alt="" style="object-position:50% 30%"><div class="t"><h3>Sunglasses</h3><p>Acetate, metal and polarised.</p><div class="ls"><span class="pill">Shop sunglasses</span><span class="lnk">Try on virtually</span></div></div><span class="ct">410 frames</span></a>
+  <a class="cat" href="clothing.html"><img src="https://images.unsplash.com/photo-1632149877166-f75d49000351?w=900&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Clothing</h3><span class="lnk">Shop</span></div></a>
+  <a class="cat" href="watches.html"><img src="https://images.unsplash.com/photo-1600071177478-88758260617d?w=900&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Watches</h3><span class="lnk">Shop</span></div></a>
+  <a class="cat" href="shoes.html"><img src="https://images.unsplash.com/photo-1559050993-d4e4fbf11769?w=900&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Shoes</h3><span class="lnk">Shop</span></div></a>
+  <a class="cat" href="sunglasses.html"><img src="https://images.unsplash.com/photo-1681622341237-96c1e17e12ae?w=900&q=80&auto=format&fit=crop" alt=""><div class="t"><h3>Sunglasses</h3><span class="lnk">Shop</span></div></a>
  </div>
-</section>
+</div></section>
 
-<!-- 4. GET READY WITH ME -->
-<section class="studio" id="studio"><div class="wrap">
- <div class="hd"><div class="eyebrow">Style Studio</div><h2 class="h2">Get ready with me.</h2><p class="sub">Choose sunglasses, an outfit, a watch and shoes. Watch your look come together — then flip to see the glow-up.</p></div>
+<!-- 5 STYLE STUDIO -->
+<section class="screen studio" id="studio"><div class="wrap">
  <div class="sgrid">
-  <div class="picks" id="picks">
-   <div class="pick" data-cat="sunglasses"><div class="lab"><b>1 · Sunglasses</b><span class="sel"></span></div><div class="opts"></div></div>
-   <div class="pick" data-cat="clothing"><div class="lab"><b>2 · Clothing</b><span class="sel"></span></div><div class="opts"></div></div>
-   <div class="pick" data-cat="watch"><div class="lab"><b>3 · Watch</b><span class="sel"></span></div><div class="opts"></div></div>
-   <div class="pick" data-cat="shoes"><div class="lab"><b>4 · Shoes</b><span class="sel"></span></div><div class="opts"></div></div>
+  <div class="left">
+   <span class="eyebrow">Style Studio</span><h2 class="words">Get ready with me.</h2><p class="sub">Pick four pieces. Watch the glow-up.</p>
+   <div class="picks" id="picks">
+    <div class="pick" data-cat="sunglasses"><div class="lab"><b>Sunglasses</b><span class="sel"></span></div><div class="opts"></div></div>
+    <div class="pick" data-cat="clothing"><div class="lab"><b>Clothing</b><span class="sel"></span></div><div class="opts"></div></div>
+    <div class="pick" data-cat="watch"><div class="lab"><b>Watch</b><span class="sel"></span></div><div class="opts"></div></div>
+    <div class="pick" data-cat="shoes"><div class="lab"><b>Shoes</b><span class="sel"></span></div><div class="opts"></div></div>
+   </div>
   </div>
   <div class="board" id="board">
-   <div class="seg" id="seg" role="tablist"><button data-mode="before">Before</button><button data-mode="after" class="on">After ✦</button></div>
+   <div class="seg" id="seg"><button data-mode="before">Before</button><button data-mode="after" class="on">After ✦</button></div>
    <div class="look"><img id="lookImg" src="https://images.unsplash.com/photo-1678700266327-8959be9622fd?w=900&q=80&auto=format&fit=crop" alt="Selected outfit"></div>
    <div class="chip c1" data-cat="sunglasses"><img alt=""><div><b></b><small>Sunglasses</small></div><span class="ck">✓</span></div>
    <div class="chip c2" data-cat="watch"><img alt=""><div><b></b><small>Watch</small></div><span class="ck">✓</span></div>
    <div class="chip c3" data-cat="shoes"><img alt=""><div><b></b><small>Shoes</small></div><span class="ck">✓</span></div>
-   <div class="chip c4"><div class="ring" id="ring"><div><span><b id="ringNum">0%</b>glow-up</span></div></div></div>
-   <div class="bar"><div><small>Your look · 4 pieces · styled by Aurelle</small><b id="lookTotal">$0</b></div><div class="row"><button class="lnk" id="saveLook" style="font-size:15px">Save look</button><button class="pill" id="addLook">Add the complete look</button></div></div>
+   <div class="ring" id="ring"><div><b id="ringNum">0%</b>glow-up</div></div>
+   <div class="bar"><div><small>Your look · 4 pieces</small><b id="lookTotal">$0</b></div><button class="pill" id="addLook">Add the look</button></div>
   </div>
  </div>
 </div></section>
 
-<!-- 5. FEATURES -->
-<section class="feat" id="perks"><div class="wrap">
- <div class="hd"><div class="eyebrow">Why Aurelle</div><h2 class="h2">The Aurelle difference.</h2><p class="sub">Everything around the clothes, taken care of.</p></div>
+<!-- 6 FEATURES -->
+<section class="screen feat" id="perks"><div class="wrap">
+ <div class="hd"><span class="eyebrow">Why Elza</span><h2 class="words">Everything, taken care of.</h2></div>
  <div class="fgrid" id="fgrid">
-  <div class="fc"><svg viewBox="0 0 48 48"><path d="M4 14h24v20H4zM28 20h8l6 6v8H28"/><circle cx="12" cy="36" r="4"/><circle cx="34" cy="36" r="4"/></svg><h3>Free express shipping</h3><p>On every order over $150. Delivered in 2–4 days, fully tracked.</p></div>
-  <div class="fc mem"><div class="card"><b>AURELLE CIRCLE</b>Member since 2026</div><svg viewBox="0 0 48 48"><path d="M24 4l5.5 13H43l-11 8.5 4.5 14L24 31l-12.5 8.5 4.5-14L5 17h13.5z"/></svg><h3>Aurelle Circle.<br>Membership perks.</h3><p>Free to join. Better every time you shop.</p>
-   <div class="tier"><div><i>1</i>Early access to every new drop</div><div><i>2</i>10% back in style credit</div><div><i>3</i>Free alterations and repairs</div><div><i>4</i>A birthday gift, on us</div></div><button class="pill" id="joinBtn">Join for free</button></div>
-  <div class="fc"><svg viewBox="0 0 48 48"><path d="M8 18a16 16 0 1 1 2 18"/><path d="M8 8v10h10"/></svg><h3>30-day free returns</h3><p>Changed your mind? Return or exchange anything within 30 days, free.</p></div>
-  <div class="fc"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><h3>Personal stylist</h3><p>One-to-one sessions online or in studio. Always free.</p></div>
-  <div class="fc"><svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="22" rx="4"/><path d="M15 20v-6a9 9 0 0 1 18 0v6"/><circle cx="24" cy="31" r="3"/></svg><h3>Secure checkout</h3><p>Encrypted payments, wallets and pay-in-4, interest-free.</p></div>
+  <div class="fc"><svg viewBox="0 0 48 48"><path d="M4 14h24v20H4zM28 20h8l6 6v8H28"/><circle cx="12" cy="36" r="4"/><circle cx="34" cy="36" r="4"/></svg><h3>Free shipping</h3><p>Over $150, in 2–4 days.</p></div>
+  <div class="fc mem"><div class="card"><b>ELZA CIRCLE</b>Member</div><h3>Elza Circle</h3><p>Free to join.</p>
+   <ul><li>Early access to drops</li><li>10% back in credit</li><li>Free alterations</li><li>A birthday gift</li></ul><button class="pill gold" id="joinBtn">Join free</button></div>
+  <div class="fc"><svg viewBox="0 0 48 48"><path d="M8 18a16 16 0 1 1 2 18"/><path d="M8 8v10h10"/></svg><h3>30-day returns</h3><p>Free and effortless.</p></div>
+  <div class="fc"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 42c2-9 8-13 16-13s14 4 16 13"/></svg><h3>Personal stylist</h3><p>One-to-one, always free.</p></div>
+  <div class="fc"><svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="22" rx="4"/><path d="M15 20v-6a9 9 0 0 1 18 0v6"/><circle cx="24" cy="31" r="3"/></svg><h3>Secure checkout</h3><p>Encrypted. Pay in 4.</p></div>
  </div>
 </div></section>
 
-<!-- 6. REVIEWS -->
-<section class="rev" id="reviews"><div class="wrap">
- <div class="top"><div><div class="eyebrow">Customer reviews</div><h2 class="h2" style="margin-top:10px">Loved by 86,000<br>customers.</h2></div>
-  <div class="score"><div class="big"><span class="num" data-to="4.9" data-dec="1">4.9</span></div><div><div class="stars">★★★★★</div><small>Based on 86,214 verified reviews</small><small>97% would recommend Aurelle</small></div></div></div>
- <div class="rgrid" id="rgrid">
-  <div class="rc"><div class="stars">★★★★★</div><q>My stylist pulled together a coat, a watch and sunglasses I'd never have picked myself. I've had more compliments this month than all of last year.</q><div class="who"><span>SM</span><div>Sofia M.<small>Milan · Verified buyer</small></div></div><div class="tag">Style Studio · Clothing</div></div>
-  <div class="rc"><div class="stars">★★★★★</div><q>Ordered on Monday, wearing it on Wednesday. The packaging alone felt like a gift. Returns were genuinely effortless.</q><div class="who"><span>JK</span><div>James K.<small>London · Verified buyer</small></div></div><div class="tag">Shoes · Free returns</div></div>
-  <div class="rc"><div class="stars">★★★★★</div><q>Bought my first automatic watch here. The certificate, the viewing, the follow-up call — it felt like a boutique, not a website.</q><div class="who"><span>AR</span><div>Arjun R.<small>Mumbai · Verified buyer</small></div></div><div class="tag">Watches · Private viewing</div></div>
-  <div class="rc"><div class="stars">★★★★★</div><q>The virtual try-on was spot on. The frames fit exactly like they looked on screen.</q><div class="who"><span>LC</span><div>Lea C.<small>Paris · Verified buyer</small></div></div><div class="tag">Sunglasses</div></div>
- </div>
- <div class="nav2"><button id="revPrev" aria-label="Previous reviews">‹</button><button id="revNext" aria-label="Next reviews">›</button></div>
+<!-- 7 REVIEWS -->
+<section class="screen rev" id="reviews"><div class="wrap">
+ <div class="top"><div><span class="eyebrow">Reviews</span><h2 class="words">Loved by 86,000 customers.</h2></div>
+  <div class="score"><b class="num" data-to="4.9" data-dec="1">4.9</b><div><span class="stars">★★★★★</span><small>97% would recommend us</small></div></div></div>
+ <div class="rrow" id="rrow"><div class="rtrack" id="rtrack">
+  <div class="rc"><span class="stars">★★★★★</span><q>My stylist put together a look I'd never have picked. Compliments all month.</q><div class="who"><i>SM</i>Sofia M. · Milan</div></div>
+  <div class="rc"><span class="stars">★★★★★</span><q>Ordered Monday, wearing it Wednesday. Returns were effortless.</q><div class="who"><i>JK</i>James K. · London</div></div>
+  <div class="rc"><span class="stars">★★★★★</span><q>My first automatic watch. It felt like a boutique, not a website.</q><div class="who"><i>AR</i>Arjun R. · Mumbai</div></div>
+  <div class="rc"><span class="stars">★★★★★</span><q>The virtual try-on was spot on. The frames fit exactly.</q><div class="who"><i>LC</i>Lea C. · Paris</div></div>
+  <div class="rc"><span class="stars">★★★★★</span><q>Style Studio is dangerous. I bought the whole look.</q><div class="who"><i>DN</i>Dana N. · New York</div></div>
+ </div></div>
 </div></section>
 
-<!-- 7. CTA -->
-<section class="cta" id="cta"><div class="box"><img id="ctaImg" src="https://images.unsplash.com/photo-1647957866343-87662a2daaad?w=2400&q=80&auto=format&fit=crop" alt=""><div class="in"><h2>Your best look is<br>one session away.</h2><p>Free styling, free shipping, free returns. Nothing to lose but the old wardrobe.</p><div class="row"><a class="pill w" href="#categories">Start shopping</a><a class="pill o" href="#perks">Book a free stylist</a></div></div></div></section>
-
+<!-- 8 CTA -->
+<section class="screen cta" id="cta">
+ <div class="box" id="ctaBox"><img id="ctaImg" src="https://images.unsplash.com/photo-1647957866343-87662a2daaad?w=2400&q=80&auto=format&fit=crop" alt="">
+  <div class="in"><h2 class="words">Your best look is one session away.</h2><div class="row"><a class="pill w" href="#categories">Start shopping</a><a class="pill o" href="#studio">Book a stylist</a></div></div></div>
+</section>
 </main>
-<!-- 8. FOOTER -->
+
 <footer><div class="wrap">
- <p class="note">Free express shipping on orders over $150 in eligible countries. Returns accepted within 30 days of delivery. Aurelle Circle perks apply to registered members. Aurelle is a fictional concept store; product photos via Unsplash.</p>
- <div class="news"><div><b>Get the edit first.</b><small>New arrivals, styling notes and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
+ <div class="fnews"><div><b>Get the edit first.</b><small>New arrivals and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
  <div class="cols">
-  <div><h5>Shop</h5><ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li>Gift cards</li></ul></div>
-  <div><h5>Style Studio</h5><ul><li>Get ready with me</li><li>Book a stylist</li><li>Lookbook</li><li>Virtual try-on</li></ul></div>
-  <div><h5>Membership</h5><ul><li>Aurelle Circle</li><li>Perks &amp; rewards</li><li>Sign in</li></ul></div>
-  <div><h5>Help</h5><ul><li>Shipping</li><li>Returns &amp; exchanges</li><li>Size guide</li><li>Track an order</li><li>Contact us</li></ul></div>
-  <div><h5>About Aurelle</h5><ul><li>Our story</li><li>Studios</li><li>Careers</li><li>Press</li><li>Sustainability</li></ul></div>
+  <div><h5>Shop</h5><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a></div>
+  <div><h5>Studio</h5><a href="#studio">Get ready with me</a><a href="#">Book a stylist</a><a href="#">Lookbook</a></div>
+  <div><h5>Membership</h5><a href="#perks">Elza Circle</a><a href="#">Gift cards</a><a href="#">Sign in</a></div>
+  <div><h5>Help</h5><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Size guide</a><a href="#">Contact</a></div>
+  <div><h5>Elza</h5><a href="#">Our story</a><a href="#">Studios</a><a href="#">Careers</a></div>
  </div>
- <div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span><span>Wallet</span><div style="margin-left:auto" class="soc"><span>IG</span><span>TT</span><span>P</span><span>YT</span></div></div>
- <div class="legal"><span>Copyright © 2026 Aurelle Inc. All rights reserved.</span><div><span>Privacy Policy</span><span>Terms of Use</span><span>Cookies</span><span>Site Map</span><span style="color:var(--ink)">United States</span></div></div>
+ <div class="legal"><span>© 2026 Elza Store. A fictional concept store; photos via Unsplash.</span><div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span></div></div>
 </div></footer>
 
 <div class="scrim" id="scrim"></div>
@@ -132,7 +140,7 @@
  <div class="dh"><b>Your bag <span id="dCount">(0)</span></b><button id="dClose" aria-label="Close bag">✕</button></div>
  <div class="ship"><span id="shipTxt"></span><div class="sbar"><i id="shipBar"></i></div></div>
  <div class="items" id="dItems"></div>
- <div class="df"><div class="tot"><span>Subtotal</span><b id="dTotal">$0</b></div><button class="pill">Check out</button><small>Free 30-day returns on every order.</small></div>
+ <div class="df"><div class="tot"><span>Subtotal</span><b id="dTotal">$0</b></div><button class="pill">Check out</button></div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
