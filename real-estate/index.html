@@ -3,164 +3,126 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aurelle Estates — The Calloway Residence</title>
-<meta name="description" content="Walk through The Calloway Residence, room by room. Private luxury homes by Aurelle Estates.">
+<title>Aurelle — The Calloway Residence</title>
+<meta name="description" content="Walk through The Calloway Residence in 3D, room by room, before you ever arrive.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"}}</script>
 </head>
 <body>
 
-<div class="loader" aria-hidden="true"><span class="loader-mark">AURELLE</span><span class="loader-line"></span><span class="loader-sub">The Calloway Residence</span></div>
+<div class="loader" aria-hidden="true">
+  <span class="brand">AURELLE</span>
+  <span class="loader-note"><em>Preparing the residence</em> <b class="pct">0</b>%</span>
+  <i class="loader-bar"><b></b></i>
+</div>
+
+<canvas id="stage" aria-label="3D walkthrough of The Calloway Residence"></canvas>
+<img class="fallback" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=2000&q=80&auto=format&fit=crop" alt="White modern villa with a lap pool">
 
 <header class="nav">
   <a href="#top" class="logo">AURELLE</a>
-  <nav><a href="#tour">The Tour</a><a href="#residences">Residences</a><a href="#atelier">Atelier</a><a href="#contact">Contact</a></nav>
-  <a href="#contact" class="pill">Book a viewing</a>
+  <nav><a href="#top">The Residence</a><a href="#residences">Portfolio</a><a href="#atelier">Atelier</a><a href="#contact">Contact</a></nav>
+  <a href="#contact" class="btn">Book a viewing</a>
 </header>
 
-<main id="top">
-<!-- ============ THE TOUR ============ -->
-<section class="tour" id="tour" aria-label="Virtual tour of The Calloway Residence">
+<div class="hud" aria-live="polite">
+  <div class="cap hero" data-cap="hero">
+    <p class="kicker">14 Calloway Ridge · Santa Lucia Hills</p>
+    <h1>The Calloway<br>Residence</h1>
+    <p class="serif">A house you can walk through before you ever arrive.</p>
+    <ul class="facts"><li><b>5</b> Bedrooms</li><li><b>6,400</b> sq ft</li><li><b>$8.95M</b> Guide</li></ul>
+  </div>
 
-  <article class="scene" data-room="arrival" data-portal="60,62">
-    <div class="media"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=2200&q=80&auto=format&fit=crop" alt="Modern timber and glass villa at dusk with lit interiors"></div>
-    <div class="shade"></div>
-    <div class="hero">
-      <p class="eyebrow">14 Calloway Ridge · Santa Lucia Hills</p>
-      <h1><span>Step inside a house</span><span>that <em>holds the light.</em></span></h1>
-      <p class="hero-meta">5 bedrooms · 6,400 sq ft · Offered at $8.95M</p>
-    </div>
-    <div class="scroll-cue"><span>Scroll to enter</span><i></i></div>
-  </article>
+  <div class="cap" data-cap="entrance"><p class="no">No. 01</p><h2>The Entrance</h2><p class="serif">The drive ends at a bronze pivot door.</p>
+    <dl><div><dt>Door</dt><dd>3.05 m bronze</dd></div><div><dt>Forecourt</dt><dd>Limestone</dd></div><div><dt>Planting</dt><dd>Olive &amp; cypress</dd></div></dl></div>
+  <div class="cap" data-cap="hall"><p class="no">No. 02</p><h2>Gallery Hall</h2><p class="serif">One axis, from the front door straight to the water.</p>
+    <dl><div><dt>Area</dt><dd>420 sq ft</dd></div><div><dt>Ceiling</dt><dd>3.4 m</dd></div><div><dt>Floor</dt><dd>Wide oak</dd></div></dl></div>
+  <div class="cap" data-cap="living"><p class="no">No. 03</p><h2>Living Room</h2><p class="serif">A stone hearth, a long sofa, and the light off the pool.</p>
+    <dl><div><dt>Area</dt><dd>860 sq ft</dd></div><div><dt>Hearth</dt><dd>Basalt</dd></div><div><dt>Glazing</dt><dd>Floor to ceiling</dd></div></dl></div>
+  <div class="cap" data-cap="kitchen"><p class="no">No. 04</p><h2>The Kitchen</h2><p class="serif">A five-metre island under three quiet pendants.</p>
+    <dl><div><dt>Area</dt><dd>540 sq ft</dd></div><div><dt>Island</dt><dd>Calacatta</dd></div><div><dt>Joinery</dt><dd>Rift oak</dd></div></dl></div>
+  <div class="cap" data-cap="suite"><p class="no">No. 05</p><h2>Principal Suite</h2><p class="serif">Up the floating stair, the house turns to the sea.</p>
+    <dl><div><dt>Area</dt><dd>610 sq ft</dd></div><div><dt>Dressing</dt><dd>Walk-through</dd></div><div><dt>Opens to</dt><dd>Balcony</dd></div></dl></div>
+  <div class="cap" data-cap="terrace"><p class="no">No. 06</p><h2>The Terrace</h2><p class="serif">Fifteen metres of water, and nothing between you and the sea.</p>
+    <dl><div><dt>Balcony</dt><dd>320 sq ft</dd></div><div><dt>Pool</dt><dd>15 × 8 m</dd></div><div><dt>Aspect</dt><dd>West, sea view</dd></div></dl></div>
+  <div class="cap finale" data-cap="finale"><p class="kicker">The tour ends here</p><h2>See it in person.</h2><p class="serif">Private viewings by appointment, Monday to Saturday.</p><a href="#contact" class="btn solid">Arrange a private viewing</a></div>
 
-  <article class="scene bright" data-room="entry" data-portal="44,52">
-    <div class="media"><img src="https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=2200&q=80&auto=format&fit=crop" alt="Double-height glass entry with floating oak staircase and pool beyond"></div>
-    <div class="shade"></div>
-    <div class="ghost">01</div>
-    <div class="label"><p class="num">01 <em>/ 05</em></p><h2>The Gallery Hall</h2>
-      <dl><div><dt>Area</dt><dd>420 sq ft</dd></div><div><dt>Height</dt><dd>6.2 m</dd></div><div><dt>Stair</dt><dd>Floating oak</dd></div><div><dt>Frame</dt><dd>Steel &amp; glass</dd></div></dl></div>
-  </article>
-
-  <article class="scene bright" data-room="living" data-portal="41,47">
-    <div class="media"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=2200&q=80&auto=format&fit=crop" alt="Open-plan living room with spotted-gum wall and fireplace"></div>
-    <div class="shade"></div>
-    <div class="ghost">02</div>
-    <div class="label"><p class="num">02 <em>/ 05</em></p><h2>Living Room</h2>
-      <dl><div><dt>Area</dt><dd>860 sq ft</dd></div><div><dt>Ceiling</dt><dd>4.2 m</dd></div><div><dt>Feature</dt><dd>Spotted gum</dd></div><div><dt>Hearth</dt><dd>Limestone</dd></div></dl></div>
-  </article>
-
-  <article class="scene bright" data-room="kitchen" data-portal="5,40">
-    <div class="media"><img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=2200&q=80&auto=format&fit=crop" alt="Kitchen with long marble island, oak stools and black pendants"></div>
-    <div class="shade"></div>
-    <div class="ghost">03</div>
-    <div class="label"><p class="num">03 <em>/ 05</em></p><h2>The Kitchen</h2>
-      <dl><div><dt>Area</dt><dd>540 sq ft</dd></div><div><dt>Island</dt><dd>4.8 m Calacatta</dd></div><div><dt>Joinery</dt><dd>Rift-cut oak</dd></div><div><dt>Pantry</dt><dd>Butler’s</dd></div></dl></div>
-  </article>
-
-  <article class="scene" data-room="suite" data-portal="88,42">
-    <div class="media"><img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=2200&q=80&auto=format&fit=crop" alt="Principal bedroom with charcoal walls, brass chandelier and city-view glazing"></div>
-    <div class="shade"></div>
-    <div class="ghost">04</div>
-    <div class="label"><p class="num">04 <em>/ 05</em></p><h2>Principal Suite</h2>
-      <dl><div><dt>Area</dt><dd>610 sq ft</dd></div><div><dt>Palette</dt><dd>Bronze &amp; linen</dd></div><div><dt>Glazing</dt><dd>Floor to ceiling</dd></div><div><dt>Dressing</dt><dd>Walk-through</dd></div></dl></div>
-  </article>
-
-  <article class="scene" data-room="terrace">
-    <div class="media"><img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=2200&q=80&auto=format&fit=crop" alt="Lit pavilion and pool terrace at dusk"></div>
-    <div class="shade dusk"></div>
-    <div class="ghost">05</div>
-    <div class="finale">
-      <p class="eyebrow">05 / 05 · Terrace &amp; Pool · 1,150 sq ft</p>
-      <h2>End the tour<br><em>where the day ends.</em></h2>
-      <a href="#contact" class="pill light">Arrange a private viewing</a>
-    </div>
-  </article>
-
-  <ol class="rail" aria-hidden="true">
-    <li data-r="arrival">Arrival</li><li data-r="entry">Gallery Hall</li><li data-r="living">Living</li><li data-r="kitchen">Kitchen</li><li data-r="suite">Suite</li><li data-r="terrace">Terrace</li>
+  <ol class="rail">
+    <li data-r="hero">Arrival</li><li data-r="entrance">Entrance</li><li data-r="hall">Hall</li><li data-r="living">Living</li><li data-r="kitchen">Kitchen</li><li data-r="suite">Suite</li><li data-r="terrace">Terrace</li>
   </ol>
 
-  <div class="minimap" aria-label="Floor plan">
-    <svg viewBox="0 0 160 124">
-      <rect data-r="suite"   x="4"  y="4"  width="74" height="44"/>
-      <rect data-r="terrace" x="82" y="4"  width="74" height="44"/>
-      <rect data-r="living"  x="4"  y="52" width="74" height="44"/>
-      <rect data-r="kitchen" x="82" y="52" width="74" height="44"/>
-      <rect data-r="entry"   x="58" y="96" width="44" height="18"/>
-      <circle data-r="arrival" cx="80" cy="120" r="3"/>
+  <div class="plan" aria-label="Floor plan, your position">
+    <svg viewBox="-15 -25 30 36">
+      <g class="site"><rect x="-13" y="-23" width="26" height="31.9"/><rect class="pool" x="-8.5" y="-17.5" width="15" height="8"/></g>
+      <g class="gf">
+        <rect class="wall" x="-10" y="-6" width="20" height="12"/>
+        <rect class="room" data-room="living" x="-10" y="-6" width="9" height="12"/>
+        <rect class="room" data-room="kitchen" x="3.2" y="-6" width="6.8" height="12"/>
+        <rect class="stair" x="1.9" y="-1.5" width="1.1" height="6"/>
+      </g>
+      <g class="uf">
+        <rect class="wall" x="-4" y="-5" width="16" height="10"/>
+        <rect class="room" data-room="suite" x="3.2" y="-5" width="8.8" height="10"/>
+        <rect class="room" data-room="terrace" x="2" y="-8.2" width="10" height="3.2"/>
+        <rect class="stair" x="1.9" y="-1.5" width="1.1" height="6"/>
+      </g>
+      <g class="me"><path d="M0 0 L4.2 -2 A4.6 4.6 0 0 1 4.2 2 Z"/><circle r=".75"/></g>
     </svg>
-    <p><span>Floor plan</span><b class="mm-name">Arrival</b></p>
+    <p><span class="floor">Ground floor</span><b class="where">Arrival</b></p>
   </div>
+
+  <div class="hint">Scroll to walk through</div>
   <div class="progress"><i></i></div>
-</section>
+</div>
 
-<!-- ============ RESIDENCES ============ -->
-<section class="residences" id="residences">
-  <div class="sec-head reveal">
-    <p class="eyebrow">Selected residences · 2026</p>
-    <h2>Homes we’d <em>walk you through</em></h2>
-  </div>
-  <div class="cards">
-    <a class="card reveal" href="#contact">
-      <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=80&auto=format&fit=crop" alt="White villa with timber soffit and lap pool"><span>New</span><i>View tour</i></div>
-      <h3>Villa Maren</h3><p class="loc">Driftwood Point</p>
-      <p class="meta"><span>4 bd · 5 ba · 4,180 sq ft</span><b>$5.40M</b></p>
-    </a>
-    <a class="card reveal" href="#contact">
-      <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1200&q=80&auto=format&fit=crop" alt="Dark facade with timber screens glowing at night"><span>Off-market</span><i>View tour</i></div>
-      <h3>The Ember House</h3><p class="loc">Vale de Sol</p>
-      <p class="meta"><span>6 bd · 7 ba · 7,900 sq ft</span><b>On request</b></p>
-    </a>
-    <a class="card reveal" href="#contact">
-      <div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600607688969-a5bfcd646154?w=1200&q=80&auto=format&fit=crop" alt="Black-clad pavilion house under a eucalyptus tree"><span>Coastal</span><i>View tour</i></div>
-      <h3>Gumtree Pavilion</h3><p class="loc">Larkspur Bay</p>
-      <p class="meta"><span>3 bd · 3 ba · 3,250 sq ft</span><b>$3.85M</b></p>
-    </a>
-  </div>
-</section>
+<section class="tour" id="top"></section>
 
-<!-- ============ ATELIER ============ -->
-<section class="atelier" id="atelier">
-  <div class="portrait reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=80&auto=format&fit=crop&crop=faces" alt="Portrait of principal agent Elena Marchetti"></div>
-  <div class="atelier-copy">
-    <p class="eyebrow reveal">The Atelier · Since 2009</p>
-    <h2 class="reveal">Elena Marchetti</h2>
-    <blockquote class="reveal">“We don’t list houses. We walk you through the life you’d live in them.”</blockquote>
-    <p class="reveal body">A small practice representing a short list of architectural homes along the coast and hills. Every listing is shot, filmed and toured like a film set, then shown in private.</p>
-    <div class="stats reveal">
-      <div><strong data-count="1.2" data-pre="$" data-suf="B" data-dec="1">$0B</strong><span>Sold</span></div>
-      <div><strong data-count="340">0</strong><span>Homes placed</span></div>
-      <div><strong data-count="16">0</strong><span>Years</span></div>
+<main class="after">
+  <section class="residences" id="residences">
+    <div class="head reveal"><p class="kicker">Portfolio · 2026</p><h2>More homes <em>worth walking through</em></h2></div>
+    <div class="cards">
+      <a class="card reveal" href="#contact"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=80&auto=format&fit=crop" alt="White villa with timber soffit and lap pool"><span>New</span></div>
+        <h3>Villa Maren</h3><p class="meta"><span>Driftwood Point · 4 bd · 4,180 sq ft</span><b>$5.40M</b></p></a>
+      <a class="card reveal" href="#contact"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80&auto=format&fit=crop" alt="White cubic house with pool and terrace"><span>3D tour</span></div>
+        <h3>Casa Blanca Alta</h3><p class="meta"><span>Vale de Sol · 5 bd · 5,600 sq ft</span><b>$7.10M</b></p></a>
+      <a class="card reveal" href="#contact"><div class="ph"><img loading="lazy" src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1200&q=80&auto=format&fit=crop" alt="Bright white villa with pool and loungers"><span>Off-market</span></div>
+        <h3>The Lumen House</h3><p class="meta"><span>Larkspur Bay · 6 bd · 7,900 sq ft</span><b>On request</b></p></a>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============ CONTACT ============ -->
-<section class="contact" id="contact">
-  <div class="contact-bg"><img loading="lazy" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=2000&q=70&auto=format&fit=crop" alt=""></div>
-  <div class="contact-grid">
+  <section class="atelier" id="atelier">
+    <div class="portrait reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=80&auto=format&fit=crop&crop=faces" alt="Elena Marchetti, principal agent"></div>
     <div>
-      <p class="eyebrow reveal">Private viewings</p>
-      <h2 class="reveal">Let’s find your<br><em>next door.</em></h2>
-      <p class="reveal addr">Studio 4, 22 Harbour Lane<br>Monday – Saturday, by appointment<br>hello@aurelle.example</p>
+      <p class="kicker reveal">The Atelier · Since 2009</p>
+      <h2 class="reveal">Elena Marchetti</h2>
+      <p class="serif quote reveal">“We don’t list houses. We walk you through the life you’d live in them.”</p>
+      <p class="body reveal">A small practice representing a short list of architectural homes along the coast. Every residence is modelled, lit and toured in 3D, then shown in person.</p>
+      <div class="stats reveal"><div><b data-count="1.2" data-pre="$" data-suf="B" data-dec="1">$1.2B</b><span>Sold</span></div><div><b data-count="340">340</b><span>Homes placed</span></div><div><b data-count="16">16</b><span>Years</span></div></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="reveal">
+      <p class="kicker">Private viewings</p>
+      <h2>Let’s find your <em>next door.</em></h2>
+      <p class="addr">Studio 4, 22 Harbour Lane<br>Monday – Saturday, by appointment<br>hello@aurelle.example</p>
     </div>
     <form class="reveal" onsubmit="event.preventDefault();this.classList.add('sent')">
       <label><span>Full name</span><input required autocomplete="name"></label>
       <label><span>Email</span><input type="email" required autocomplete="email"></label>
-      <label><span>Residence</span><select><option>The Calloway Residence</option><option>Villa Maren</option><option>The Ember House</option><option>Gumtree Pavilion</option></select></label>
+      <label><span>Residence</span><select><option>The Calloway Residence</option><option>Villa Maren</option><option>Casa Blanca Alta</option><option>The Lumen House</option></select></label>
       <label><span>Message</span><textarea rows="2"></textarea></label>
-      <button class="pill light">Request a viewing</button>
+      <button class="btn solid">Request a viewing</button>
       <p class="thanks">Thank you. We’ll be in touch within a day.</p>
     </form>
-  </div>
-  <footer><span>© 2026 Aurelle Estates</span><span>Instagram · Journal · Privacy</span></footer>
-</section>
+  </section>
+  <footer><span class="logo">AURELLE</span><span>© 2026 Aurelle Estates</span><span>Instagram · Journal · Privacy</span></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="js/main.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
