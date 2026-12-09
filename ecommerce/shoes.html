@@ -1,15 +1,66 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shoes — Elza Store</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<title>Shoes — Elza Store</title>
+<meta name="description" content="Elza shoes: sneakers, loafers, boots, heels and sandals in colours worth noticing. Half sizes, wide fits, free 30-day returns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/clothing.css"><link rel="stylesheet" href="css/shoes.css">
+</head><body class="spage">
 <div class="progress"><i></i></div>
 <header class="nav"><div class="wrap">
  <a class="logo" href="index.html" aria-label="Elza Store home">ELZA</a>
- <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html" aria-current="page" style="opacity:1;font-weight:600">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="index.html#studio">Style Studio</a></li><li><a href="index.html#perks">Membership</a></li></ul>
+ <ul><li><a href="clothing.html">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html" aria-current="page" class="cur">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="index.html#studio">Style Studio</a></li><li><a href="index.html#perks">Membership</a></li></ul>
  <div class="ic"><button class="icb" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icb bagc" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
 </div></header>
 <div class="mnav" id="mnav"><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="index.html#studio">Style Studio</a><a href="index.html#perks">Membership</a></div>
 
-<main><section class="screen soon"><div class="wrap"><span class="eyebrow">680 styles</span><h1 style="font-size:clamp(48px,9vh,88px);font-weight:700;letter-spacing:-.05em">Shoes.</h1><p class="sub" style="margin:2vh 0 3vh">Sneakers, loafers and boots. The full catalogue opens soon.</p><a class="pill" href="index.html#categories">Back to the store</a>
-<div class="frame2"><img src="img/photo-1559050993-d4e4fbf11769.jpg" alt=""></div></div></section></main>
+<main>
+<!-- 1 HERO -->
+<section class="screen shero"><div class="wrap wide shero-grid">
+ <div class="stext">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>Shoes</nav>
+  <h1 class="chars"><span class="ln">Step</span><span class="ln grad">into it.</span></h1>
+  <p class="sub">Sneakers, loafers, boots and heels, each in a colour worth noticing. Half sizes, free returns.</p>
+  <div class="chips" id="heroChips"><a href="#sshop" data-f="sneakers">Sneakers</a><a href="#sshop" data-f="dress">Dress</a><a href="#sshop" data-f="boots">Boots</a><a href="#sshop" data-f="heels">Heels</a><a href="#sshop" data-f="sandals">Sandals</a></div>
+  <div class="ctas"><a class="pill" href="#colourway">See the colourways</a><a class="lnk" href="#sshop">Shop all 412 pairs</a></div>
+ </div>
+ <div class="simg" id="sHeroImg"><img src="img/shoe/hero.jpg" alt="A cream loafer balanced on travertine blocks against a terracotta wall">
+  <span class="sticker">New<br>season</span></div>
+</div></section>
+
+<!-- 2 THE COLOURWAY -->
+<section class="cw" id="colourway">
+ <div class="cw-pin">
+  <div class="cw-head wrap wide"><div><span class="eyebrow">The Colourway</span><h2>Every pair, its own colour.</h2></div><div class="cw-meta"><span id="cwN">01 / 06</span><div class="cw-bar"><i id="cwBar"></i></div></div></div>
+  <div class="cw-track" id="cwTrack"></div>
+ </div>
+</section>
+
+<!-- 3 THE SHOEBOX -->
+<section class="screen sbox" id="shoebox"><div class="wrap wide">
+ <div class="hd"><span class="eyebrow">New in</span><h2 class="words">Open a box.</h2></div>
+ <div class="boxes" id="boxes"></div>
+ <p class="box-note">Every pair ships in a signature Elza box with tissue and a dust bag.</p>
+</div></section>
+
+<!-- 4 SHOP ALL -->
+<section class="shop" id="sshop"><div class="wrap wide">
+ <div class="shophd"><div><span class="eyebrow">All shoes</span><h2 class="words">Find your pair.</h2></div>
+  <div class="tools"><div class="tabs" id="tabs"><button class="on" data-f="all">All</button><button data-f="sneakers">Sneakers</button><button data-f="dress">Dress</button><button data-f="boots">Boots</button><button data-f="heels">Heels</button><button data-f="sandals">Sandals</button></div>
+   <label class="sort">Sort<select id="sort"><option value="feat">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div></div>
+ <div class="grid sgrid" id="grid"></div>
+</div></section>
+
+<!-- 5 SERVICE CTA -->
+<section class="screen svc"><div class="wrap">
+ <div class="svc-row">
+  <div><svg viewBox="0 0 48 48"><path d="M6 32h30l6-6"/><path d="M6 32V18l12 4 8-8 10 12"/><path d="M6 38h36"/></svg><b>Half sizes &amp; wide fits</b><span>EU 35 to 47, most styles in wide.</span></div>
+  <div><svg viewBox="0 0 48 48"><path d="M8 18a16 16 0 1 1 2 18"/><path d="M8 8v10h10"/></svg><b>Free 30-day returns</b><span>Wear them indoors, decide later.</span></div>
+  <div><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><path d="M16 24h16M24 16v16"/></svg><b>Resoling service</b><span>Leather soles renewed, members free.</span></div>
+ </div>
+ <div class="svc-cta"><h2 class="words">What goes with these?</h2><div class="row"><a class="pill" href="index.html#studio">Style them in the Studio</a><a class="lnk" href="clothing.html">Shop clothing</a></div></div>
+</div></section>
+</main>
+
 <footer><div class="wrap">
  <div class="fnews"><div><b>Get the edit first.</b><small>New arrivals and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
  <div class="cols">
@@ -22,5 +73,15 @@
  <div class="legal"><span>© 2026 Elza Store. A fictional concept store; photos via Unsplash.</span><div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span></div></div>
 </div></footer>
 
-<script>document.getElementById('burger').onclick=()=>document.body.classList.toggle('menu');try{const c=JSON.parse(localStorage.getItem('elza-bag'))||[];document.getElementById('bagCount').textContent=c.reduce((a,b)=>a+b.qty,0)}catch(e){}</script>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag" aria-hidden="true">
+ <div class="dh"><b>Your bag <span id="dCount">(0)</span></b><button id="dClose" aria-label="Close bag">✕</button></div>
+ <div class="ship"><span id="shipTxt"></span><div class="sbar"><i id="shipBar"></i></div></div>
+ <div class="items" id="dItems"></div>
+ <div class="df"><div class="tot"><span>Subtotal</span><b id="dTotal">$0</b></div><button class="pill">Check out</button></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/shoes.js"></script>
 </body></html>
