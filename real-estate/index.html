@@ -3,23 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aurelle — The Calloway Residence</title>
-<meta name="description" content="Walk through The Calloway Residence in 3D, room by room, before you ever arrive.">
+<title>Aurelle — Casa Mata Alta</title>
+<meta name="description" content="Walk through Casa Mata Alta, from the air to the garden, as you scroll.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"}}</script>
 </head>
 <body>
 
 <div class="loader" aria-hidden="true">
   <span class="brand">AURELLE</span>
-  <span class="loader-note"><em>Preparing the residence</em> <b class="pct">0</b>%</span>
+  <span class="loader-note"><em>Preparing the walkthrough</em> <b class="pct">0</b>%</span>
   <i class="loader-bar"><b></b></i>
 </div>
 
-<canvas id="stage" aria-label="3D walkthrough of The Calloway Residence"></canvas>
-<img class="fallback" src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=2000&q=80&auto=format&fit=crop" alt="White modern villa with a lap pool">
+<video id="stage" muted playsinline preload="auto" poster="assets/video/poster.jpg" aria-label="Walkthrough film of Casa Mata Alta, from the air to the garden"></video>
 
 <header class="nav">
   <a href="#top" class="logo">AURELLE</a>
@@ -28,50 +26,32 @@
 </header>
 
 <div class="hud" aria-live="polite">
-  <div class="cap hero" data-cap="hero">
-    <p class="kicker">14 Calloway Ridge · Santa Lucia Hills</p>
-    <h1>The Calloway<br>Residence</h1>
-    <p class="serif">A house you can walk through before you ever arrive.</p>
-    <ul class="facts"><li><b>5</b> Bedrooms</li><li><b>6,400</b> sq ft</li><li><b>$8.95M</b> Guide</li></ul>
+  <div class="cap hero" data-cap="hero" data-t="2.5">
+    <p class="kicker">Trancoso Coast · Bahia</p>
+    <h1>Casa Mata<br>Alta</h1>
+    <p class="serif">A stone-and-timber house, found from the air.</p>
+    <ul class="facts"><li><b>4</b> Suites</li><li><b>5,200</b> sq ft</li><li><b>$4.8M</b> Guide</li></ul>
   </div>
-
-  <div class="cap" data-cap="entrance"><p class="no">No. 01</p><h2>The Entrance</h2><p class="serif">The drive ends at a bronze pivot door.</p>
-    <dl><div><dt>Door</dt><dd>3.05 m bronze</dd></div><div><dt>Forecourt</dt><dd>Limestone</dd></div><div><dt>Planting</dt><dd>Olive &amp; cypress</dd></div></dl></div>
-  <div class="cap" data-cap="hall"><p class="no">No. 02</p><h2>Gallery Hall</h2><p class="serif">One axis, from the front door straight to the water.</p>
-    <dl><div><dt>Area</dt><dd>420 sq ft</dd></div><div><dt>Ceiling</dt><dd>3.4 m</dd></div><div><dt>Floor</dt><dd>Wide oak</dd></div></dl></div>
-  <div class="cap" data-cap="living"><p class="no">No. 03</p><h2>Living Room</h2><p class="serif">A stone hearth, a long sofa, and the light off the pool.</p>
-    <dl><div><dt>Area</dt><dd>860 sq ft</dd></div><div><dt>Hearth</dt><dd>Basalt</dd></div><div><dt>Glazing</dt><dd>Floor to ceiling</dd></div></dl></div>
-  <div class="cap" data-cap="kitchen"><p class="no">No. 04</p><h2>The Kitchen</h2><p class="serif">A five-metre island under three quiet pendants.</p>
-    <dl><div><dt>Area</dt><dd>540 sq ft</dd></div><div><dt>Island</dt><dd>Calacatta</dd></div><div><dt>Joinery</dt><dd>Rift oak</dd></div></dl></div>
-  <div class="cap" data-cap="suite"><p class="no">No. 05</p><h2>Principal Suite</h2><p class="serif">Up the floating stair, the house turns to the sea.</p>
-    <dl><div><dt>Area</dt><dd>610 sq ft</dd></div><div><dt>Dressing</dt><dd>Walk-through</dd></div><div><dt>Opens to</dt><dd>Balcony</dd></div></dl></div>
-  <div class="cap" data-cap="terrace"><p class="no">No. 06</p><h2>The Terrace</h2><p class="serif">Fifteen metres of water, and nothing between you and the sea.</p>
-    <dl><div><dt>Balcony</dt><dd>320 sq ft</dd></div><div><dt>Pool</dt><dd>15 × 8 m</dd></div><div><dt>Aspect</dt><dd>West, sea view</dd></div></dl></div>
-  <div class="cap finale" data-cap="finale"><p class="kicker">The tour ends here</p><h2>See it in person.</h2><p class="serif">Private viewings by appointment, Monday to Saturday.</p><a href="#contact" class="btn solid">Arrange a private viewing</a></div>
+  <div class="cap" data-cap="house" data-t="23"><p class="no">No. 01</p><h2>The House</h2><p class="serif">Double-height glass between pillars of local stone.</p>
+    <dl><div><dt>Plot</dt><dd>1.4 acres</dd></div><div><dt>Built</dt><dd>2024</dd></div><div><dt>Frame</dt><dd>Stone &amp; ipê</dd></div></dl></div>
+  <div class="cap" data-cap="entrance" data-t="28.6"><p class="no">No. 02</p><h2>The Entrance</h2><p class="serif">A garden path to a pivoting timber door.</p>
+    <dl><div><dt>Path</dt><dd>Granite</dd></div><div><dt>Door</dt><dd>3.4 m pivot</dd></div><div><dt>Planting</dt><dd>Native</dd></div></dl></div>
+  <div class="cap" data-cap="hall" data-t="34"><p class="no">No. 03</p><h2>Stair Hall</h2><p class="serif">A floating stair against a wall of hand-laid stone.</p>
+    <dl><div><dt>Height</dt><dd>7.2 m</dd></div><div><dt>Wall</dt><dd>Quartzite</dd></div><div><dt>Stair</dt><dd>Cantilevered</dd></div></dl></div>
+  <div class="cap" data-cap="living" data-t="41"><p class="no">No. 04</p><h2>Living Room</h2><p class="serif">Deep sofas, and the forest pressed against the glass.</p>
+    <dl><div><dt>Area</dt><dd>820 sq ft</dd></div><div><dt>Glazing</dt><dd>Floor to ceiling</dd></div><div><dt>Floor</dt><dd>Porcelain</dd></div></dl></div>
+  <div class="cap" data-cap="kitchen" data-t="50"><p class="no">No. 05</p><h2>Kitchen &amp; Dining</h2><p class="serif">A quartz island, a table for twelve, rattan light.</p>
+    <dl><div><dt>Island</dt><dd>4.2 m quartz</dd></div><div><dt>Seats</dt><dd>12</dd></div><div><dt>Ceiling</dt><dd>Freijó wood</dd></div></dl></div>
+  <div class="cap" data-cap="suite" data-t="61.5"><p class="no">No. 06</p><h2>The Suites</h2><p class="serif">Four quiet bedrooms, each opening to green.</p>
+    <dl><div><dt>Suites</dt><dd>4</dd></div><div><dt>Principal</dt><dd>540 sq ft</dd></div><div><dt>Blackout</dt><dd>Linen</dd></div></dl></div>
+  <div class="cap" data-cap="garden" data-t="66"><p class="no">No. 07</p><h2>The Garden</h2><p class="serif">A lawn, a pergola, and a pool hidden in the trees.</p>
+    <dl><div><dt>Lawn</dt><dd>9,000 sq ft</dd></div><div><dt>Pool</dt><dd>Heated</dd></div><div><dt>Pergola</dt><dd>Timber</dd></div></dl></div>
+  <div class="cap finale" data-cap="finale" data-t="75.5"><p class="kicker">The tour ends here</p><h2>See it in person.</h2><p class="serif">Private viewings by appointment, Monday to Saturday.</p><a href="#contact" class="btn solid">Arrange a private viewing</a></div>
 
   <ol class="rail">
-    <li data-r="hero">Arrival</li><li data-r="entrance">Entrance</li><li data-r="hall">Hall</li><li data-r="living">Living</li><li data-r="kitchen">Kitchen</li><li data-r="suite">Suite</li><li data-r="terrace">Terrace</li>
+    <li data-r="hero">Arrival</li><li data-r="house">House</li><li data-r="entrance">Entrance</li><li data-r="hall">Stair hall</li><li data-r="living">Living</li><li data-r="kitchen">Kitchen</li><li data-r="suite">Suites</li><li data-r="garden">Garden</li>
   </ol>
-
-  <div class="plan" aria-label="Floor plan, your position">
-    <svg viewBox="-15 -25 30 36">
-      <g class="site"><rect x="-13" y="-23" width="26" height="31.9"/><rect class="pool" x="-8.5" y="-17.5" width="15" height="8"/></g>
-      <g class="gf">
-        <rect class="wall" x="-10" y="-6" width="20" height="12"/>
-        <rect class="room" data-room="living" x="-10" y="-6" width="9" height="12"/>
-        <rect class="room" data-room="kitchen" x="3.2" y="-6" width="6.8" height="12"/>
-        <rect class="stair" x="1.9" y="-1.5" width="1.1" height="6"/>
-      </g>
-      <g class="uf">
-        <rect class="wall" x="-4" y="-5" width="16" height="10"/>
-        <rect class="room" data-room="suite" x="3.2" y="-5" width="8.8" height="10"/>
-        <rect class="room" data-room="terrace" x="2" y="-8.2" width="10" height="3.2"/>
-        <rect class="stair" x="1.9" y="-1.5" width="1.1" height="6"/>
-      </g>
-      <g class="me"><path d="M0 0 L4.2 -2 A4.6 4.6 0 0 1 4.2 2 Z"/><circle r=".75"/></g>
-    </svg>
-    <p><span class="floor">Ground floor</span><b class="where">Arrival</b></p>
-  </div>
+  <div class="chapter"><b class="ch-n">00</b><span>/ 07</span><em class="ch-name">Arrival</em></div>
 
   <div class="hint">Scroll to walk through</div>
   <div class="progress"><i></i></div>
@@ -98,7 +78,7 @@
       <p class="kicker reveal">The Atelier · Since 2009</p>
       <h2 class="reveal">Elena Marchetti</h2>
       <p class="serif quote reveal">“We don’t list houses. We walk you through the life you’d live in them.”</p>
-      <p class="body reveal">A small practice representing a short list of architectural homes along the coast. Every residence is modelled, lit and toured in 3D, then shown in person.</p>
+      <p class="body reveal">A small practice representing a short list of architectural homes along the coast. Every residence is filmed end to end, so you can walk it before you visit.</p>
       <div class="stats reveal"><div><b data-count="1.2" data-pre="$" data-suf="B" data-dec="1">$1.2B</b><span>Sold</span></div><div><b data-count="340">340</b><span>Homes placed</span></div><div><b data-count="16">16</b><span>Years</span></div></div>
     </div>
   </section>
@@ -112,17 +92,17 @@
     <form class="reveal" onsubmit="event.preventDefault();this.classList.add('sent')">
       <label><span>Full name</span><input required autocomplete="name"></label>
       <label><span>Email</span><input type="email" required autocomplete="email"></label>
-      <label><span>Residence</span><select><option>The Calloway Residence</option><option>Villa Maren</option><option>Casa Blanca Alta</option><option>The Lumen House</option></select></label>
+      <label><span>Residence</span><select><option>Casa Mata Alta</option><option>Villa Maren</option><option>Casa Blanca Alta</option><option>The Lumen House</option></select></label>
       <label><span>Message</span><textarea rows="2"></textarea></label>
       <button class="btn solid">Request a viewing</button>
       <p class="thanks">Thank you. We’ll be in touch within a day.</p>
     </form>
   </section>
-  <footer><span class="logo">AURELLE</span><span>© 2026 Aurelle Estates</span><span>Instagram · Journal · Privacy</span></footer>
+  <footer><span class="logo">AURELLE</span><span>© 2026 Aurelle Estates</span><span>Film: Alef Morais / Pexels</span></footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

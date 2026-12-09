@@ -1,213 +1,116 @@
-/* Aurelle — scroll-driven camera walkthrough of The Calloway Residence */
-import * as THREE from 'three';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildHouse, ROUTE } from './house.js';
+/* Aurelle — scroll-scrubbed walkthrough film of Casa Mata Alta */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const html = document.documentElement;
+  const CAPTURE = new URLSearchParams(location.search).has('capture');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  if (CAPTURE) html.classList.add('capture');
 
-const $ = (s, c = document) => c.querySelector(s);
-const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-const CAPTURE = new URLSearchParams(location.search).has('capture');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = () => innerWidth < 900;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const html = document.documentElement;
-if (CAPTURE) html.classList.add('capture');
+  const video = $('#stage'), tour = $('.tour'), hud = $('.hud'), nav = $('.nav');
+  const caps = $$('.cap').map(el => ({ el, t: +el.dataset.t, id: el.dataset.cap, finale: el.classList.contains('finale') }));
+  const rail = $$('.rail li'), chN = $('.ch-n'), chName = $('.ch-name'), hint = $('.hint'), prog = $('.progress i');
+  const order = ['hero', 'house', 'entrance', 'hall', 'living', 'kitchen', 'suite', 'garden', 'finale'];
+  const names = { hero: 'Arrival', house: 'The House', entrance: 'Entrance', hall: 'Stair Hall', living: 'Living', kitchen: 'Kitchen', suite: 'Suites', garden: 'Garden', finale: 'Residence' };
+  const WIN = 2.1;               // seconds of film either side of a caption's moment
+  let dur = 77.4, target = 0, cur = 0, seeking = false, lastCap = '';
 
-/* ---------- renderer ---------- */
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: $('#stage'), antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { html.classList.add('no-webgl', 'ready'); }
-
-if (renderer) {
-  renderer.setPixelRatio(CAPTURE ? 1 : Math.min(devicePixelRatio, small() ? 1.5 : 1.75));
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xdfe8ec, 140, 1100);
-  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .08, 5000);
-
-  /* ---------- assets ---------- */
-  const manager = new THREE.LoadingManager();
+  /* ---------- load the film fully into memory so seeking is instant ---------- */
+  const src = innerWidth < 900 || (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || ''))
+    ? 'assets/video/tour-960.mp4' : 'assets/video/tour-1280.mp4';
   const pct = $('.pct'), bar = $('.loader-bar b');
-  manager.onProgress = (u, l, t) => { const p = Math.round(l / t * 100); pct.textContent = p; bar.style.width = p + '%'; };
-  const tl = new THREE.TextureLoader(manager), aniso = renderer.capabilities.getMaxAnisotropy();
-  const loadTex = f => tl.load('assets/tex/' + f, t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); });
-  const tex = { floor: loadTex('oak-floor.jpg'), lime: loadTex('limestone.jpg'), oak: loadTex('oak.jpg') };
-  new RGBELoader(manager).load('assets/sky.hdr', hdr => {
-    hdr.mapping = THREE.EquirectangularReflectionMapping;
-    scene.background = hdr; scene.backgroundIntensity = 1;
-  });
-  // neutral studio light for reflections/fill so white stays white (sky stays as backdrop)
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
-  scene.environmentIntensity = .62;
+  const setPct = p => { pct.textContent = Math.round(p * 100); bar.style.width = p * 100 + '%'; };
 
-  // soft contact shadows (desktop)
-  let composer = null;
-  if (!small()) {
-    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: 4, type: THREE.HalfFloatType });
-    composer = new EffectComposer(renderer, rt);
-    composer.addPass(new RenderPass(scene, camera));
-    const ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
-    ao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 16 });
-    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
-    ao.blendIntensity = .9;
-    const ov = ao.overrideVisibility.bind(ao);   // keep glass & water out of the AO buffers
-    ao.overrideVisibility = () => { ov(); scene.traverse(o => { if (o.isMesh && o.material && o.material.transparent) o.visible = false; }); };
-    composer.addPass(ao); composer.addPass(new OutputPass());
+  async function load() {
+    try {
+      const res = await fetch(src);
+      const total = +res.headers.get('content-length') || 0;
+      if (!res.body || !total) throw 0;
+      const reader = res.body.getReader(), chunks = []; let got = 0;
+      for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; setPct(got / total); }
+      video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
+    } catch (e) { video.src = src; }          // fallback: let the browser stream it
+    await new Promise(r => video.readyState >= 1 ? r() : video.addEventListener('loadedmetadata', r, { once: true }));
+    dur = video.duration || dur;
+    video.pause();
+    setPct(1);
+    seek(0);
+    await new Promise(r => setTimeout(r, 350));
+    html.classList.add('ready');
+    window.__ready = true;
   }
-  const draw = () => composer ? composer.render() : renderer.render(scene, camera);
 
-  /* ---------- lights ---------- */
-  const sun = new THREE.DirectionalLight(0xfff3e2, 4.2);
-  const sunDay = new THREE.Vector3(-26, 34, -20), sunDusk = new THREE.Vector3(-46, 6, -50);
-  sun.position.copy(sunDay); sun.target.position.set(0, 0, -3);
-  sun.castShadow = true;
-  const S = sun.shadow; S.mapSize.set(small() ? 1024 : 2048, small() ? 1024 : 2048);
-  Object.assign(S.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 140 });
-  S.camera.updateProjectionMatrix(); S.bias = -.0004; S.normalBias = .035; S.radius = 3;
-  scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0xd9cdb8, .25));
-  const cDay = new THREE.Color(0xfff3e2), cDusk = new THREE.Color(0xffa766);
-
-  /* ---------- route ---------- */
-  const N = ROUTE.length;
-  const posCurve = new THREE.CatmullRomCurve3(ROUTE.map(k => new THREE.Vector3(...k.p)), false, 'centripetal');
-  let prevYaw = 0;
-  const angPts = ROUTE.map((k, i) => {
-    const d = new THREE.Vector3(...k.l).sub(new THREE.Vector3(...k.p));
-    let yaw = Math.atan2(d.x, d.z);
-    if (i) { while (yaw - prevYaw > Math.PI) yaw -= 2 * Math.PI; while (yaw - prevYaw < -Math.PI) yaw += 2 * Math.PI; }
-    prevYaw = yaw;
-    return new THREE.Vector3(yaw, Math.atan2(d.y, Math.hypot(d.x, d.z)), 0);
-  });
-  const angCurve = new THREE.CatmullRomCurve3(angPts, false, 'catmullrom', .5);
-  const W = ROUTE.slice(0, -1).map(k => k.w || 1), Wsum = W.reduce((a, b) => a + b, 0);
-  const capIdx = {}; ROUTE.forEach((k, i) => k.cap && (capIdx[k.cap] = i));
-
-  // scroll progress (0–1) → fractional keyframe index, easing into each stop
-  const toRaw = p => {
-    let s = clamp(p) * Wsum, i = 0;
-    while (i < W.length - 1 && s > W[i]) { s -= W[i]; i++; }
-    const f = clamp(s / W[i]), e = .5 - .5 * Math.cos(Math.PI * f);
-    return i + f * .3 + e * .7;
-  };
+  video.addEventListener('seeked', () => { seeking = false; });
+  function seek(t) {
+    if (seeking || Math.abs(video.currentTime - t) < .012) return;
+    seeking = true;
+    if (video.fastSeek && !CAPTURE && Math.abs(video.currentTime - t) > 1.5) video.fastSeek(t); else video.currentTime = t;
+  }
+  // iOS needs a user gesture before a muted video will paint seeks
+  addEventListener('touchstart', () => video.play().then(() => video.pause()).catch(() => {}), { once: true, passive: true });
 
   /* ---------- HUD ---------- */
-  const caps = $$('.cap').map(el => ({ el, k: capIdx[el.dataset.cap] }));
-  const rail = $$('.rail li'), plan = $('.plan'), me = $('.plan .me'), where = $('.where'), floorLbl = $('.floor');
-  const rooms = $$('.plan .room'), hint = $('.hint'), prog = $('.progress i'), hud = $('.hud'), nav = $('.nav');
-  const names = { hero: 'Arrival', entrance: 'Entrance', hall: 'Gallery Hall', living: 'Living', kitchen: 'Kitchen', suite: 'Suite', terrace: 'Terrace', finale: 'Residence' };
-  let lastCap = '';
-
-  const tourEl = $('.tour');
-  const scrollP = () => clamp(scrollY / (tourEl.offsetHeight - innerHeight));
-  let target = 0, cur = 0, mx = 0, my = 0, smx = 0, smy = 0, house, warm;
-  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
-
-  const dir = new THREE.Vector3(), look = new THREE.Vector3();
-  function update(raw) {
-    // reduced motion: hold at the nearest room instead of gliding
-    if (reduce) raw = Object.values(capIdx).reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a, 0);
-    const t = raw / (N - 1);
-    const pos = posCurve.getPoint(t), ang = angCurve.getPoint(t);
-    const yaw = ang.x - smx * .08, pitch = ang.y - smy * .05;
-    camera.position.copy(pos);
-    dir.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-    camera.lookAt(look.copy(pos).add(dir));
-
-    // light: day → golden hour over the terrace finale
-    const dusk = smooth(10.2, 12, raw);
-    sun.position.lerpVectors(sunDay, sunDusk, dusk);
-    sun.color.lerpColors(cDay, cDusk, dusk);
-    sun.intensity = 4.2 - dusk * 1.6;
-    scene.backgroundIntensity = 1 - dusk * .28;
-    renderer.toneMappingExposure = 1.05 - dusk * .1;
-    warm && warm.forEach(l => l.intensity = dusk * 1.6);
-
-    // captions
+  function hudAt(t) {
     let active = '', veil = 0;
-    caps.forEach(({ el, k }) => {
-      const d = raw - k, o = clamp(1 - Math.abs(d) / .42);
-      el.style.opacity = o;
-      el.style.transform = (el.classList.contains('finale') && !small() ? 'translateX(-50%) ' : '') + `translateY(${(-d * 46).toFixed(1)}px)`;
-      el.style.visibility = o > 0 ? 'visible' : 'hidden';
-      if (Math.abs(d) < .5) active = el.dataset.cap;
-      if (!/hero|finale/.test(el.dataset.cap)) veil = Math.max(veil, o);
+    caps.forEach(c => {
+      const d = (t - c.t) / WIN, o = c.finale ? clamp((t - (c.t - WIN)) / WIN) : clamp(1 - Math.abs(d));
+      c.el.style.opacity = o;
+      c.el.style.visibility = o > .01 ? 'visible' : 'hidden';
+      c.el.style.transform = (c.finale && innerWidth >= 900 ? 'translateX(-50%) ' : '') + `translateY(${(c.finale ? 0 : -d * 30).toFixed(1)}px)`;
+      if (Math.abs(t - c.t) < WIN) active = c.id;
+      if (c.id !== 'hero' && !c.finale) veil = Math.max(veil, o);
     });
-    if (!active) { const past = caps.filter(c => c.k <= raw + .5).pop(); active = past ? past.el.dataset.cap : 'hero'; }
+    if (!active) { const past = caps.filter(c => c.t <= t).pop(); active = past ? past.id : 'hero'; }
     if (active !== lastCap) {
       lastCap = active;
       rail.forEach(li => li.classList.toggle('on', li.dataset.r === active));
-      rooms.forEach(r => r.classList.toggle('on', r.dataset.room === active));
-      where.textContent = names[active];
+      const i = Math.min(7, order.indexOf(active));
+      chN.textContent = String(i).padStart(2, '0'); chName.textContent = names[active];
     }
     hud.style.setProperty('--veil', veil.toFixed(3));
-    hint.style.opacity = 1 - clamp(raw / .25);
-
-    // minimap: real camera position + heading
-    const upper = pos.y > 3.5;
-    plan.classList.toggle('upper', upper); floorLbl.textContent = upper ? 'Upper floor' : 'Ground floor';
-    me.setAttribute('transform', `translate(${clamp(pos.x, -14, 14).toFixed(2)} ${clamp(pos.z, -24, 10).toFixed(2)}) rotate(${(Math.atan2(Math.cos(yaw), Math.sin(yaw)) * 180 / Math.PI).toFixed(1)})`);
-    prog.style.transform = `scaleX(${(raw / (N - 1)).toFixed(4)})`;
+    hint.style.opacity = 1 - clamp(t / 3);
+    prog.style.transform = `scaleX(${(t / dur).toFixed(4)})`;
   }
 
+  // reduced motion: hold on each room's moment instead of playing the film
+  const snap = t => caps.reduce((a, c) => Math.abs(c.t - t) < Math.abs(a - t) ? c.t : a, caps[0].t);
+
   /* ---------- loop ---------- */
-  let last = performance.now(), visible = true;
+  const scrollP = () => clamp(scrollY / (tour.offsetHeight - innerHeight));
+  let last = performance.now();
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     if (!CAPTURE) {
-      target = scrollP();
-      cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt * 4.5));
-      smx += (mx - smx) * (1 - Math.exp(-dt * 2)); smy += (my - smy) * (1 - Math.exp(-dt * 2));
+      target = scrollP() * dur;
+      if (reduce) target = snap(target);
+      cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt * 6));
+      if (html.classList.contains('ready')) seek(cur);
+      hudAt(cur);
     }
-    const past = scrollY > tourEl.offsetHeight;
-    hud.classList.toggle('off', scrollY > tourEl.offsetHeight - innerHeight * .6);
-    nav.classList.toggle('solid', scrollY > tourEl.offsetHeight - innerHeight);
-    if (!past) { update(toRaw(cur)); draw(); }
+    const end = tour.offsetHeight - innerHeight;
+    hud.classList.toggle('off', scrollY > end - innerHeight * .1);
+    nav.classList.toggle('solid', scrollY > end);
     requestAnimationFrame(frame);
   }
+  requestAnimationFrame(frame);
+  load();
 
-  manager.onLoad = () => {
-    ({ warm } = house = buildHouse(scene, tex));
-    scene.traverse(o => { if (o.material && o.material.transparent) o.castShadow = false; });
-    update(toRaw(cur = target = scrollP()));
-    renderer.compile(scene, camera);
-    draw();
-    html.classList.add('ready');
-    window.__ready = true;
-    requestAnimationFrame(frame);
-  };
-
-  // capture hook for frame-exact video recording
-  window.__frame = p => { cur = target = p; update(toRaw(p)); draw(); };
-
-  addEventListener('resize', () => {
-    renderer.setSize(innerWidth, innerHeight);
-    composer && composer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
-    camera.fov = camera.aspect < 1 ? 64 : camera.aspect < 1.4 ? 52 : 45;
-    camera.updateProjectionMatrix();
+  // frame-exact hook for recording the preview video
+  window.__frame = p => new Promise(r => {
+    cur = target = p * dur; hudAt(cur);
+    if (Math.abs(video.currentTime - cur) < .001) return r();
+    video.addEventListener('seeked', () => r(), { once: true }); video.currentTime = cur;
   });
-  dispatchEvent(new Event('resize'));
-}
 
-/* ---------- below the tour ---------- */
-if (window.gsap && !reduce && !CAPTURE) {
-  gsap.registerPlugin(ScrollTrigger);
-  $$('.reveal').forEach(el => gsap.from(el, { y: 50, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
-  gsap.fromTo('.portrait', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: '.portrait', start: 'top 80%' } });
-  $$('[data-count]').forEach(el => {
-    const o = { v: 0 }, d = +el.dataset.dec || 0, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
-    gsap.to(o, { v: +el.dataset.count, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => el.textContent = pre + o.v.toFixed(d) + suf });
-  });
-}
+  /* ---------- below the tour ---------- */
+  if (window.gsap && !reduce && !CAPTURE) {
+    gsap.registerPlugin(ScrollTrigger);
+    $$('.reveal').forEach(el => gsap.from(el, { y: 50, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    gsap.fromTo('.portrait', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: '.portrait', start: 'top 80%' } });
+    $$('[data-count]').forEach(el => {
+      const o = { v: 0 }, d = +el.dataset.dec || 0, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+      gsap.to(o, { v: +el.dataset.count, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' }, onUpdate: () => el.textContent = pre + o.v.toFixed(d) + suf });
+    });
+  }
+})();
