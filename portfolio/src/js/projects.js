@@ -56,14 +56,14 @@ export const PAGES = {
   'websites-apps': {
     title: 'Websites & apps',
     intro: 'Fast, custom websites and apps that look premium and turn visitors into enquiries.',
-    filters: ['Websites', 'Web apps', 'Mobile apps', 'Landing pages'],
+    filters: ['E-commerce', 'Personal brand', 'Product launch', 'Luxury', 'Real estate'],
     projects: [
-      { placeholder: true, title: '[Project title]', client: '[Client] · Business website', type: 'Websites', format: 'WEBSITE', size: 'wide' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Mobile app', type: 'Mobile apps', format: 'iOS · ANDROID', size: 'tall' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Booking app', type: 'Web apps', format: 'WEB APP', size: 'tall' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Landing page', type: 'Landing pages', format: 'LANDING', size: 'wide' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Online store', type: 'Websites', format: 'STORE', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Dashboard', type: 'Web apps', format: 'WEB APP', size: 'square' },
+      { title: 'Elza Store', client: 'Fashion and accessories store', type: 'E-commerce', format: 'E-COMMERCE', size: 'wide', thumb: '/work/sites/elza.webp', link: 'https://elza-store.vercel.app' },
+      { title: 'Dr. Marlow', client: 'Heart surgeon, personal brand site', type: 'Personal brand', format: 'PERSONAL BRAND', size: 'wide', thumb: '/work/sites/marlow.webp', link: 'https://dr-marlow-heart-surgeon.vercel.app' },
+      { title: 'Kesi Orbit', client: 'Pocket gimbal camera, product launch', type: 'Product launch', format: 'PRODUCT LAUNCH', size: 'wide', thumb: '/work/sites/kesi.webp', link: 'https://kesi-orbit.vercel.app' },
+      { title: 'Arc Electric', client: 'Electric cargo moped, with a 3D launch film', type: 'Product launch', format: 'PRODUCT · 3D', size: 'wide', thumb: '/work/sites/arc.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/arc' },
+      { title: 'Velora Jewels', client: 'Fine jewellery house, with a 3D film', type: 'Luxury', format: 'LUXURY · 3D', size: 'wide', thumb: '/work/sites/velora.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/velora' },
+      { title: 'Palmgrove Villas', client: 'Gated villa project, Coimbatore', type: 'Real estate', format: 'REAL ESTATE', size: 'wide', thumb: '/work/sites/palmgrove.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/palmgrove' },
     ],
   },
 };

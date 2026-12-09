@@ -68,3 +68,11 @@
   .switch a { flex: 1 1 45%; justify-content: center; padding: 0 10px; font-size: 14px; }
   .cta .btn { width: 100%; }
 }
+
+/* wide cards: image keeps 16:10 so the title and line stay inside the card */
+.proj.wide .th { height: auto; min-height: 0; flex: none; aspect-ratio: 16 / 10; max-height: none; }
+/* real screenshots: keep the arrow out of the way until hover */
+.th img ~ .pl { opacity: 0; transform: scale(.85); transition: opacity .3s, transform .4s var(--ease); }
+.proj:hover .th img ~ .pl, .open:focus-visible .th img ~ .pl { opacity: 1; transform: none; }
+.proj h3 .ext { display: inline-block; margin-left: 6px; color: var(--accent); transition: transform .35s var(--ease); }
+.proj:hover h3 .ext { transform: translate(2px, -2px); }
