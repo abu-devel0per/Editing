@@ -9,15 +9,16 @@ if (G && ST) G.registerPlugin(ST);
 
 /* ---------- catalogue ---------- */
 const P = [
-  { id: 'umber-knit', name: 'Umber Knit', cat: 'knitwear', price: 180, img: 'photo-1773747310662-e7cc9e681226', cut: 'umber', ar: .817, desc: 'Loose-gauge merino in a warm umber. Dropped shoulders, ribbed hem.' },
-  { id: 'navy-tee', name: 'Navy Long Tee', cat: 'shirts', price: 60, img: 'photo-1666358063213-9b7785eb71a9', cut: 'navy', ar: .599, desc: 'Heavyweight cotton tee with a curved, longline hem.' },
-  { id: 'rust-bomber', name: 'Rust Bomber', cat: 'coats', price: 340, img: 'photo-1591047139829-d91aecb6caea', cut: 'rust', ar: .72, desc: 'Lightweight satin bomber with ribbed trims. Water-repellent.' },
-  { id: 'white-tee', name: 'White Essential Tee', cat: 'shirts', price: 55, img: 'photo-1778671394516-8270eac13c42', cut: 'white', ar: .798, desc: 'The everyday tee. Dense Pima cotton that holds its shape.' },
-  { id: 'garden-shirt', name: 'Garden Shirt', cat: 'shirts', price: 150, img: 'photo-1651888947765-2e0ec570bc9d', cut: 'garden', ar: .546, desc: 'Short-sleeve shirt in a bold garden print. Breathable poplin.' },
-  { id: 'noir-pair', name: 'Noir Tee, Pair', cat: 'shirts', price: 95, img: 'photo-1562135291-7728cc647783', cut: 'noir', ar: .986, desc: 'Two jet-black crew tees in combed cotton. Wash after wash, still black.' },
-  { id: 'lilac-rib', name: 'Lilac Rib Knit', cat: 'knitwear', price: 170, img: 'photo-1687275164205-732738f0c7bc', cut: 'lilac', ar: .763, desc: 'Chunky fisherman rib in soft lilac. Raglan sleeves.' },
-  { id: 'sand-tee', name: 'Sand Long Tee', cat: 'shirts', price: 60, img: 'photo-1666358065297-18e26b09887b', cut: 'sand', ar: .445, desc: 'Longline tee in a warm sand tone with a curved hem.' },
-  { id: 'heather-tee', name: 'Heather Tee', cat: 'shirts', price: 58, img: 'photo-1564584217132-2271feaeb3c5', cut: 'heather', ar: .787, desc: 'Soft slub-cotton tee in heather blue. Rolled sleeves.' },
+  { id: 'umber-crew', name: 'Umber Merino Crew', cat: 'knitwear', price: 180, img: 'gen-umber', cut: 'umber', ar: .739, desc: 'Fine-gauge merino crew in deep umber. Soft, warm and light enough to layer.' },
+  { id: 'ivory-cable', name: 'Ivory Cable Knit', cat: 'knitwear', price: 210, img: 'gen-ivory', cut: 'ivory', ar: .704, desc: 'Chunky fisherman cable in undyed ivory wool. A forever piece.' },
+  { id: 'rust-bomber', name: 'Rust Satin Bomber', cat: 'coats', price: 340, img: 'gen-rust', cut: 'rust', ar: .833, desc: 'Liquid satin bomber with ribbed trims and a metal zip. Water-repellent.' },
+  { id: 'navy-tee', name: 'Navy Heavy Tee', cat: 'shirts', price: 60, img: 'gen-navy', cut: 'navy', ar: .791, desc: 'Heavyweight cotton tee with a relaxed, boxy fit. Holds its shape.' },
+  { id: 'sage-linen', name: 'Sage Linen Shirt', cat: 'shirts', price: 140, img: 'gen-sage', cut: 'sage', ar: .852, desc: 'Short-sleeve camp-collar shirt in washed sage linen.' },
+  { id: 'noir-blazer', name: 'Noir Double-Breasted Blazer', cat: 'tailoring', price: 520, img: 'gen-blazer', cut: 'blazer', ar: .769, desc: 'Peak-lapel double-breasted blazer in jet wool. Sharp, never stiff.' },
+  { id: 'lilac-rib', name: 'Lilac Rib Knit', cat: 'knitwear', price: 170, img: 'gen-lilac', cut: 'lilac', ar: .771, desc: 'Chunky rib in soft lilac with raglan sleeves.' },
+  { id: 'sand-trench', name: 'Sand Trench', cat: 'coats', price: 590, img: 'gen-trench', cut: 'trench', ar: .58, desc: 'Belted double-breasted trench in dense cotton gabardine.' },
+  { id: 'white-poplin', name: 'White Poplin Shirt', cat: 'shirts', price: 120, img: 'gen-white', cut: 'white', ar: .76, desc: 'Crisp cotton poplin with a clean point collar. The everyday essential.' },
+  { id: 'indigo-chore', name: 'Indigo Chore Jacket', cat: 'coats', price: 260, img: 'gen-denim', cut: 'denim', ar: .832, desc: 'Rigid indigo denim chore jacket with four patch pockets.' },
   { id: 'atlas-shirt', name: 'Atlas Print Shirt', cat: 'shirts', price: 140, img: 'photo-1671736661957-60d25c55e17a', desc: 'Relaxed camp-collar shirt in a fine botanical print. Pure cotton.' },
   { id: 'fern-cardigan', name: 'Fern Cardigan', cat: 'knitwear', price: 210, img: 'photo-1687275162316-a7aa04b036d3', desc: 'Soft mohair-blend cardigan with horn buttons. Wear open or closed.' },
   { id: 'cloud-mohair', name: 'Cloud Mohair', cat: 'knitwear', price: 240, img: 'photo-1773747310674-b42a55d72003', desc: 'Featherlight open-knit mohair jumper. Layer over everything.' },
@@ -101,7 +102,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { closeQV(); openCart
 document.addEventListener('click', e => { const q = e.target.closest('[data-qv]'); if (q) openQV(q.dataset.qv); });
 
 /* ---------- THE RAIL: garments hang side-on, turn to face you on hover, click to focus ---------- */
-const railP = P.filter(p => p.cut), hangers = $('#hangers'), CUT = p => `img/cut/${p.cut}.webp`;
+const railP = P.filter(p => p.cut), hangers = $('#hangers'), CUT = p => `img/cut/${p.cut}.png`;
 const pad = n => String(n).padStart(2, '0');
 hangers.innerHTML = railP.map((p, i) => `<button class="hg" style="--ar:${p.ar}" data-i="${i}" aria-label="${p.name}, ${money(p.price)}"><i class="hook"></i><span class="g"><img src="${CUT(p)}" alt="" draggable="false"></span></button>`).join('');
 const hgs = $$('.hg', hangers);
