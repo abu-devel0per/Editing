@@ -1,0 +1,157 @@
+<title>Dr. Marlow, Heart Surgeon</title>
+<meta name="claude:search" content="A premium portfolio website for a cardiothoracic heart surgeon, in white and red with an Apple-like feel. Visitors browse procedures in a fanned card carousel, rotate an interactive hologram of a heart with cursor or touch, scroll through when surgery is needed, and request a consultation. Also known as a doctor landing page or medical personal site.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Heart surgery where precision begins long before the first incision. Coronary bypass, valve repair, aortic and minimally invasive heart surgery.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/surgeon.webp">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove("js")},4000)</script>
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="cursor" aria-hidden="true"><div class="c-ring"><span class="c-label"></span></div><div class="c-dot"></div></div>
+
+<!-- Floating top bar (appears after hero) -->
+<header class="topbar" aria-label="Quick navigation">
+ <a class="logo" href="#top"><b><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5c0 4-3 7.5-10 12.5z"/></svg></b>Dr. Marlow</a>
+ <nav class="tb-links"><a href="#procedures">Procedures</a><a href="#technology">Technology</a><a href="#when">When to operate</a><a href="#contact">Contact</a></nav>
+ <a class="btn btn-sm magnetic" href="#contact">Book <i>+</i></a>
+</header>
+
+<div class="shell" id="top">
+<main id="main">
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="h-title">
+ <nav class="nav" aria-label="Main">
+  <a class="logo" href="#top"><b><svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5c0 4-3 7.5-10 12.5z"/></svg></b>Dr. Marlow</a>
+  <ul class="nav-links"><li><a href="#procedures">Procedures</a></li><li><a href="#technology">Technology</a></li><li><a href="#when">When to operate</a></li><li><a href="#contact">Contact</a></li></ul>
+  <span class="sp"></span>
+  <div class="navcta">
+   <a class="pill magnetic" href="#contact">Book a consultation&nbsp;&nbsp;+</a>
+   <a class="circ magnetic" href="tel:+442055501840" aria-label="Call the clinic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
+   <button class="circ menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
+  </div>
+ </nav>
+ <div class="hcopy">
+  <span class="tag rv">Cardiothoracic surgeon</span>
+  <h1 id="h-title"><span class="line"><span><span class="g">Elias</span> Marlow,</span></span><span class="line"><span>MD</span></span></h1>
+  <p class="lead rv">Heart surgery where precision begins long before the first incision.</p>
+  <a class="btn magnetic rv hide-m" href="#contact">Book a consultation <i>+</i></a>
+  <div class="stats rv">
+   <div><b data-count="22" data-suffix="+">22+</b><span>years in practice</span></div>
+   <div><b data-count="4800" data-suffix="+">4,800+</b><span>heart operations</span></div>
+  </div>
+ </div>
+ <div class="portrait-wrap"><img class="portrait" src="img/surgeon.webp" alt="Dr. Elias Marlow in a white coat with a stethoscope, arms crossed" width="855" height="1128"></div>
+ <div class="badge glass b1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg></div><span>Board-certified in<br><b>robotic cardiac surgery</b></span></div>
+ <div class="badge glass b2"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C5 16 2 12.5 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5c0 4-3 7.5-10 12.5z"/></svg></div><span>Director, Heart Valve<br><b>Programme</b></span></div>
+ <a class="btn mbtn" href="#contact">Book a consultation <i>+</i></a>
+ <div class="scroll-hint" aria-hidden="true"><span></span>Scroll</div>
+</section>
+
+<!-- PROCEDURES -->
+<section class="sv" id="procedures" aria-labelledby="sv-title">
+ <span class="tag rv">Procedures</span>
+ <h2 id="sv-title" class="rv">The conditions I treat every day</h2>
+ <div class="arrows rv"><button class="prev magnetic" aria-label="Previous procedure">←</button><button class="next magnetic" aria-label="Next procedure">→</button></div>
+ <div class="fan" data-cursor="Drag" role="region" aria-roledescription="carousel" aria-label="Procedures">
+  <a class="fc" href="#contact"><img src="img/aorta.webp" alt="" loading="lazy" draggable="false"><span class="t">Aortic aneurysm<small>Open &amp; endovascular repair</small></span><span class="go">↗</span></a>
+  <a class="fc" href="#contact"><img src="img/valve.webp" alt="" loading="lazy" draggable="false"><span class="t">Heart valve repair<small>Mitral &amp; aortic valves</small></span><span class="go">↗</span></a>
+  <a class="fc" href="#contact"><img src="img/bypass.webp" alt="" loading="lazy" draggable="false"><span class="t">Coronary bypass (CABG)<small>On- and off-pump, arterial grafts</small></span><span class="go">↗</span></a>
+  <a class="fc red" href="#contact"><img src="img/mis.webp" alt="" loading="lazy" draggable="false"><span class="t">Minimally invasive surgery<small>3–5 cm incisions, faster recovery</small></span><span class="go">↗</span></a>
+  <a class="fc" href="#contact"><img src="img/rhythm.webp" alt="" loading="lazy" draggable="false"><span class="t">Arrhythmia surgery<small>Maze &amp; hybrid ablation</small></span><span class="go">↗</span></a>
+ </div>
+ <p class="sr-only" aria-live="polite" id="fan-status"></p>
+</section>
+
+<!-- TECHNOLOGY / HOLOGRAM -->
+<section class="tech" id="technology" aria-labelledby="tech-title">
+ <div class="tech-in">
+  <div class="tech-head"><span class="tag rv">Technology</span>
+  <h2 id="tech-title" class="rv">Surgery for <span class="g">every kind of</span> heart</h2></div>
+  <div class="orb">
+   <div class="vis">
+    <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+    <div class="holo" data-cursor="Move">
+     <canvas id="holo" aria-label="Interactive hologram of a human heart. Move your cursor or finger over it to rotate; tap to send a pulse." role="img"></canvas>
+     <div class="hud" aria-hidden="true">
+      <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
+      <div class="ro l"><b id="bpm">72</b> BPM<br><small>SINUS RHYTHM</small></div>
+      <div class="ro r">LVEF <b>62%</b><br><small>3D SCAN · LIVE</small></div>
+      <svg class="ecg" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 22 H70 L82 22 L90 8 L100 34 L110 2 L120 30 L128 22 H200 L210 22 L216 14 L222 22 H300"/></svg>
+     </div>
+     <div class="projector" aria-hidden="true"></div>
+    </div>
+    <p class="holo-tip" aria-hidden="true"><span class="fine">Move your cursor over the heart · click to pulse</span><span class="coarse">Drag across the heart · tap to pulse</span></p>
+   </div>
+   <article class="co c1"><h3>Robotic-assisted surgery</h3><p>Sub-millimetre precision through keyhole incisions, guided in 3D.</p><a href="#contact">Learn more →</a></article>
+   <article class="co c2"><h3>Off-pump bypass</h3><p>Grafting on a beating heart, without the heart-lung machine.</p><a href="#contact">Learn more →</a></article>
+   <article class="co c3"><h3>TAVI valve replacement</h3><p>A new aortic valve delivered by catheter. No open-chest surgery.</p><a href="#contact">Learn more →</a></article>
+   <article class="co c4"><h3>3D surgical planning</h3><p>Every operation is rehearsed on a digital model of your own heart.</p><a href="#contact">Learn more →</a></article>
+  </div>
+ </div>
+</section>
+
+<!-- WHEN -->
+<section class="when" id="when" aria-labelledby="when-title">
+ <div class="when-in">
+  <div class="hd"><h2 id="when-title" class="rv">When surgery becomes the right decision</h2><p class="rv">For patients whose symptoms persist despite medication, or whose scans show the heart needs structural repair.</p></div>
+  <div class="row-wrap"><div class="row">
+   <div class="wc"><div class="n">01</div><h3>Chest pain on exertion</h3><p>Angina that limits walking or stairs, despite treatment.</p></div>
+   <div class="wc"><div class="n">02</div><h3>Severe valve narrowing</h3><p>Breathlessness, fatigue or fainting from a stiff valve.</p></div>
+   <div class="wc"><div class="n">03</div><h3>Multiple blocked arteries</h3><p>Three-vessel or left-main disease seen on angiogram.</p></div>
+   <div class="wc"><div class="n">04</div><h3>Enlarged aorta</h3><p>An aneurysm above 5 cm, or one that is growing quickly.</p></div>
+   <div class="wc"><div class="n">05</div><h3>Leaking mitral valve</h3><p>Regurgitation that is enlarging the heart over time.</p></div>
+   <div class="wc"><div class="n">06</div><h3>A second opinion</h3><p>You've been told you need surgery and want certainty.</p></div>
+  </div></div>
+  <div class="wm" aria-hidden="true">Heart.</div>
+ </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact" aria-labelledby="ct-title">
+ <div class="ct-copy">
+  <span class="tag rv">Consultation</span>
+  <h2 id="ct-title" class="rv">Let's talk about <span class="g">your</span> heart.</h2>
+  <p class="rv">Bring your scans, your questions and someone you trust. You'll leave with a clear plan, whether or not it includes surgery.</p>
+  <ul class="ct-lines rv">
+   <li><span>Clinic</span><b>Harrow Heart Centre, 14 Wimpole Lane, London</b></li>
+   <li><span>Phone</span><b><a href="tel:+442055501840">+44 20 5550 1840</a></b></li>
+   <li><span>Hours</span><b>Mon–Fri · 08:00–18:00</b></li>
+  </ul>
+  <p class="er">In an emergency, call 999.</p>
+ </div>
+ <form class="ct-form rv" novalidate>
+  <div class="f2"><label>Full name<input name="name" autocomplete="name" required></label><label>Phone<input name="tel" type="tel" autocomplete="tel" required></label></div>
+  <label>Email<input name="email" type="email" autocomplete="email" required></label>
+  <label>What would you like to discuss?<select name="topic"><option>Coronary bypass</option><option>Heart valve</option><option>Aortic aneurysm</option><option>Arrhythmia surgery</option><option>A second opinion</option></select></label>
+  <label>Message<textarea name="msg" rows="4" placeholder="Anything we should know before your visit"></textarea></label>
+  <button class="btn magnetic" type="submit">Request a consultation <i>+</i></button>
+  <p class="form-msg" role="status" aria-live="polite"></p>
+ </form>
+</section>
+</main>
+
+<footer><span>© 2026 Dr. Elias Marlow · Cardiothoracic Surgery · a fictional portfolio concept</span><span><a href="#top">Back to top ↑</a></span></footer>
+</div>
+
+<!-- Floating consultation dock -->
+<div class="dock" role="complementary" aria-label="Consultation">
+ <div class="dk-l"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C5 16 2 12.5 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5c0 4-3 7.5-10 12.5z"/></svg></div><p>Not sure surgery is right for you? <br>Get a clear answer in one visit.</p></div>
+ <a class="btn magnetic" href="#contact">Request a consultation <i>+</i></a>
+</div>
+
+<!-- Mobile menu sheet -->
+<div class="sheet" id="sheet" hidden>
+ <a href="#procedures">Procedures</a><a href="#technology">Technology</a><a href="#when">When to operate</a><a href="#contact">Contact</a>
+ <a class="btn" href="tel:+442055501840">Call +44 20 5550 1840</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/hologram.js"></script>
+<script src="js/main.js"></script>
