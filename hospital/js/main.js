@@ -59,11 +59,11 @@
 
   /* ---------- procedures fan carousel ---------- */
   const cards = $$('.fc'), fan = $('.fan'), status = $('#fan-status');
-  let active = 2, spread = (reduce || !hasGsap) ? 1 : 0;
+  let active = 2, linear = false, fanST = null, spread = (reduce || !hasGsap) ? 1 : 0;
   function layout(animate) {
     const n = cards.length, half = n >> 1, mob = innerWidth <= 760, sp = mob ? 118 : 215;
     cards.forEach((c, i) => {
-      const k = ((i - active + n + half) % n) - half, a = Math.abs(k);
+      const k = linear ? i - active : ((i - active + n + half) % n) - half, a = Math.abs(k);
       const v = { x: k * sp * spread, y: a * a * 22 * spread + (k === 0 ? -46 * spread : 0), rotation: k * 11 * spread, scale: 1 - a * .03 * spread };
       c.style.zIndex = 10 - a; c.setAttribute('aria-hidden', a > 1 ? 'true' : 'false'); c.tabIndex = a > 1 ? -1 : 0;
       if (!hasGsap) { c.style.transform = `translate(${v.x}px,${v.y}px) rotate(${v.rotation}deg) scale(${v.scale})`; return; }
@@ -71,7 +71,11 @@
     });
     if (status) status.textContent = `${cards[active].querySelector('.t').firstChild.textContent}, ${active + 1} of ${cards.length}`;
   }
-  const go = d => { active = (active + d + cards.length) % cards.length; layout(true); };
+  const go = d => {
+    if (fanST) { const n = cards.length, i = Math.max(0, Math.min(n - 1, active + d)); scrollToY(fanST.start + (fanST.end - fanST.start) * i / (n - 1)); return; }
+    active = (active + d + cards.length) % cards.length; layout(true);
+  };
+  const scrollToY = y => lenis ? lenis.scrollTo(y, { duration: .9 }) : scrollTo({ top: y, behavior: 'smooth' });
   $('.prev')?.addEventListener('click', () => go(-1)); $('.next')?.addEventListener('click', () => go(1));
   let sx = null, moved = false;
   fan?.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
@@ -153,15 +157,32 @@
         .to('.r3', { rotation: 90, duration: 2 }, 0);
 
     } else {
+      // procedures: section holds while each scroll step brings in exactly one card
+      linear = true; active = 0; layout(false);
+      const n = cards.length;
+      fanST = ScrollTrigger.create({ trigger: '.sv', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .55, anticipatePin: 1,
+        snap: { snapTo: 1 / (n - 1), duration: { min: .25, max: .6 }, delay: .05, ease: 'power2.inOut', directional: true },
+        onUpdate: s => { const i = Math.round(s.progress * (n - 1)); if (i !== active) { active = i; layout(true); } } });
       ScrollTrigger.create({ trigger: '.tech', start: 'top bottom', end: 'bottom top', onUpdate: s => window.holoHeart && holoHeart.setScroll(s.progress * .6) });
       gsap.from('.co', { opacity: 0, y: 30, stagger: .12, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.orb', start: 'top 80%' } });
     }
     // when: vertical scroll drives the cards sideways, then releases to the next section
     const row = $('.row'), whenEl = $('.when'); whenEl.classList.add('pinned');
     const dist = () => Math.max(0, row.scrollWidth - innerWidth + (desk ? 120 : 24));
-    const ht = gsap.timeline({ scrollTrigger: { trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: desk ? 1 : .6, invalidateOnRefresh: true, anticipatePin: 1 } });
-    ht.to(row, { x: () => -dist(), ease: 'none' }, 0).to('.wm', { xPercent: -25, ease: 'none' }, 0);
-    return () => whenEl.classList.remove('pinned');
+    if (desk) {
+      const ht = gsap.timeline({ scrollTrigger: { trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
+      ht.to(row, { x: () => -dist(), ease: 'none' }, 0).to('.wm', { xPercent: -25, ease: 'none' }, 0);
+    } else {
+      // mobile: one card per scroll step, eased to a stop whatever the swipe speed
+      const wcs = $$('.wc', row), n = wcs.length; let cur = -1;
+      const toCard = i => { if (i === cur) return; cur = i; const x = -Math.min(dist(), wcs[i].offsetLeft - 20);
+        gsap.to(row, { x, duration: .8, ease: 'power3.out', overwrite: true }); gsap.to('.wm', { xPercent: -25 * i / (n - 1), duration: .8, ease: 'power3.out', overwrite: true }); };
+      ScrollTrigger.create({ trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + (n - 1) * innerHeight * .55, anticipatePin: 1, invalidateOnRefresh: true,
+        snap: { snapTo: 1 / (n - 1), duration: { min: .25, max: .6 }, delay: .05, ease: 'power2.inOut', directional: true },
+        onUpdate: s => toCard(Math.round(s.progress * (n - 1))) });
+      toCard(0);
+    }
+    return () => { whenEl.classList.remove('pinned'); linear = false; fanST = null; active = 2; gsap.set(row, { x: 0 }); layout(false); };
   });
 
   addEventListener('load', () => ScrollTrigger.refresh());
