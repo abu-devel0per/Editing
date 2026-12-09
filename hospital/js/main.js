@@ -8,7 +8,7 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
   if (hasGsap && !reduce && window.Lenis) {
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
@@ -152,14 +152,16 @@
         .from('.co', { opacity: 0, y: 40, stagger: .35, duration: .4 }, .25)
         .to('.r3', { rotation: 90, duration: 2 }, 0);
 
-      // when: vertical scroll drives a horizontal track
-      const row = $('.row'), dist = () => Math.max(0, row.scrollWidth - innerWidth + 120);
-      const ht = gsap.timeline({ scrollTrigger: { trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: 1, invalidateOnRefresh: true } });
-      ht.to(row, { x: () => -dist(), ease: 'none' }, 0).to('.wm', { xPercent: -25, ease: 'none' }, 0);
     } else {
       ScrollTrigger.create({ trigger: '.tech', start: 'top bottom', end: 'bottom top', onUpdate: s => window.holoHeart && holoHeart.setScroll(s.progress * .6) });
       gsap.from('.co', { opacity: 0, y: 30, stagger: .12, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.orb', start: 'top 80%' } });
     }
+    // when: vertical scroll drives the cards sideways, then releases to the next section
+    const row = $('.row'), whenEl = $('.when'); whenEl.classList.add('pinned');
+    const dist = () => Math.max(0, row.scrollWidth - innerWidth + (desk ? 120 : 24));
+    const ht = gsap.timeline({ scrollTrigger: { trigger: '.when-in', pin: true, start: 'top top', end: () => '+=' + dist(), scrub: desk ? 1 : .6, invalidateOnRefresh: true, anticipatePin: 1 } });
+    ht.to(row, { x: () => -dist(), ease: 'none' }, 0).to('.wm', { xPercent: -25, ease: 'none' }, 0);
+    return () => whenEl.classList.remove('pinned');
   });
 
   addEventListener('load', () => ScrollTrigger.refresh());
