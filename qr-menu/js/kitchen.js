@@ -139,8 +139,8 @@
     if (t) {
       const id = t.dataset.id;
       const o = S.get().orders.find(x => x.id === id);
-      if (e.target.closest('[data-go]')) return S.advance(id);
-      if (e.target.closest('[data-back]')) return S.setStatus(id, S.STATUSES[S.STATUSES.indexOf(o.status) - 1]);
+      if (e.target.closest('[data-go]')) return S.advance(id).catch(fail);
+      if (e.target.closest('[data-back]')) return S.setStatus(id, S.STATUSES[S.STATUSES.indexOf(o.status) - 1]).catch(fail);
       const li = e.target.closest('li[data-i]');
       if (li) {
         const i = +li.dataset.i;
@@ -152,9 +152,9 @@
       return;
     }
     const c = e.target.closest('[data-call]');
-    if (c) return S.clearCall(c.dataset.call);
+    if (c) return S.clearCall(c.dataset.call).catch(fail);
     const r = e.target.closest('[data-recall]');
-    if (r) S.setStatus(r.dataset.recall, 'ready');
+    if (r) S.setStatus(r.dataset.recall, 'ready').catch(fail);
   });
 
   /* a random order, as if a guest had just scanned and ordered */
@@ -167,9 +167,10 @@
       it.opts.filter(g => g.required).forEach(g => { const c = pick(g.choices); picks.push(c.name); unit += c.price || 0; });
       return { id: it.id, name: it.name, qty: Math.random() < .25 ? 2 : 1, unit, picks, note: Math.random() < .2 ? 'No onions' : '' };
     });
-    S.placeOrder(1 + Math.floor(Math.random() * S.get().settings.tables), lines, '');
+    S.placeOrder(1 + Math.floor(Math.random() * S.get().settings.tables), lines, '').catch(fail);
   });
 
+  const fail = () => toast('Couldn’t save that — check the connection');
   let toastT;
   function toast(msg) {
     const t = $('#toast');
@@ -181,6 +182,7 @@
 
   S.on(render);
   render();
+  S.requireStaff();
   tick();
   setInterval(tick, 1000);
   setInterval(render, 30000); // refresh "x min ago" labels and stats

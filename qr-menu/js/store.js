@@ -1,17 +1,26 @@
 /* Shared state for the guest menu, kitchen screen and owner dashboard.
-   Everything is kept in localStorage, so tabs in the same browser stay in
-   sync live (via the "storage" event). A real deployment would swap this
-   file for a backend (Supabase, Firebase, your own API) with the same API. */
+
+   Two modes, same API:
+   - Live: js/config.js has a Supabase url + key. Orders, waiter calls, menu
+     changes and settings live in the database and every phone, kitchen
+     screen and dashboard updates in real time.
+   - Demo: no config. Everything is kept in this browser's localStorage and
+     tabs stay in sync through the "storage" event.
+
+   Reads are synchronous (Store.get(), Store.items() …). Writes return promises. */
 (function () {
-  const KEY = 'hearthfig:v1';
   const STATUSES = ['new', 'preparing', 'ready', 'served'];
+  const cfg = window.QRM_CONFIG || {};
+  const LIVE = !!(cfg.url && cfg.key && window.supabase);
+  const KEY = LIVE ? 'hearthfig:live-cache' : 'hearthfig:v1';
+  const PIN_KEY = 'hearthfig:pin';
 
   const defaults = () => ({
     settings: { name: 'Hearth & Fig', currency: '$', tax: 8, service: 0, tables: 12 },
     overrides: {},   // itemId -> { price?, soldOut? }
-    orders: [],      // newest last
-    calls: [],       // waiter / bill requests
-    seq: 100         // order number counter
+    orders: [],      // oldest first
+    calls: [],       // waiter / water / bill requests
+    seq: 100         // order number counter (demo mode)
   });
 
   function load() {
@@ -26,27 +35,11 @@
   let state = load();
   const subs = new Set();
   const emit = () => subs.forEach(fn => fn(state));
-
-  function save() {
-    localStorage.setItem(KEY, JSON.stringify(state));
-    emit();
-  }
-
-  /* Always re-read before writing so two tabs never overwrite each other */
-  function update(fn) {
-    state = load();
-    const r = fn(state);
-    save();
-    return r;
-  }
-
-  addEventListener('storage', e => {
-    if (e.key === KEY || e.key === null) { state = load(); emit(); }
-  });
+  const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  /* ---------- menu ---------- */
+  /* ---------- pure helpers ---------- */
   function items() {
     return MENU.items.map(it => {
       const o = state.overrides[it.id] || {};
@@ -55,11 +48,9 @@
   }
   const item = id => items().find(i => i.id === id);
 
-  /* ---------- money ---------- */
   function money(n) {
     const c = state.settings.currency || '$';
-    const v = (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
-    return c + v;
+    return c + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
   }
 
   function totals(lines) {
@@ -70,122 +61,15 @@
     return { sub, service, tax, total: sub + service + tax, count: lines.reduce((a, l) => a + l.qty, 0) };
   }
 
-  /* ---------- orders ---------- */
-  function placeOrder(table, lines, note) {
-    return update(st => {
-      st.seq += 1;
-      const now = Date.now();
-      const order = {
-        id: uid(), no: st.seq, table: +table,
-        lines: lines.map(l => ({ id: l.id, name: l.name, qty: l.qty, unit: l.unit, picks: l.picks, note: l.note || '' })),
-        note: note || '', status: 'new', created: now, times: { new: now }
-      };
-      order.total = totals(order.lines).total;
-      st.orders.push(order);
-      return order;
-    });
-  }
-
-  function setStatus(id, status) {
-    update(st => {
-      const o = st.orders.find(x => x.id === id);
-      if (!o) return;
-      o.status = status;
-      o.times[status] = Date.now();
-      // going backwards: forget later timestamps
-      STATUSES.slice(STATUSES.indexOf(status) + 1).forEach(s => delete o.times[s]);
-    });
-  }
-
-  function advance(id) {
-    const o = state.orders.find(x => x.id === id);
-    if (!o) return;
-    const i = STATUSES.indexOf(o.status);
-    if (i < STATUSES.length - 1) setStatus(id, STATUSES[i + 1]);
-  }
-
   /* Rough wait estimate: slowest dish + 2 minutes per order ahead in the queue */
   function eta(order) {
     if (order.status === 'ready' || order.status === 'served') return 0;
     const prep = Math.max(...order.lines.map(l => (MENU.items.find(i => i.id === l.id) || { prep: 8 }).prep));
     const ahead = state.orders.filter(o => o.created < order.created && (o.status === 'new' || o.status === 'preparing')).length;
     const start = order.times.preparing || order.created;
-    const left = Math.ceil((start + (prep + ahead * 2) * 60000 - Date.now()) / 60000);
-    return Math.max(1, left);
+    return Math.max(1, Math.ceil((start + (prep + ahead * 2) * 60000 - Date.now()) / 60000));
   }
 
-  /* ---------- waiter calls ---------- */
-  function call(table, type) {
-    update(st => {
-      if (st.calls.some(c => c.table === +table && c.type === type)) return;
-      st.calls.push({ id: uid(), table: +table, type, at: Date.now() });
-    });
-  }
-  const clearCall = id => update(st => { st.calls = st.calls.filter(c => c.id !== id); });
-
-  /* ---------- owner ---------- */
-  function setOverride(id, patch) {
-    update(st => {
-      const o = { ...(st.overrides[id] || {}), ...patch };
-      if (o.price === MENU.items.find(i => i.id === id).price) delete o.price;
-      if (!o.soldOut) delete o.soldOut;
-      if (Object.keys(o).length) st.overrides[id] = o; else delete st.overrides[id];
-    });
-  }
-  const setSettings = patch => update(st => { st.settings = { ...st.settings, ...patch }; });
-
-  function reset() {
-    localStorage.removeItem(KEY);
-    state = defaults();
-    save();
-  }
-
-  /* Fill the day with realistic orders so the kitchen and dashboard have something to show */
-  function seedDemo() {
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-    const menu = items();
-    const mkLine = () => {
-      const it = pick(menu);
-      const picks = [];
-      let unit = it.price;
-      it.opts.forEach(g => {
-        if (g.type === 'one' && g.required) {
-          const c = pick(g.choices); picks.push(c.name); unit += c.price || 0;
-        } else if (g.type === 'many' && Math.random() < 0.3) {
-          const c = pick(g.choices); picks.push('+ ' + c.name); unit += c.price || 0;
-        }
-      });
-      return { id: it.id, name: it.name, qty: Math.random() < 0.2 ? 2 : 1, unit, picks, note: '' };
-    };
-    update(st => {
-      const now = Date.now();
-      const open = new Date(); open.setHours(11, 0, 0, 0);
-      const span = Math.max(60, (now - open) / 60000 - 30); // minutes from opening until 30 min ago
-      const tables = st.settings.tables;
-      const make = (created, status) => {
-        st.seq += 1;
-        const lines = Array.from({ length: 1 + Math.floor(Math.random() * 4) }, mkLine);
-        const o = { id: uid(), no: st.seq, table: 1 + Math.floor(Math.random() * tables), lines,
-          note: Math.random() < 0.15 ? pick(['No onions please', 'Nut allergy at this table', 'Birthday — candle on dessert?', 'Bring drinks first']) : '',
-          status, created, times: { new: created } };
-        const idx = STATUSES.indexOf(status);
-        if (idx >= 1) o.times.preparing = created + 60000 * (1 + Math.random() * 2);
-        if (idx >= 2) o.times.ready = o.times.preparing + 60000 * (6 + Math.random() * 8);
-        if (idx >= 3) o.times.served = o.times.ready + 60000 * (1 + Math.random() * 3);
-        o.total = totals(lines).total;
-        st.orders.push(o);
-      };
-      // served history across the day
-      const n = 28 + Math.floor(Math.random() * 10);
-      const past = Array.from({ length: n }, () => now - (30 + Math.random() * span) * 60000).sort((a, b) => a - b);
-      past.forEach(t => make(t, 'served'));
-      // live tickets
-      [[18, 'ready'], [13, 'preparing'], [9, 'preparing'], [4, 'new'], [1.5, 'new']].forEach(([m, s]) => make(now - m * 60000, s));
-      st.orders.sort((a, b) => a.created - b.created);
-    });
-  }
-
-  /* ---------- helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function ago(t) {
     const m = Math.floor((Date.now() - t) / 60000);
@@ -195,9 +79,281 @@
   }
   const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+  /* Local, optimistic versions of every change (used directly in demo mode,
+     and to make live mode feel instant before the server confirms) */
+  const mutate = {
+    status(st, id, status) {
+      const o = st.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = status;
+      o.times = { ...o.times, [status]: Date.now() };
+      STATUSES.slice(STATUSES.indexOf(status) + 1).forEach(s => delete o.times[s]);
+    },
+    clearCall(st, id) { st.calls = st.calls.filter(c => c.id !== id); },
+    override(st, id, patch) {
+      const o = { ...(st.overrides[id] || {}), ...patch };
+      if (o.price === MENU.items.find(i => i.id === id).price) delete o.price;
+      if (!o.soldOut) delete o.soldOut;
+      if (Object.keys(o).length) st.overrides[id] = o; else delete st.overrides[id];
+    },
+    settings(st, patch) { st.settings = { ...st.settings, ...patch }; },
+    clearOrders(st) { st.orders = []; st.calls = []; }
+  };
+
+  /* A realistic day of orders, so the kitchen and dashboard have something to show */
+  function demoOrders() {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const menu = items().filter(i => !i.soldOut);
+    const mkLine = () => {
+      const it = pick(menu);
+      const picks = [];
+      let unit = it.price;
+      it.opts.forEach(g => {
+        if (g.type === 'one' && g.required) { const c = pick(g.choices); picks.push(c.name); unit += c.price || 0; }
+        else if (g.type === 'many' && Math.random() < 0.3) { const c = pick(g.choices); picks.push('+ ' + c.name); unit += c.price || 0; }
+      });
+      return { id: it.id, name: it.name, qty: Math.random() < 0.2 ? 2 : 1, unit, picks, note: '' };
+    };
+    const now = Date.now();
+    const open = new Date(); open.setHours(11, 0, 0, 0);
+    const span = Math.max(60, (now - open) / 60000 - 30);
+    const make = (created, status) => {
+      const lines = Array.from({ length: 1 + Math.floor(Math.random() * 4) }, mkLine);
+      const times = { new: created };
+      const idx = STATUSES.indexOf(status);
+      if (idx >= 1) times.preparing = created + 60000 * (1 + Math.random() * 2);
+      if (idx >= 2) times.ready = times.preparing + 60000 * (6 + Math.random() * 8);
+      if (idx >= 3) times.served = times.ready + 60000 * (1 + Math.random() * 3);
+      Object.keys(times).forEach(k => { times[k] = Math.round(times[k]); });
+      return { table: 1 + Math.floor(Math.random() * state.settings.tables), lines, status, created: Math.round(created), times,
+        note: Math.random() < 0.15 ? pick(['No onions please', 'Nut allergy at this table', 'Birthday — candle on dessert?', 'Bring drinks first']) : '' };
+    };
+    const n = 28 + Math.floor(Math.random() * 10);
+    const out = Array.from({ length: n }, () => make(now - (30 + Math.random() * span) * 60000, 'served'));
+    [[18, 'ready'], [13, 'preparing'], [9, 'preparing'], [4, 'new'], [1.5, 'new']].forEach(([m, s]) => out.push(make(now - m * 60000, s)));
+    return out.sort((a, b) => a.created - b.created);
+  }
+
+  /* =====================================================================
+     DEMO MODE — localStorage only
+     ===================================================================== */
+  function demoBackend() {
+    function save() { cache(); emit(); }
+    function update(fn) { state = load(); const r = fn(state); save(); return r; }
+    addEventListener('storage', e => { if (e.key === KEY || e.key === null) { state = load(); emit(); } });
+
+    return {
+      ready: Promise.resolve(),
+      requireStaff: () => Promise.resolve(),
+      placeOrder(table, lines, note) {
+        return Promise.resolve(update(st => {
+          st.seq += 1;
+          const now = Date.now();
+          const order = { id: uid(), no: st.seq, table: +table, lines, note: note || '', status: 'new', created: now, times: { new: now } };
+          order.total = totals(lines).total;
+          st.orders.push(order);
+          return order;
+        }));
+      },
+      call(table, type) {
+        return Promise.resolve(update(st => {
+          if (!st.calls.some(c => c.table === +table && c.type === type)) st.calls.push({ id: uid(), table: +table, type, at: Date.now() });
+        }));
+      },
+      setStatus: (id, s) => Promise.resolve(update(st => mutate.status(st, id, s))),
+      clearCall: id => Promise.resolve(update(st => mutate.clearCall(st, id))),
+      setOverride: (id, patch) => Promise.resolve(update(st => mutate.override(st, id, patch))),
+      setSettings: patch => Promise.resolve(update(st => mutate.settings(st, patch))),
+      clearOrders: () => Promise.resolve(update(mutate.clearOrders)),
+      reset() { localStorage.removeItem(KEY); state = defaults(); save(); return Promise.resolve(); },
+      seedDemo() {
+        const list = demoOrders();
+        return Promise.resolve(update(st => {
+          list.forEach(o => { st.seq += 1; st.orders.push({ ...o, id: uid(), no: st.seq, total: totals(o.lines).total }); });
+          st.orders.sort((a, b) => a.created - b.created);
+        }));
+      }
+    };
+  }
+
+  /* =====================================================================
+     LIVE MODE — Supabase
+     ===================================================================== */
+  function liveBackend() {
+    const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
+    const fromRow = r => ({ id: r.id, no: r.no, table: r.table_no, lines: r.lines, note: r.note, status: r.status,
+      created: Date.parse(r.created), times: r.times || {}, total: +r.total });
+
+    let pulling = null, again = false;
+    async function pull() {
+      if (pulling) { again = true; return pulling; }
+      pulling = (async () => {
+        const since = new Date(Date.now() - 36 * 3600e3).toISOString();
+        const [s, ov, or, ca] = await Promise.all([
+          sb.from('settings').select('*').eq('id', 1).single(),
+          sb.from('overrides').select('*'),
+          sb.from('orders').select('*').gte('created', since).order('created'),
+          sb.from('calls').select('*').order('at')
+        ]);
+        const err = s.error || ov.error || or.error || ca.error;
+        if (err) throw err;
+        const overrides = {};
+        ov.data.forEach(r => {
+          const o = {};
+          if (r.price != null) o.price = +r.price;
+          if (r.sold_out) o.soldOut = true;
+          overrides[r.item_id] = o;
+        });
+        state = {
+          settings: { name: s.data.name, currency: s.data.currency, tax: +s.data.tax, service: +s.data.service, tables: s.data.tables },
+          overrides, seq: s.data.seq,
+          orders: or.data.map(fromRow),
+          calls: ca.data.map(r => ({ id: r.id, table: r.table_no, type: r.type, at: Date.parse(r.at) }))
+        };
+        cache();
+        emit();
+      })();
+      try { await pulling; } catch (e) { console.warn('Sync failed', e.message); } finally {
+        pulling = null;
+        if (again) { again = false; pull(); }
+      }
+    }
+    let t;
+    const soon = () => { clearTimeout(t); t = setTimeout(pull, 120); };
+
+    sb.channel('everything')
+      .on('postgres_changes', { event: '*', schema: 'public' }, soon)
+      .subscribe(status => { if (status === 'SUBSCRIBED') soon(); });
+    setInterval(pull, 20000);                 // safety net if the socket drops
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+    addEventListener('online', pull);
+
+    /* ---- staff PIN ---- */
+    let pinPromise = null;
+    function askPin(wrong) {
+      if (pinPromise) return pinPromise;
+      pinPromise = new Promise(resolve => {
+        const wrap = document.createElement('div');
+        wrap.className = 'pin-wrap';
+        wrap.innerHTML = `<form class="pin-box" autocomplete="off">
+          <h2>Staff PIN</h2>
+          <p>${wrong ? 'That PIN didn’t work. Try again.' : 'Kitchen and owner screens are for staff. Enter your PIN to continue.'}</p>
+          <input type="password" inputmode="numeric" maxlength="12" aria-label="Staff PIN" required>
+          ${cfg.pinHint ? `<small>${esc(cfg.pinHint)}</small>` : ''}
+          <button class="btn accent block" type="submit">Continue</button>
+        </form>`;
+        document.body.appendChild(wrap);
+        const input = wrap.querySelector('input');
+        setTimeout(() => input.focus(), 30);
+        wrap.querySelector('form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const pin = input.value.trim();
+          const btn = wrap.querySelector('button');
+          btn.disabled = true;
+          const { error } = await sb.rpc('staff_check', { p_pin: pin });
+          btn.disabled = false;
+          if (error) {
+            wrap.querySelector('p').textContent = /wrong_pin/.test(error.message) ? 'That PIN didn’t work. Try again.' : 'Can’t reach the server. Check the connection.';
+            input.value = ''; input.focus();
+            wrap.querySelector('.pin-box').classList.remove('shake'); void wrap.offsetWidth; wrap.querySelector('.pin-box').classList.add('shake');
+            return;
+          }
+          localStorage.setItem(PIN_KEY, pin);
+          wrap.remove();
+          pinPromise = null;
+          resolve(pin);
+        });
+      });
+      return pinPromise;
+    }
+    const pin = () => localStorage.getItem(PIN_KEY) || askPin(false);
+
+    /* Run a staff RPC, asking for the PIN again if it was changed */
+    async function staff(fn, args, local) {
+      if (local) { local(state); emit(); }
+      let p = await pin();
+      let { error } = await sb.rpc(fn, { p_pin: p, ...args });
+      if (error && /wrong_pin/.test(error.message)) {
+        localStorage.removeItem(PIN_KEY);
+        p = await askPin(true);
+        ({ error } = await sb.rpc(fn, { p_pin: p, ...args }));
+      }
+      if (error) { pull(); throw new Error(error.message); }
+      soon();
+    }
+
+    return {
+      ready: pull(),
+      async requireStaff() {
+        const saved = localStorage.getItem(PIN_KEY);
+        if (saved) {
+          const { error } = await sb.rpc('staff_check', { p_pin: saved });
+          if (!error) return;
+          if (!/wrong_pin/.test(error.message)) return; // offline: keep going, actions will retry
+          localStorage.removeItem(PIN_KEY);
+        }
+        await askPin(false);
+      },
+      async placeOrder(table, lines, note) {
+        const { data, error } = await sb.rpc('place_order', { p_table: +table, p_lines: lines, p_note: note || '' });
+        if (error) throw new Error(error.message);
+        const o = fromRow(data);
+        if (!state.orders.some(x => x.id === o.id)) { state.orders.push(o); emit(); }
+        soon();
+        return o;
+      },
+      async call(table, type) {
+        state.calls.push({ id: 'tmp-' + uid(), table: +table, type, at: Date.now() });
+        emit();
+        const { error } = await sb.rpc('request_call', { p_table: +table, p_type: type });
+        soon();
+        if (error) throw new Error(error.message);
+      },
+      setStatus: (id, s) => staff('set_order_status', { p_id: id, p_status: s }, st => mutate.status(st, id, s)),
+      clearCall: id => staff('clear_call', { p_id: id }, st => mutate.clearCall(st, id)),
+      setOverride(id, patch) {
+        const merged = { ...(state.overrides[id] || {}), ...patch };
+        const base = MENU.items.find(i => i.id === id).price;
+        return staff('set_override', {
+          p_item: id,
+          p_price: merged.price != null && merged.price !== base ? merged.price : null,
+          p_sold_out: !!merged.soldOut
+        }, st => mutate.override(st, id, patch));
+      },
+      setSettings(patch) {
+        const s = { ...state.settings, ...patch };
+        return staff('save_settings', { p_name: s.name, p_currency: s.currency, p_tax: s.tax, p_service: s.service, p_tables: s.tables },
+          st => mutate.settings(st, patch));
+      },
+      clearOrders: () => staff('clear_orders', {}, mutate.clearOrders),
+      reset: () => staff('reset_all', {}, st => { Object.assign(st, defaults()); }),
+      seedDemo: () => staff('import_orders', { p_orders: demoOrders() })
+    };
+  }
+
+  const api = LIVE ? liveBackend() : demoBackend();
+
   window.Store = {
-    get: () => state, on: fn => (subs.add(fn), () => subs.delete(fn)), update,
-    items, item, money, totals, placeOrder, setStatus, advance, eta, call, clearCall,
-    setOverride, setSettings, reset, seedDemo, esc, ago, clock, STATUSES
+    live: LIVE,
+    get: () => state,
+    on: fn => (subs.add(fn), () => subs.delete(fn)),
+    ready: api.ready,
+    requireStaff: api.requireStaff,
+    items, item, money, totals, eta, esc, ago, clock, STATUSES,
+    placeOrder: api.placeOrder,
+    call: api.call,
+    setStatus: api.setStatus,
+    advance(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return Promise.resolve();
+      const i = STATUSES.indexOf(o.status);
+      return i < STATUSES.length - 1 ? api.setStatus(id, STATUSES[i + 1]) : Promise.resolve();
+    },
+    clearCall: api.clearCall,
+    setOverride: api.setOverride,
+    setSettings: api.setSettings,
+    clearOrders: api.clearOrders,
+    reset: api.reset,
+    seedDemo: api.seedDemo
   };
 })();

@@ -73,18 +73,20 @@
     </div>
     <div class="demo-row">
       <button class="btn" id="seed">Fill with a sample day of orders</button>
-      <span>Adds realistic orders so the kitchen and dashboard aren’t empty.</span>
+      <span>Adds realistic orders so the kitchen and dashboard aren’t empty. Staff PIN for the demo: <b>1234</b>.</span>
     </div>
   </section>
 </main>
 
 <footer class="hfoot wrap">
-  <p>Demo restaurant and dishes are fictional. Data is saved in this browser so tabs stay in sync; a live version would connect to a database so all phones share it.</p>
+  <p>Demo restaurant and dishes are fictional. Orders sync live between every phone, the kitchen screen and the dashboard. Kitchen and dashboard use the demo staff PIN <b>1234</b>.</p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/store.js"></script>
 <script>
@@ -94,12 +96,14 @@
   document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 6, scalable: true, alt: 'QR code for the guest menu' });
   if (location.protocol === 'file:' || /^(localhost|127\.)/.test(location.hostname))
     document.getElementById('scanNote').textContent = 'Works on phones once this is hosted online';
-  document.getElementById('seed').addEventListener('click', () => {
-    Store.seedDemo();
+  const say = msg => {
     const t = document.getElementById('toast');
-    t.textContent = 'Sample day loaded — open the kitchen or dashboard';
+    t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2800);
+  };
+  document.getElementById('seed').addEventListener('click', () => {
+    Store.seedDemo().then(() => say('Sample day loaded — open the kitchen or dashboard'), () => say('Couldn’t load the sample — check the connection'));
   });
 })();
 </script>

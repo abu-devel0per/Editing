@@ -330,12 +330,22 @@
 
   $('#cartOpen').addEventListener('click', () => { renderCart(); open('cartSheet'); });
 
-  $('#placeBtn').addEventListener('click', () => {
+  $('#placeBtn').addEventListener('click', async () => {
+    const btn = $('#placeBtn');
     const lines = cart.map(l => {
       const r = resolve(l);
       return { id: l.id, name: r.it.name, qty: l.qty, unit: r.unit, picks: r.picks, note: l.note };
     });
-    const order = S.placeOrder(table, lines, $('#orderNote').value.trim());
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    let order;
+    try {
+      order = await S.placeOrder(table, lines, $('#orderNote').value.trim());
+    } catch (e) {
+      toast('Couldn’t send your order — check your connection and try again');
+      renderCart();
+      return;
+    }
     mine.push(order.id); saveMine();
     lastStatus[order.id] = 'new';
     cart = []; saveCart(); $('#orderNote').value = '';
@@ -394,7 +404,10 @@
 
   $('#ordersBtn').addEventListener('click', () => { justPlaced = null; renderTrack(); open('trackSheet'); });
   $('#moreBtn').addEventListener('click', () => { justPlaced = null; close(); });
-  $('#billBtn').addEventListener('click', () => { S.call(table, 'bill'); toast('Bill requested — we’ll be right over'); });
+  $('#billBtn').addEventListener('click', () => {
+    S.call(table, 'bill').catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
+    toast('Bill requested — we’ll be right over');
+  });
 
   /* notify when the kitchen moves an order along */
   function watchStatus() {
@@ -424,7 +437,7 @@
   $('#svcList').addEventListener('click', e => {
     const b = e.target.closest('[data-call]');
     if (!b || b.classList.contains('sent')) return;
-    S.call(table, b.dataset.call);
+    S.call(table, b.dataset.call).catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
     toast(SVC_DONE[b.dataset.call]);
   });
 
@@ -471,6 +484,10 @@
   S.on(renderAll);
   setInterval(() => { if (openSheet && openSheet.id === 'trackSheet') renderTrack(); }, 20000);
 
-  if (table >= 1 && table <= S.get().settings.tables) setTable(table);
-  else { table = NaN; renderAll(); showPicker(); }
+  function start() {
+    if (table >= 1 && table <= S.get().settings.tables) setTable(table);
+    else { table = NaN; renderAll(); showPicker(); }
+  }
+  // live mode: wait for the first sync so the table count and menu changes are known
+  if (S.live) S.ready.then(start, start); else start();
 })();

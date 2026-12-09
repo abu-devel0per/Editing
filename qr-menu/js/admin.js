@@ -18,6 +18,7 @@
   document.querySelectorAll('[role="tab"]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
   addEventListener('hashchange', () => show(location.hash.slice(1)));
 
+  const fail = () => toast('Couldn’t save that — check the connection');
   let toastT;
   function toast(msg) {
     const t = $('#toast');
@@ -78,7 +79,7 @@
 
   $('#orders').addEventListener('change', e => {
     const sel = e.target.closest('select[data-order]');
-    if (sel) S.setStatus(sel.dataset.order, sel.value);
+    if (sel) S.setStatus(sel.dataset.order, sel.value).catch(fail);
   });
 
   /* single-series bar chart: orders per hour, with hover tooltips */
@@ -163,12 +164,12 @@
     if (!row) return;
     const id = row.dataset.id, it = S.item(id);
     if (e.target.type === 'checkbox') {
-      S.setOverride(id, { soldOut: e.target.checked });
+      S.setOverride(id, { soldOut: e.target.checked }).catch(fail);
       toast(`${it.name} is now ${e.target.checked ? 'sold out' : 'available'}`);
     } else {
       const v = Math.round(parseFloat(e.target.value) * 100) / 100;
       if (!(v >= 0)) { e.target.value = it.price; return; }
-      S.setOverride(id, { price: v });
+      S.setOverride(id, { price: v }).catch(fail);
       toast(`${it.name} now ${money(v)}`);
     }
     renderMenu();
@@ -205,7 +206,7 @@
   $('#tableCount').addEventListener('change', e => {
     const n = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 1));
     e.target.value = n;
-    S.setSettings({ tables: n });
+    S.setSettings({ tables: n }).catch(fail);
   });
   $('#printBtn').addEventListener('click', () => print());
 
@@ -215,29 +216,33 @@
     const s = S.get().settings;
     ['name', 'currency', 'tax', 'service'].forEach(k => { form.elements[k].value = s[k]; });
   }
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    S.setSettings({
-      name: form.elements.name.value.trim() || 'My Restaurant',
-      currency: form.elements.currency.value.trim() || '$',
-      tax: Math.max(0, parseFloat(form.elements.tax.value) || 0),
-      service: Math.max(0, parseFloat(form.elements.service.value) || 0)
-    });
+    try {
+      await S.setSettings({
+        name: form.elements.name.value.trim() || 'My Restaurant',
+        currency: form.elements.currency.value.trim() || '$',
+        tax: Math.max(0, parseFloat(form.elements.tax.value) || 0),
+        service: Math.max(0, parseFloat(form.elements.service.value) || 0)
+      });
+    } catch (err) { return fail(); }
     $('#saved').hidden = false;
     setTimeout(() => { $('#saved').hidden = true; }, 2000);
   });
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-seed]')) { S.seedDemo(); toast('Sample day loaded'); show('today'); }
+    const b = e.target.closest('[data-seed]');
+    if (!b) return;
+    b.disabled = true;
+    S.seedDemo().then(() => { toast('Sample day loaded'); show('today'); }, fail).finally(() => { b.disabled = false; });
   });
   $('#clearOrders').addEventListener('click', () => {
     if (!confirm('Remove every order and waiter call? This can’t be undone.')) return;
-    S.update(st => { st.orders = []; st.calls = []; });
-    toast('All orders cleared');
+    S.clearOrders().then(() => toast('All orders cleared'), fail);
   });
   $('#resetAll').addEventListener('click', () => {
     if (!confirm('Reset prices, sold-out dishes, settings and orders back to the start?')) return;
-    S.reset(); fillSettings(); toast('Everything reset');
+    S.reset().then(() => { fillSettings(); toast('Everything reset'); }, fail);
   });
 
   /* ---------- render ---------- */
@@ -255,4 +260,5 @@
   S.on(() => render());
   setInterval(() => tab === 'today' && renderToday(), 30000);
   show(location.hash.slice(1) || 'today');
+  S.requireStaff();
 })();
