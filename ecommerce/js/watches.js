@@ -143,4 +143,53 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('button')
 $$('#heroChips a').forEach(a => a.addEventListener('click', () => setFilter(a.dataset.f)));
 $('#sort').addEventListener('change', e => { sortBy = e.target.value; drawGrid(); });
 render(); drawGrid();
+
+/* ================= SCROLL CHOREOGRAPHY ================= */
+$$('.chars .ln').forEach(ln => { ln.innerHTML = `<span class="wm">${[...ln.textContent].map(c => c === ' ' ? ' ' : `<span class="c">${c}</span>`).join('')}</span>`; });
+$$('.words').forEach(h => { h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="wm"><span class="w">${w}</span></span>`).join(' '); });
+if (!anim) return;
+document.body.classList.add('anim');
+$$('.words').forEach(h => G.from($$('.w', h), { yPercent: 110, rotation: 4, duration: 1, stagger: .06, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' } }));
+
+// hero: dial macro eases out of the dark, headline rises letter by letter
+G.timeline({ defaults: { ease: 'power4.out' } })
+  .fromTo('#wHeroImg', { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
+  .from('.wtext .crumbs', { y: -12, opacity: 0, duration: .7 }, .2)
+  .from('.wtext .c', { yPercent: 115, duration: 1.1, stagger: .03 }, .25)
+  .from('.wtext .sub', { y: 20, opacity: 0, duration: .9 }, .75)
+  .from('#heroChips a', { y: 16, opacity: 0, duration: .6, stagger: .06 }, .85)
+  .from('.wtext .ctas > *', { y: 16, opacity: 0, duration: .7, stagger: .08 }, 1)
+  .from('.wproof span', { y: 14, opacity: 0, duration: .6, stagger: .08 }, 1.1);
+G.to('#wHeroImg img', { yPercent: 10, scale: 1.08, ease: 'none', scrollTrigger: { trigger: '.whero', start: 'top top', end: 'bottom top', scrub: true } });
+G.to('.wtext', { y: -60, opacity: .25, ease: 'none', scrollTrigger: { trigger: '.whero', start: 'top top', end: 'bottom top', scrub: true } });
+
+// the crown: dial winds in, ticks light up, watches land on their hours, the chosen one rises to the centre
+G.timeline({ scrollTrigger: { trigger: '#crown', start: 'top 62%' } })
+  .from('.cr-dial', { rotation: -120, scale: .82, opacity: 0, duration: 1.6, ease: 'power3.out' })
+  .from('.cr-ticks', { opacity: 0, duration: 1 }, .4)
+  .from('.cr-orb', { opacity: 0, duration: .5, stagger: .07 }, .6)
+  .from('.cr-marker', { y: -24, opacity: 0, duration: .6, ease: 'back.out(3)' }, 1.1)
+  .from('#crImg', { scale: .6, rotation: -30, opacity: 0, duration: 1.2, ease: 'power3.out', immediateRender: false }, .8)
+  .from('.cr-info > *', { x: -30, opacity: 0, duration: .7, stagger: .06, ease: 'power3.out' }, 1)
+  .from('.cr-ctrl > *', { x: 30, opacity: 0, duration: .7, stagger: .08, ease: 'power3.out' }, 1.1);
+
+// anatomy: the watch settles, then each callout line draws out to its part
+G.timeline({ scrollTrigger: { trigger: '#anatomy', start: 'top 60%' } })
+  .from('#anImg', { y: 80, opacity: 0, duration: 1.2, ease: 'power3.out' })
+  .add(() => $$('.an-l').forEach((l, i) => setTimeout(() => l.classList.add('in'), i * 140)), .6)
+  .from('.an-l b, .an-l span', { opacity: 0, y: 10, duration: .6, stagger: .07, ease: 'power2.out' }, .8);
+
+// size finder: photo opens, controls follow, the case grows onto the wrist
+G.timeline({ scrollTrigger: { trigger: '#fit', start: 'top 62%' } })
+  .fromTo('.fit-img', { clipPath: 'inset(12% 12% 12% 12% round 32px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', duration: 1.3, ease: 'power3.inOut' })
+  .from('.fit-img img', { scale: 1.25, duration: 1.5, ease: 'power3.out' }, 0)
+  .from('.fit-ui .sub, .fit-l, #wrist, .fit-viz, .sizes button, .fit-rec', { y: 24, opacity: 0, duration: .7, stagger: .05, ease: 'power3.out' }, .4)
+  .from('#vizCase, #vizDial', { scale: 0, transformOrigin: '50% 50%', duration: .9, ease: 'back.out(1.8)' }, 1);
+
+// grid tools + service band
+G.from('.tools > *', { y: 20, opacity: 0, duration: .7, stagger: .08, scrollTrigger: { trigger: '.shophd', start: 'top 85%' } });
+G.from('.svc-row > div', { y: 40, opacity: 0, duration: .9, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '.svc-row', start: 'top 85%' } });
+$$('.svc-row svg').forEach(svg => $$('path,rect,circle', svg).forEach(p => { const L = p.getTotalLength(); G.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: svg, start: 'top 88%' } }); }));
+G.from('.svc-cta .row > *', { y: 20, opacity: 0, stagger: .1, duration: .7, scrollTrigger: { trigger: '.svc-cta .row', start: 'top 92%' } });
+addEventListener('load', () => ST.refresh());
 })();

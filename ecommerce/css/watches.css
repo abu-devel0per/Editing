@@ -106,3 +106,8 @@
 .wgrid .pc .qa{justify-content:center}.wgrid .pc .qa button{width:auto;padding:0 18px}
 .pill.w{display:inline-flex}
 .fit-viz .strap{fill:#2a2a2d;opacity:.85}
+/* anatomy callout lines draw out when animated */
+.anim .an-l::after{transform:scaleX(0);transform-origin:0 50%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.anim .an-l:not(.r)::after{transform-origin:100% 50%}
+.anim .an-l::before{transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1) .5s}
+.anim .an-l.in::after{transform:none}.anim .an-l.in::before{transform:none}
