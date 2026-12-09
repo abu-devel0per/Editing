@@ -1,26 +1,119 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clothing — Elza Store</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head><body>
+<title>Clothing — Elza Store</title>
+<meta name="description" content="Shop Elza clothing: tailoring, knitwear, outerwear and shirts. Hover the rail to try pieces on, shop the look, free returns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/clothing.css">
+</head><body>
 <div class="progress"><i></i></div>
 <header class="nav"><div class="wrap">
  <a class="logo" href="index.html" aria-label="Elza Store home">ELZA</a>
- <ul><li><a href="clothing.html" aria-current="page" style="opacity:1;font-weight:600">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="#studio">Style Studio</a></li><li><a href="#perks">Membership</a></li></ul>
+ <ul><li><a href="clothing.html" aria-current="page" class="cur">Clothing</a></li><li><a href="watches.html">Watches</a></li><li><a href="shoes.html">Shoes</a></li><li><a href="sunglasses.html">Sunglasses</a></li><li><a href="index.html#studio">Style Studio</a></li><li><a href="index.html#perks">Membership</a></li></ul>
  <div class="ic"><button class="icb" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="icb bagc" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="bagCount">0</i></button><button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button></div>
 </div></header>
-<div class="mnav" id="mnav"><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="#studio">Style Studio</a><a href="#perks">Membership</a></div>
+<div class="mnav" id="mnav"><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a><a href="index.html#studio">Style Studio</a><a href="index.html#perks">Membership</a></div>
 
-<main><section class="screen soon"><div class="wrap"><span class="eyebrow">1,240 pieces</span><h1 style="font-size:clamp(48px,9vh,88px);font-weight:700;letter-spacing:-.05em">Clothing.</h1><p class="sub" style="margin:2vh 0 3vh">Tailoring, knitwear and outerwear. The full catalogue opens soon.</p><a class="pill" href="index.html#categories">Back to the store</a>
-<div class="frame2"><img src="img/photo-1632149877166-f75d49000351.jpg" alt=""></div></div></section></main>
+<main>
+<!-- 1 HERO -->
+<section class="screen chero"><div class="wrap wide chero-grid">
+ <div class="ctext">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span>Clothing</nav>
+  <h1 class="chars"><span class="ln">Clothing.</span></h1>
+  <p class="sub">Tailoring, knitwear and outerwear — cut to be worn together.</p>
+  <div class="chips" id="heroChips"><a href="#shop" data-f="coats">Coats</a><a href="#shop" data-f="tailoring">Tailoring</a><a href="#shop" data-f="knitwear">Knitwear</a><a href="#shop" data-f="shirts">Shirts</a></div>
+  <div class="ctas"><a class="pill" href="#rail">Browse the rail</a><a class="lnk" href="#shop">Shop all 1,240 pieces</a></div>
+ </div>
+ <div class="cimg" id="heroImg"><img src="img/photo-1668952135120-7d997b1b3778.jpg" alt="Model in a sand suit">
+  <button class="htag" data-qv="sand-suit"><span>New season</span><b>Sand Suit</b><em>$820</em></button></div>
+</div></section>
+
+<!-- 2 THE RAIL -->
+<section class="screen rail" id="rail"><div class="wrap wide">
+ <div class="hd"><span class="eyebrow">The Rail</span><h2 class="words">Hover to try it on.</h2></div>
+ <div class="rodbox">
+  <div class="rod" id="rod"></div>
+  <div class="hangers" id="hangers" role="listbox" aria-label="Clothes on the rail"></div>
+ </div>
+ <div class="pick-panel" id="panel" aria-live="polite">
+  <img id="pImg" alt="">
+  <div class="pinfo"><small id="pCat"></small><b id="pName"></b><span id="pPrice"></span></div>
+  <div class="psizes" id="pSizes"></div>
+  <div class="pbtns"><button class="lnk" id="pView">Quick view</button><button class="pill" id="pAdd">Add to bag</button></div>
+ </div>
+</div></section>
+
+<!-- 3 SHOP THE LOOK -->
+<section class="screen stl" id="look"><div class="wrap wide look-grid">
+ <div class="limg" id="lookImg"><img src="img/photo-1715559522419-db7face19c1c.jpg" alt="Two models wearing Elza tailoring">
+  <button class="hot" style="left:39%;top:40%" data-i="0" aria-label="Cream cropped blazer"><i></i></button>
+  <button class="hot" style="left:60%;top:38%" data-i="1" aria-label="Noir boxy blazer"><i></i></button>
+  <button class="hot" style="left:37%;top:72%" data-i="2" aria-label="Black flared trousers"><i></i></button>
+  <button class="hot" style="left:58%;top:74%" data-i="3" aria-label="Sand wide trousers"><i></i></button>
+  <div class="pop" id="pop"><b></b><span></span></div>
+ </div>
+ <div class="ltext">
+  <span class="eyebrow">Shop the look</span><h2 class="words">Two suits. Four pieces.</h2>
+  <ul class="litems" id="litems"></ul>
+  <div class="ltotal"><span>Complete look</span><b id="lTotal">$0</b></div>
+  <button class="pill" id="lAdd">Add the look</button>
+ </div>
+</div></section>
+
+<!-- 4 SHOP ALL -->
+<section class="shop" id="shop"><div class="wrap wide">
+ <div class="shophd"><div><span class="eyebrow">All clothing</span><h2 class="words">Find your piece.</h2></div>
+  <div class="tools"><div class="tabs" id="tabs"><button class="on" data-f="all">All</button><button data-f="coats">Coats</button><button data-f="tailoring">Tailoring</button><button data-f="knitwear">Knitwear</button><button data-f="shirts">Shirts</button></div>
+   <label class="sort">Sort<select id="sort"><option value="feat">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div></div>
+ <div class="grid" id="grid"></div>
+</div></section>
+
+<!-- 5 SERVICE CTA -->
+<section class="screen svc"><div class="wrap">
+ <div class="svc-row">
+  <div><svg viewBox="0 0 48 48"><path d="M10 38 38 10M14 10h24v24"/></svg><b>Free alterations</b><span>Hemming and tailoring, on us.</span></div>
+  <div><svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="20" rx="3"/><path d="M12 14v6M18 14v8M24 14v6M30 14v8M36 14v6"/></svg><b>Size &amp; fit guarantee</b><span>Free exchanges if it doesn't fit.</span></div>
+  <div><svg viewBox="0 0 48 48"><path d="M8 18a16 16 0 1 1 2 18"/><path d="M8 8v10h10"/></svg><b>30-day returns</b><span>Free and effortless.</span></div>
+ </div>
+ <div class="svc-cta"><h2 class="words">Not sure what goes with what?</h2><div class="row"><a class="pill" href="index.html#studio">Try the Style Studio</a><a class="lnk" href="#">Book a free stylist</a></div></div>
+</div></section>
+</main>
+
 <footer><div class="wrap">
  <div class="fnews"><div><b>Get the edit first.</b><small>New arrivals and members-only events.</small></div><form class="f" id="newsForm"><input type="email" required placeholder="Email address" aria-label="Email address"><button class="pill">Subscribe</button></form></div>
  <div class="cols">
   <div><h5>Shop</h5><a href="clothing.html">Clothing</a><a href="watches.html">Watches</a><a href="shoes.html">Shoes</a><a href="sunglasses.html">Sunglasses</a></div>
-  <div><h5>Studio</h5><a href="#studio">Get ready with me</a><a href="#">Book a stylist</a><a href="#">Lookbook</a></div>
-  <div><h5>Membership</h5><a href="#perks">Elza Circle</a><a href="#">Gift cards</a><a href="#">Sign in</a></div>
+  <div><h5>Studio</h5><a href="index.html#studio">Get ready with me</a><a href="#">Book a stylist</a><a href="#">Lookbook</a></div>
+  <div><h5>Membership</h5><a href="index.html#perks">Elza Circle</a><a href="#">Gift cards</a><a href="#">Sign in</a></div>
   <div><h5>Help</h5><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Size guide</a><a href="#">Contact</a></div>
   <div><h5>Elza</h5><a href="#">Our story</a><a href="#">Studios</a><a href="#">Careers</a></div>
  </div>
  <div class="legal"><span>© 2026 Elza Store. A fictional concept store; photos via Unsplash.</span><div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Pay in 4</span></div></div>
 </div></footer>
 
-<script>document.getElementById('burger').onclick=()=>document.body.classList.toggle('menu');try{const c=JSON.parse(localStorage.getItem('elza-bag'))||[];document.getElementById('bagCount').textContent=c.reduce((a,b)=>a+b.qty,0)}catch(e){}</script>
+<!-- quick view -->
+<div class="qv" id="qv" role="dialog" aria-modal="true" aria-label="Quick view" hidden>
+ <div class="qv-box">
+  <button class="qv-x" id="qvClose" aria-label="Close">✕</button>
+  <div class="qv-img"><img id="qvImg" alt=""></div>
+  <div class="qv-info">
+   <small id="qvCat"></small><h3 id="qvName"></h3><p class="qv-price" id="qvPrice"></p>
+   <p class="qv-desc" id="qvDesc"></p>
+   <div class="qv-lab">Size</div><div class="qv-sizes" id="qvSizes"></div>
+   <button class="pill" id="qvAdd">Add to bag</button>
+   <ul class="qv-perks"><li>Free express shipping over $150</li><li>Free alterations &amp; 30-day returns</li></ul>
+  </div>
+ </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag" aria-hidden="true">
+ <div class="dh"><b>Your bag <span id="dCount">(0)</span></b><button id="dClose" aria-label="Close bag">✕</button></div>
+ <div class="ship"><span id="shipTxt"></span><div class="sbar"><i id="shipBar"></i></div></div>
+ <div class="items" id="dItems"></div>
+ <div class="df"><div class="tot"><span>Subtotal</span><b id="dTotal">$0</b></div><button class="pill">Check out</button></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="js/clothing.js"></script>
 </body></html>
