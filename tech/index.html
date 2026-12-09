@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kesi Glide — Wireless precision mouse</title>
+<meta name="description" content="Kesi Glide. A 58-gram wireless mouse shaped from a single curve.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-theme="light">
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav class="nav"><div class="nav-in">
+ <a class="brand" href="#top">kesi</a>
+ <ul><li><a href="#design">Design</a></li><li><a href="#features">Features</a></li><li><a href="#inside">Inside</a></li><li><a href="#specs">Specs</a></li></ul>
+ <a class="pill sm" href="#buy">Buy</a>
+</div></nav>
+
+<main id="top">
+ <!-- HERO -->
+ <section id="hero" class="scene" data-theme="light" style="--h:200vh">
+  <div class="sticky"><div class="hero-copy">
+   <p class="eyebrow">Kesi Glide</p>
+   <h1>Weightless.<br>Precise. Quiet.</h1>
+   <p class="lede">A 58-gram wireless mouse, shaped from a single curve.</p>
+   <div class="ctas"><a class="pill" href="#buy">Buy — $129</a><a class="link" href="#design">Learn more <span>›</span></a></div>
+  </div><div class="scroll-hint" aria-hidden="true"><span></span></div></div>
+ </section>
+
+ <!-- DESIGN STATEMENT -->
+ <section id="design" class="scene" data-theme="dark" style="--h:220vh">
+  <div class="sticky"><div class="statement">
+   <p class="eyebrow">Design</p>
+   <p class="big reveal">One continuous surface. No seams where your palm rests. Fifty-eight grams that disappear the moment you pick it up.</p>
+  </div></div>
+ </section>
+
+ <!-- FEATURES (pinned steps) -->
+ <section id="features" class="scene" data-theme="dark" style="--h:500vh">
+  <div class="sticky">
+   <div class="panels">
+    <article class="panel on"><p class="eyebrow">MagFlow wheel</p><h2>Scroll a thousand lines in a second.</h2><p>A steel-core wheel that switches from ratchet to free-spin the moment you flick it.</p></article>
+    <article class="panel"><p class="eyebrow">Halo sensor</p><h2>26,000 DPI. Even on glass.</h2><p>Tracks on any surface you own, with zero smoothing and zero acceleration.</p></article>
+    <article class="panel"><p class="eyebrow">Silent switches</p><h2>Every click. None of the noise.</h2><p>Optical switches rated for 40 million presses, damped to just 22 dB.</p></article>
+    <article class="panel"><p class="eyebrow">Battery</p><h2>Seventy days on one charge.</h2><p>USB-C on the back. One minute of charging gives you a full day of work.</p></article>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- STATS -->
+ <section id="stats" data-theme="light">
+  <div class="wrap">
+   <p class="eyebrow center">By the numbers</p>
+   <div class="stats">
+    <div><b data-n="58">0</b><span>grams</span></div>
+    <div><b data-n="26000">0</b><span>DPI sensor</span></div>
+    <div><b data-n="70">0</b><span>days of battery</span></div>
+    <div><b data-n="8000">0</b><span>Hz polling</span></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- COLORWAYS -->
+ <section id="colors" class="scene" data-theme="light" style="--h:180vh">
+  <div class="sticky"><div class="colors-copy">
+   <p class="eyebrow center">Finishes</p>
+   <h2>Two finishes.<br>Both quiet.</h2>
+  </div>
+  <div class="swatches" role="radiogroup" aria-label="Finish">
+   <button class="sw on" data-c="snow" role="radio" aria-checked="true"><i style="--c:#f2f2f0"></i>Snow</button>
+   <button class="sw" data-c="onyx" role="radio" aria-checked="false"><i style="--c:#232326"></i>Onyx</button>
+  </div></div>
+ </section>
+
+ <!-- EXPLODED / REASSEMBLED -->
+ <section id="inside" class="scene" data-theme="dark" style="--h:420vh">
+  <div class="sticky">
+   <div class="ex-head a"><p class="eyebrow">Inside</p><h2>Nothing wasted.</h2><p>Eight parts. Each one there for a reason.</p></div>
+   <div id="labels" aria-hidden="true"><svg id="leaders"></svg></div>
+   <ol class="ex-list" id="exlist"></ol>
+   <div class="ex-head b" id="buy"><div class="ring" aria-hidden="true"></div><p class="eyebrow">Kesi Glide</p><h2>Click. And it's whole.</h2><p>From $129. Free delivery and 60-day returns.</p><div class="ctas"><a class="pill inv" href="#specs">Buy now</a><a class="link" href="#specs">Compare specs <span>›</span></a></div></div>
+  </div>
+ </section>
+
+ <!-- SPECS -->
+ <section id="specs" data-theme="light">
+  <div class="wrap">
+   <p class="eyebrow">Tech specs</p>
+   <h2 class="sec-h">Kesi Glide.</h2>
+   <dl class="spec">
+    <div><dt>Size and weight</dt><dd>118 × 62 × 38 mm<br>58 g</dd></div>
+    <div><dt>Sensor</dt><dd>Halo optical sensor<br>100 – 26,000 DPI, 650 IPS, 50 G</dd></div>
+    <div><dt>Switches</dt><dd>Silent optical, 40 M clicks<br>22 dB click sound</dd></div>
+    <div><dt>Wheel</dt><dd>MagFlow steel core<br>Ratchet and free-spin modes</dd></div>
+    <div><dt>Connectivity</dt><dd>Bluetooth 5.4 and 2.4 GHz<br>Up to 3 devices, 8,000 Hz wired</dd></div>
+    <div><dt>Battery</dt><dd>600 mAh, up to 70 days<br>USB-C fast charge</dd></div>
+    <div><dt>Materials</dt><dd>Recycled polycarbonate shell<br>Magnesium base, PTFE feet</dd></div>
+    <div><dt>In the box</dt><dd>Kesi Glide, braided USB-C cable,<br>2.4 GHz receiver, spare feet</dd></div>
+   </dl>
+  </div>
+ </section>
+
+ <!-- ABOUT + CONTACT -->
+ <section id="about" data-theme="light" class="about">
+  <div class="wrap about-g">
+   <div><p class="eyebrow">About</p><h2 class="sec-h">Made by a small studio that cares about the details.</h2></div>
+   <div><p>Kesi is a team of nine designers and engineers in Rotterdam. We make one thing at a time, and we make it last.</p>
+    <form class="contact" onsubmit="event.preventDefault();this.querySelector('button').textContent='Thanks — we’ll be in touch.'">
+     <label class="sr" for="em">Email</label><input id="em" type="email" required placeholder="Email address"><button class="pill">Get updates</button>
+    </form>
+    <p class="small">hello@kesi.example · Keilestraat 9, Rotterdam</p></div>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap"><span>© 2027 Kesi Studio. A fictional brand made for a portfolio.</span><span>Privacy · Terms · Contact</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
