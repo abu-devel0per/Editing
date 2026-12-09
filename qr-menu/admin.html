@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf7f1">
+<title>Dashboard — Hearth &amp; Fig</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1a16'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23f6d9a4'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<aside class="side">
+  <div class="sbrand"><span class="smark">H</span><div><b id="rName">Hearth &amp; Fig</b><small>Owner dashboard</small></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Today</button>
+    <button role="tab" data-tab="menu" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h3a3 3 0 0 0 0-5H5M15 3c-2 2-2 6 0 8v10M19 3v18"/></svg>Menu</button>
+    <button role="tab" data-tab="tables" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>Tables &amp; QR</button>
+    <button role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
+  <div class="slinks">
+    <a href="kitchen.html" target="_blank" rel="noopener">Open kitchen screen ↗</a>
+    <a href="menu.html?t=1" target="_blank" rel="noopener">Open guest menu ↗</a>
+  </div>
+</aside>
+
+<main class="main">
+  <!-- TODAY -->
+  <section class="panel" id="p-today" role="tabpanel">
+    <header class="ph"><div><h1>Today</h1><p id="todayDate"></p></div><span class="live"><i></i>Live</span></header>
+    <div class="empty-state" id="noData" hidden>
+      <h2>No orders yet today</h2>
+      <p>Orders appear here the moment a guest sends one from their table. Want to see it full?</p>
+      <button class="btn accent" data-seed>Load a sample day</button>
+    </div>
+    <div id="todayBody">
+      <div class="kpis" id="kpis"></div>
+      <div class="two">
+        <div class="box">
+          <div class="bh"><h2>Orders by hour</h2><small id="peak"></small></div>
+          <div class="chart" id="hourChart"></div>
+        </div>
+        <div class="box">
+          <div class="bh"><h2>Best sellers</h2><small>units sold today</small></div>
+          <ol class="tops" id="tops"></ol>
+        </div>
+      </div>
+      <div class="box">
+        <div class="bh"><h2>Recent orders</h2><small id="openCount"></small></div>
+        <div class="tbl-wrap"><table class="tbl" id="orders"><thead><tr><th>Order</th><th>Table</th><th>Items</th><th>Placed</th><th>Status</th><th class="r">Total</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="panel" id="p-menu" role="tabpanel" hidden>
+    <header class="ph"><div><h1>Menu</h1><p>Changes show on every guest’s phone instantly.</p></div>
+      <label class="msearch"><span class="sr">Search dishes</span><input id="mq" type="search" placeholder="Search dishes…"></label></header>
+    <div id="menuList"></div>
+  </section>
+
+  <!-- TABLES -->
+  <section class="panel" id="p-tables" role="tabpanel" hidden>
+    <header class="ph"><div><h1>Tables &amp; QR codes</h1><p>Print these and stick one on each table. Each code opens the menu for that table.</p></div>
+      <div class="ph-actions"><label class="num">Tables <input id="tableCount" type="number" min="1" max="60"></label><button class="btn" id="printBtn">Print all</button></div></header>
+    <p class="notice" id="urlNote" hidden></p>
+    <div class="qrs" id="qrs"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="p-settings" role="tabpanel" hidden>
+    <header class="ph"><div><h1>Settings</h1><p>Your restaurant’s details and pricing.</p></div></header>
+    <form class="box form" id="settingsForm">
+      <label>Restaurant name<input name="name" maxlength="40" required></label>
+      <label>Currency symbol<input name="currency" maxlength="4" required></label>
+      <label>Tax (%)<input name="tax" type="number" min="0" max="40" step="0.5"></label>
+      <label>Service charge (%)<input name="service" type="number" min="0" max="25" step="0.5"></label>
+      <div class="form-foot"><button class="btn accent" type="submit">Save changes</button><span class="saved" id="saved" hidden>Saved ✓</span></div>
+    </form>
+    <div class="box danger">
+      <h2>Demo data</h2>
+      <p>Fill the app with a realistic day of orders, or start clean.</p>
+      <div class="row-btns">
+        <button class="btn ghost" data-seed>Load a sample day</button>
+        <button class="btn ghost" id="clearOrders">Clear all orders</button>
+        <button class="btn ghost warn" id="resetAll">Reset everything</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

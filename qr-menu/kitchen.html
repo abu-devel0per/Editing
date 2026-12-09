@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14110e">
+<title>Kitchen — Hearth &amp; Fig</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314110e'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23f08a5d'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/kitchen.css">
+</head>
+<body>
+<header class="kbar">
+  <div class="kbrand"><span class="kmark">H</span><div><b id="rName">Hearth &amp; Fig</b><small>Kitchen display</small></div></div>
+  <div class="kstats" id="kstats"></div>
+  <div class="kright">
+    <span class="kclock" id="clock">--:--</span>
+    <button class="kbtn" id="soundBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="mute" d="m16 9 5 6M21 9l-5 6"/></svg><span>Sound off</span></button>
+    <button class="kbtn" id="testBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Test order</span></button>
+    <a class="kbtn" href="admin.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
+  </div>
+</header>
+
+<div class="calls" id="calls" aria-live="polite"></div>
+
+<main class="board">
+  <section class="col" data-col="new">
+    <h2><span class="dot"></span>New <b id="n-new">0</b></h2>
+    <div class="tickets" id="c-new"></div>
+  </section>
+  <section class="col" data-col="preparing">
+    <h2><span class="dot"></span>Preparing <b id="n-preparing">0</b></h2>
+    <div class="tickets" id="c-preparing"></div>
+  </section>
+  <section class="col" data-col="ready">
+    <h2><span class="dot"></span>Ready to serve <b id="n-ready">0</b></h2>
+    <div class="tickets" id="c-ready"></div>
+  </section>
+</main>
+
+<footer class="kfoot">
+  <span id="servedInfo">0 served today</span>
+  <div class="recall" id="recall"></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/kitchen.js"></script>
+</body>
+</html>

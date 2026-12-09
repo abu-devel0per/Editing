@@ -1,0 +1,60 @@
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.hnav { position: sticky; top: 0; z-index: 10; background: rgba(251, 247, 241, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.hnav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.hbrand { display: flex; align-items: center; gap: 10px; font: 600 18px var(--serif); }
+.hbrand em { font: 500 13px var(--sans); font-style: normal; color: var(--ink-3); margin-left: 4px; }
+.mark { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 19px var(--serif); }
+
+.hhero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+.eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); }
+.hhero h1 { margin: 0; font: 600 clamp(40px, 5.4vw, 66px)/1.03 var(--serif); letter-spacing: -.02em; }
+.hhero h1 span { color: var(--accent); }
+.lead { font-size: 18px; color: var(--ink-2); margin: 20px 0 26px; max-width: 560px; }
+.hctas { display: flex; flex-wrap: wrap; gap: 10px; }
+.tryit { margin: 22px 0 0; padding: 14px 16px; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); font-size: 14.5px; color: var(--ink-2); max-width: 560px; }
+.tryit b { color: var(--ink); }
+
+.hvisual { position: relative; display: flex; justify-content: center; }
+.phone { width: 330px; height: 660px; border-radius: 46px; background: #1d1a16; padding: 12px; box-shadow: 0 40px 80px rgba(40, 24, 8, .28), inset 0 0 0 2px #3a342c; }
+.phone iframe { width: 100%; height: 100%; border: 0; border-radius: 35px; background: var(--bg); pointer-events: none; }
+.scan { position: absolute; left: -10px; bottom: 60px; display: flex; align-items: center; gap: 14px; background: #fff; padding: 12px 18px 12px 12px; border-radius: 18px; box-shadow: var(--shadow-lg); max-width: 260px; }
+.scan .qr { width: 84px; height: 84px; flex: none; }
+.scan .qr svg { width: 100%; height: 100%; display: block; }
+.scan b { display: block; font-size: 14.5px; }
+.scan small { color: var(--ink-3); font-size: 12.5px; }
+
+.problems, .screens { padding-top: 40px; padding-bottom: 40px; }
+.problems h2, .screens h2 { font: 600 34px/1.15 var(--serif); margin: 0 0 22px; letter-spacing: -.01em; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.pgrid article { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 20px; }
+.pgrid b { font-size: 16px; }
+.pgrid p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; }
+
+.sgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.scard { display: flex; flex-direction: column; text-decoration: none; background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 24px; transition: transform .25s var(--ease), box-shadow .25s; }
+.scard:hover { transform: translateY(-4px); box-shadow: 0 24px 50px rgba(40, 28, 12, .14); }
+.scard.dark { background: #1d1a16; color: #f4efe8; }
+.snum { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-2); display: grid; place-items: center; font-weight: 700; }
+.scard.dark .snum { background: #3a2a1f; color: #f08a5d; }
+.scard h3 { margin: 16px 0 6px; font: 600 23px var(--serif); }
+.scard p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; flex: 1; }
+.scard.dark p { color: #b9afa2; }
+.go { font-weight: 700; font-size: 14.5px; color: var(--accent-2); }
+.scard.dark .go { color: #f08a5d; }
+.demo-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; color: var(--ink-2); font-size: 14.5px; }
+
+.hfoot { padding-top: 24px; padding-bottom: 48px; color: var(--ink-3); font-size: 13.5px; border-top: 1px solid var(--line); margin-top: 24px; }
+
+@media (max-width: 920px) {
+  .hhero { grid-template-columns: 1fr; padding-top: 36px; }
+  .hvisual { order: 2; }
+  .pgrid, .sgrid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 18px; }
+  .pgrid, .sgrid { grid-template-columns: 1fr; }
+  .phone { width: 290px; height: 580px; }
+  .scan { position: static; margin-top: 18px; max-width: none; }
+  .hvisual { flex-direction: column; align-items: center; }
+  .hbrand em { display: none; }
+}
