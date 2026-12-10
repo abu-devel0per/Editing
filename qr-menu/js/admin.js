@@ -11,6 +11,7 @@
     tab = t;
     document.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== 'p-' + t; });
+    $('#mTitle').textContent = { today: 'Today', menu: 'Menu', tables: 'QR codes', settings: 'Settings' }[t];
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
     render(true);
     scrollTo(0, 0);
@@ -70,16 +71,18 @@
     const recent = orders.slice().sort((a, b) => b.created - a.created).slice(0, 12);
     const LBL = { new: 'New', preparing: 'Preparing', ready: 'Ready', served: 'Served' };
     $('#orders tbody').innerHTML = recent.map(o => `<tr>
-      <td><b>#${o.no}</b></td><td><span class="kind ${o.kind}">${o.kind === 'takeaway' ? 'Parcel' : 'Table ' + o.table}</span>${o.kind === 'takeaway' && o.customer ? ' ' + esc(o.customer) : ''}</td>
+      <td class="ono"><b>#${o.no}</b></td><td class="ofor"><span class="kind ${o.kind}">${o.kind === 'takeaway' ? 'Parcel' : 'Table ' + o.table}</span>${o.kind === 'takeaway' && o.customer ? ' <span class="cust">' + esc(o.customer) + '</span>' : ''}</td>
       <td class="items" title="${esc(o.lines.map(l => l.qty + '× ' + l.name).join(', '))}">${esc(o.lines.map(l => l.qty + '× ' + l.name).join(', '))}</td>
-      <td>${S.clock(o.created)}</td>
-      <td><select class="st ${o.status}" data-order="${o.id}" aria-label="Status of order ${o.no}">${S.STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LBL[s]}</option>`).join('')}</select></td>
-      <td class="r">${money(o.total)}</td></tr>`).join('');
+      <td class="otime">${S.clock(o.created)}</td>
+      <td class="ost"><label class="stsel ${o.status}"><i></i><select data-order="${o.id}" aria-label="Status of order ${o.no}">${S.STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LBL[s]}</option>`).join('')}</select><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></label></td>
+      <td class="r ototal">${money(o.total)}</td></tr>`).join('');
   }
 
   $('#orders').addEventListener('change', e => {
     const sel = e.target.closest('select[data-order]');
-    if (sel) S.setStatus(sel.dataset.order, sel.value).catch(fail);
+    if (!sel) return;
+    sel.parentNode.className = 'stsel ' + sel.value;
+    S.setStatus(sel.dataset.order, sel.value).catch(fail);
   });
 
   /* single-series bar chart: orders per hour, with hover tooltips */

@@ -113,7 +113,7 @@
 .item.out .add { background: var(--card-2); color: var(--ink-3); box-shadow: none; font-size: 13px; }
 
 .empty { text-align: center; color: var(--ink-2); padding: 60px 0; }
-.foot { padding: 46px 0 150px; text-align: center; color: var(--ink-3); font-size: 13px; }
+.foot { padding: 40px 0 max(32px, env(safe-area-inset-bottom)); text-align: center; color: var(--ink-3); font-size: 13px; }
 .help { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border-radius: 999px; background: var(--card-2); font-weight: 600; font-size: 15px; color: var(--ink); margin-bottom: 14px; }
 .help svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -261,3 +261,5 @@
   .item { grid-template-columns: 1fr 120px; }
   .pic { width: 120px; height: 120px; }
 }
+.has-bar .foot { padding-bottom: 120px; }
+.foot p { margin: 0; }

@@ -33,6 +33,7 @@
   function syncSoundBtn() {
     $('#soundBtn').setAttribute('aria-pressed', soundOn);
     $('#soundBtn span').textContent = soundOn ? 'Sound on' : 'Sound off';
+    $('#soundBtn').title = soundOn ? 'Chime is on' : 'Chime is off';
   }
   $('#soundBtn').addEventListener('click', () => {
     soundOn = !soundOn;
@@ -78,10 +79,11 @@
     const ts = timerState(o);
     const head = o.kind === 'takeaway'
       ? `<span class="t-parcel">Parcel</span><span class="t-name">${esc(o.customer)}</span>`
-      : `<span class="t-table">T${o.table}</span>`;
+      : `<span class="t-label">Table</span><span class="t-table">${o.table}</span>`;
     return `<article class="ticket ${o.status} ${o.kind}${fresh.has(o.id) ? ' fresh' : ''}" data-id="${o.id}">
-      <div class="t-head">${head}<span class="t-no">#${o.no} · ${S.clock(o.created)}</span>
-        <span class="t-time ${ts.cls}" title="${o.status === 'ready' ? 'Waiting to be served' : 'Since ordered'}">${mmss(ts.ms)}</span></div>
+      <div class="t-head"><div class="t-who">${head}</div>
+        <span class="t-time ${ts.cls}" title="${o.status === 'ready' ? 'Waiting to be served' : 'Since ordered'}">${mmss(ts.ms)}</span>
+        <span class="t-no">Order #${o.no} · ${S.clock(o.created)}</span></div>
       <ul class="t-items">${o.lines.map((l, i) => `<li class="${d.includes(i) ? 'done' : ''}" data-i="${i}" title="Tap to tick off">
         <span class="q">${l.qty}×</span>
         <span><span class="n">${esc(l.name)}</span>${l.picks.length ? `<span class="p">${esc(l.picks.join(' · '))}</span>` : ''}${l.note ? `<span class="lnote">${esc(l.note)}</span>` : ''}</span>
@@ -128,14 +130,21 @@
     const timed = today.filter(o => o.times.preparing && o.times.ready);
     const avg = timed.length ? Math.round(timed.reduce((a, o) => a + (o.times.ready - o.created), 0) / timed.length / 60000) : null;
     const late = live.filter(o => timerState(o).cls === 'late').length;
-    $('#kstats').innerHTML = `<span class="kstat"><b>${live.length}</b>open</span>`
-      + `<span class="kstat"><b>${avg != null ? avg + 'm' : '—'}</b>avg ticket time</span>`
-      + `<span class="kstat${late ? ' warn' : ''}"><b>${late}</b>running late</span>`;
+    $('#kstats').innerHTML = `<span class="kstat"><b>${live.length}</b> open</span>`
+      + `<span class="kstat"><b>${avg != null ? avg + ' min' : '—'}</b> avg time</span>`
+      + `<span class="kstat${late ? ' warn' : ''}"><b>${late}</b> late</span>`;
 
     const served = today.filter(o => o.status === 'served').sort((a, b) => (b.times.served || 0) - (a.times.served || 0));
     $('#servedInfo').textContent = `${served.length} served today${served.length ? ' · recall:' : ''}`;
     $('#recall').innerHTML = served.slice(0, 5).map(o => `<button data-recall="${o.id}" title="Bring back to Ready">#${o.no} · ${o.kind === 'takeaway' ? esc(o.customer || 'Parcel') : 'T' + o.table}</button>`).join('');
   }
+
+  /* ---------- status tabs (one column at a time on phones) ---------- */
+  document.querySelectorAll('.ktabs [data-col]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ktabs [data-col]').forEach(x => x.setAttribute('aria-selected', x === b));
+    $('#board').dataset.show = b.dataset.col;
+    if (matchMedia('(min-width: 1000px)').matches) document.querySelector(`.col[data-col="${b.dataset.col}"]`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
 
   /* ---------- actions ---------- */
   document.addEventListener('click', e => {

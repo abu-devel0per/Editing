@@ -367,6 +367,7 @@
   function renderBar() {
     const t = S.totals(cartLines().map(x => ({ unit: x.r.unit, qty: x.l.qty })));
     $('#bar').hidden = !cart.length;
+    document.body.classList.toggle('has-bar', cart.length > 0);
     $('#barN').textContent = t.count;
     $('#barT').textContent = money(t.sub);
   }
@@ -614,7 +615,8 @@
     myOrders().forEach(o => { lastStatus[o.id] = o.status; });
     // came back to the page in this tab: keep going, unless a different table's QR was scanned
     const valid = mode && (mode.kind === 'takeaway' ? !!mode.name : validTable(mode.table));
-    const sameQr = !qrTable || (mode && mode.kind === 'dine' && mode.table === qrTable) || (mode && mode.kind === 'takeaway');
+    // a table QR always wins over an earlier parcel order or a different table
+    const sameQr = !qrTable || (mode && mode.kind === 'dine' && mode.table === qrTable);
     if (valid && sameQr && !wantParcel) {
       $('#start').classList.add('gone');
       renderFor();

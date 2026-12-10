@@ -24,16 +24,37 @@
     <div class="hcopy">
       <p class="eyebrow">QR ordering for restaurants and cafés</p>
       <h1>Scan. Order.<br><span class="grad">Savour.</span></h1>
-      <p class="lead">Guests scan the code on their table — or at the counter for a parcel — and order from their phone. The kitchen sees it instantly. No app, no waiting for a waiter.</p>
-      <div class="hctas">
-        <a class="btn" href="menu.html?t=4">Order as table 4</a>
-        <a class="btn ghost" href="menu.html?mode=parcel">Order a parcel</a>
+      <p class="lead">Guests scan the code on their table, or at the counter for a parcel, and order from their phone. The kitchen sees it instantly.</p>
+
+      <div class="actions">
+        <p class="glabel">Order as a guest</p>
+        <div class="tiles">
+          <a class="tile primary" href="menu.html?t=4">
+            <span class="tic"><svg viewBox="0 0 24 24"><path d="M4 10h16M6 10v9M18 10v9M7 6h10l3 4H4z"/></svg></span>
+            <span class="ttx"><b>Dine in</b><small>Order as Table 4</small></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+          <a class="tile" href="menu.html?mode=parcel">
+            <span class="tic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
+            <span class="ttx"><b>Parcel</b><small>Takeaway, collect at counter</small></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <p class="glabel">Staff screens <span>PIN 1234</span></p>
+        <div class="list">
+          <a class="row" href="kitchen.html">
+            <span class="ric k"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+            <span class="ttx"><b>Kitchen display</b><small>Live tickets, timers and a chime</small></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+          <a class="row" href="admin.html">
+            <span class="ric d"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+            <span class="ttx"><b>Owner dashboard</b><small>Sales, menu, prices and QR codes</small></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </div>
       </div>
-      <div class="links">
-        <a href="kitchen.html">Kitchen screen ›</a>
-        <a href="admin.html">Owner dashboard ›</a>
-      </div>
-      <p class="pinnote">Staff screens use the demo PIN <b>1234</b>.</p>
     </div>
     <div class="hvisual">
       <div class="phone"><iframe src="menu.html?t=4" title="Guest menu preview" loading="lazy" tabindex="-1"></iframe></div>
@@ -48,21 +69,17 @@
     <p class="eyebrow">How it works</p>
     <h2>Three taps from hungry to ordered.</h2>
     <ol class="steps3">
-      <li><span>1</span><b>Scan &amp; confirm</b><p>The table number is set by the QR code and shown in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
-      <li><span>2</span><b>Choose dishes</b><p>A calm, photo-led menu. Options like doneness or sides are simple chips — the order can’t be sent until the kitchen has what it needs.</p></li>
-      <li><span>3</span><b>Follow it live</b><p>“Cooking”, “Ready”, “On its way” — or “Ready for pickup” for parcels. Call a waiter or ask for the bill with one tap.</p></li>
+      <li><span>1</span><b>Scan &amp; confirm</b><p>The QR code sets the table and shows it in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
+      <li><span>2</span><b>Choose dishes</b><p>A calm, photo-led menu. Choices like doneness or sides are simple buttons, and the order can’t be sent until the kitchen has what it needs.</p></li>
+      <li><span>3</span><b>Follow it live</b><p>Cooking, ready, on its way, or ready for pickup for parcels. Call a waiter or ask for the bill with one tap.</p></li>
     </ol>
   </section>
 
-  <section class="screens wrap">
-    <a class="scard" href="menu.html?t=4"><span class="eyebrow">For guests</span><h3>The menu</h3><p>Dine in or parcel, a clear “ordering for” bar that’s always visible, and live tracking.</p><span class="go">Open ›</span></a>
-    <a class="scard" href="kitchen.html"><span class="eyebrow">For the kitchen</span><h3>Kitchen display</h3><p>Tickets arrive with a chime. Parcels are marked clearly. Timers turn red when an order runs late.</p><span class="go">Open ›</span></a>
-    <a class="scard" href="admin.html"><span class="eyebrow">For the owner</span><h3>Dashboard</h3><p>Today’s sales, best sellers, live prices and sold-out dishes, and printable QR codes.</p><span class="go">Open ›</span></a>
-  </section>
-
   <section class="demo wrap">
-    <button class="btn ghost" id="seed">Fill with a sample day of orders</button>
-    <span>Orders sync live between every phone, the kitchen screen and the dashboard.</span>
+    <div class="demo-card">
+      <div><b>See it busy</b><p>Fill the kitchen and dashboard with a realistic day of orders. Everything syncs live between phones, the kitchen and the dashboard.</p></div>
+      <button class="btn" id="seed">Load a sample day</button>
+    </div>
   </section>
 </main>
 
