@@ -106,3 +106,4 @@
 .mono { overflow: hidden; }
 .mono.has-logo { background: #fff; }
 .mono img { width: 100%; height: 100%; object-fit: cover; }
+.glabel span + span { margin-left: 4px; }

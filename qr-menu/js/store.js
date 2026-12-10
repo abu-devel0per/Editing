@@ -13,11 +13,12 @@
   const cfg = window.QRM_CONFIG || {};
   const LIVE = !!(cfg.url && cfg.key && window.supabase);
   const KEY = LIVE ? 'hearthfig:live-cache' : 'hearthfig:v1';
-  const PIN_KEY = 'hearthfig:pin';
+  const AUTH_KEY = 'hearthfig:auth:';
 
   const defaults = () => ({
     settings: { name: 'Hearth & Fig', currency: '$', tax: 8, service: 0, tables: 12, logo: '', review: '' },
     overrides: {},   // itemId -> { price?, soldOut? }
+    menu: {},        // itemId -> { data, deleted } : dishes the owner added, edited or deleted
     orders: [],      // oldest first
     calls: [],       // waiter / water / bill requests
     seq: 100         // order number counter (demo mode)
@@ -28,7 +29,7 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       if (!s) return defaults();
       const d = defaults();
-      return { ...d, ...s, settings: { ...d.settings, ...s.settings } };
+      return { ...d, ...s, menu: s.menu || {}, settings: { ...d.settings, ...s.settings } };
     } catch (e) { return defaults(); }
   }
 
@@ -40,12 +41,29 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   /* ---------- pure helpers ---------- */
+  /* The menu = dishes in js/data.js, with the owner's edits, deletions and
+     new dishes (state.menu) on top, then live price / sold-out overrides. */
+  const FLAGS = ['veg', 'spicy', 'popular'];
+  function merged() {
+    const m = state.menu || {};
+    const apply = (it, d) => {
+      const tags = it.tags.filter(t => !FLAGS.includes(t)).concat(FLAGS.filter(f => d[f]));
+      return { ...it, name: d.name, desc: d.desc || '', cat: d.cat || it.cat, price: +d.price, img: d.img || it.img || 'img/hero.jpg', tags, custom: true };
+    };
+    const base = MENU.items.filter(it => !(m[it.id] && m[it.id].deleted))
+      .map(it => m[it.id] && m[it.id].data && m[it.id].data.name ? apply(it, m[it.id].data) : it);
+    const extra = Object.keys(m).filter(id => !MENU.items.some(i => i.id === id) && !m[id].deleted && m[id].data && m[id].data.name)
+      .sort((a, b) => (m[a].at || 0) - (m[b].at || 0))
+      .map(id => apply({ id, cat: MENU.categories[0].id, tags: [], opts: [], prep: 10, img: '' }, m[id].data));
+    return base.concat(extra);
+  }
   function items() {
-    return MENU.items.map(it => {
+    return merged().map(it => {
       const o = state.overrides[it.id] || {};
       return { ...it, price: o.price != null ? o.price : it.price, soldOut: !!o.soldOut, basePrice: it.price };
     });
   }
+  const basePrice = id => { const it = merged().find(i => i.id === id); return it ? it.price : 0; };
   const item = id => items().find(i => i.id === id);
 
   function money(n) {
@@ -64,7 +82,7 @@
   /* Rough wait estimate: slowest dish + 2 minutes per order ahead in the queue */
   function eta(order) {
     if (order.status === 'ready' || order.status === 'served') return 0;
-    const prep = Math.max(...order.lines.map(l => (MENU.items.find(i => i.id === l.id) || { prep: 8 }).prep));
+    const prep = Math.max(...order.lines.map(l => (merged().find(i => i.id === l.id) || { prep: 8 }).prep));
     const ahead = state.orders.filter(o => o.created < order.created && (o.status === 'new' || o.status === 'preparing')).length;
     const start = order.times.preparing || order.created;
     return Math.max(1, Math.ceil((start + (prep + ahead * 2) * 60000 - Date.now()) / 60000));
@@ -133,11 +151,16 @@
     clearCall(st, id) { st.calls = st.calls.filter(c => c.id !== id); },
     override(st, id, patch) {
       const o = { ...(st.overrides[id] || {}), ...patch };
-      if (o.price === MENU.items.find(i => i.id === id).price) delete o.price;
+      if (o.price === basePrice(id)) delete o.price;
       if (!o.soldOut) delete o.soldOut;
       if (Object.keys(o).length) st.overrides[id] = o; else delete st.overrides[id];
     },
     settings(st, patch) { st.settings = { ...st.settings, ...patch }; },
+    saveItem(st, id, data) {
+      st.menu = { ...(st.menu || {}), [id]: { data, deleted: false, at: (st.menu && st.menu[id] && st.menu[id].at) || Date.now() } };
+      if (st.overrides[id]) { delete st.overrides[id].price; if (!st.overrides[id].soldOut) delete st.overrides[id]; }
+    },
+    deleteItem(st, id) { st.menu = { ...(st.menu || {}), [id]: { data: {}, deleted: true } }; delete st.overrides[id]; },
     clearOrders(st) { st.orders = []; st.calls = []; }
   };
 
@@ -202,7 +225,14 @@
 
     return {
       ready: Promise.resolve(),
-      requireStaff: () => Promise.resolve(),
+      requireStaff: () => Promise.resolve({ access: 'owner', name: 'Demo', role: 'Owner' }),
+      session: () => ({ access: 'owner', name: 'Demo', role: 'Owner' }),
+      logout: () => Promise.resolve(),
+      attendance: () => Promise.resolve([]),
+      endShift: () => Promise.resolve(),
+      setPins: () => Promise.resolve(),
+      saveItem: (id, data) => Promise.resolve(update(st => mutate.saveItem(st, id, data))),
+      deleteItem: id => Promise.resolve(update(st => mutate.deleteItem(st, id))),
       placeOrder(info, lines, note) {
         return Promise.resolve(update(st => {
           st.seq += 1;
@@ -256,13 +286,14 @@
       if (pulling) { again = true; return pulling; }
       pulling = (async () => {
         const since = new Date(Date.now() - 36 * 3600e3).toISOString();
-        const [s, ov, or, ca] = await Promise.all([
+        const [s, ov, or, ca, mi] = await Promise.all([
           sb.from('settings').select('*').eq('id', 1).single(),
           sb.from('overrides').select('*'),
           sb.from('orders').select('*').gte('created', since).order('created'),
-          sb.from('calls').select('*').order('at')
+          sb.from('calls').select('*').order('at'),
+          sb.from('menu_items').select('*')
         ]);
-        const err = s.error || ov.error || or.error || ca.error;
+        const err = s.error || ov.error || or.error || ca.error || mi.error;
         if (err) throw err;
         const overrides = {};
         ov.data.forEach(r => {
@@ -274,6 +305,7 @@
         state = {
           settings: { name: s.data.name, currency: s.data.currency, tax: +s.data.tax, service: +s.data.service, tables: s.data.tables, logo: s.data.logo || '', review: s.data.review_url || '' },
           overrides, seq: s.data.seq,
+          menu: Object.fromEntries(mi.data.map(r => [r.id, { data: r.data || {}, deleted: r.deleted, at: Date.parse(r.updated) }])),
           orders: or.data.map(fromRow),
           calls: ca.data.map(r => ({ id: r.id, table: r.table_no, type: r.type, at: Date.parse(r.at) }))
         };
@@ -295,72 +327,143 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
     addEventListener('online', pull);
 
-    /* ---- staff PIN ---- */
-    let pinPromise = null;
-    function askPin(wrong) {
-      if (pinPromise) return pinPromise;
-      pinPromise = new Promise(resolve => {
+    /* ---- staff access ----
+       Two PINs: the kitchen PIN opens the kitchen screen; the owner PIN opens
+       the kitchen and the owner dashboard. Kitchen logins are shifts (name +
+       role), which the owner sees as attendance. */
+    let level = 'kitchen';            // what this page needs
+    let authPromise = null;
+    const authKey = () => AUTH_KEY + level;
+    const saved = () => { try { return JSON.parse(localStorage.getItem(authKey())); } catch (e) { return null; } };
+    const pin = () => (saved() && saved().pin) || login(false);
+    const isWrong = e => e && /wrong_pin/.test(e.message);
+    const isOwnerOnly = e => e && /owner_only/.test(e.message);
+
+    function login(reason) {
+      if (authPromise) return authPromise;
+      authPromise = new Promise(resolve => {
+        const owner = level === 'owner';
         const wrap = document.createElement('div');
         wrap.className = 'pin-wrap';
-        wrap.innerHTML = `<form class="pin-box" autocomplete="off">
-          <h2>Staff PIN</h2>
-          <p>${wrong ? 'That PIN didn’t work. Try again.' : 'Kitchen and owner screens are for staff. Enter your PIN to continue.'}</p>
-          <input type="password" inputmode="numeric" maxlength="12" aria-label="Staff PIN" required>
-          ${cfg.pinHint ? `<small>${esc(cfg.pinHint)}</small>` : ''}
-          <button class="btn accent block" type="submit">Continue</button>
+        const ROLES = [['Cook', '👨‍🍳'], ['Server', '🧑‍🍽️'], ['Cashier', '💳'], ['Manager', '🧑‍💼'], ['Helper', '🧽'], ['Owner', '👑']];
+        const last = (() => { try { return JSON.parse(localStorage.getItem(AUTH_KEY + 'last')) || {}; } catch (e) { return {}; } })();
+        wrap.innerHTML = `<form class="pin-box${owner ? '' : ' staff'}" autocomplete="off">
+          <span class="pin-mark" data-brand-mark>${markHTML()}</span>
+          <h2>${owner ? 'Owner dashboard' : 'Kitchen sign in'}</h2>
+          <p class="pin-msg">${reason || (owner ? 'Enter the owner PIN to continue.' : 'Sign in to start your shift. Your name and time are recorded for attendance.')}</p>
+          ${owner ? '' : `<input class="pin-name" name="name" maxlength="40" placeholder="Your name" value="${esc(last.name || '')}" aria-label="Your name" required>
+          <div class="pin-roles" role="radiogroup" aria-label="Your role">${ROLES.map(([r, e]) => `<label><input type="radio" name="role" value="${r}" ${r === (last.role || 'Cook') ? 'checked' : ''}><span>${e} ${r}</span></label>`).join('')}</div>`}
+          <input class="pin-code" type="password" inputmode="numeric" maxlength="8" aria-label="${owner ? 'Owner PIN' : 'Kitchen PIN'}" placeholder="${owner ? 'Owner PIN' : 'PIN'}" required>
+          ${cfg.pinHint ? `<small>${esc(owner ? cfg.pinHint.split('·')[0] : cfg.pinHint)}</small>` : ''}
+          <button class="btn accent block" type="submit">${owner ? 'Unlock' : 'Start shift'}</button>
+          ${owner ? '<a class="pin-alt" href="kitchen.html">Kitchen staff? Open the kitchen screen</a>' : ''}
         </form>`;
         document.body.appendChild(wrap);
-        const input = wrap.querySelector('input');
-        setTimeout(() => input.focus(), 30);
+        const code = wrap.querySelector('.pin-code');
+        const nameEl = wrap.querySelector('.pin-name');
+        setTimeout(() => (nameEl && !nameEl.value ? nameEl : code).focus(), 30);
+        const msg = t => {
+          wrap.querySelector('.pin-msg').textContent = t;
+          const box = wrap.querySelector('.pin-box');
+          box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+        };
         wrap.querySelector('form').addEventListener('submit', async e => {
           e.preventDefault();
-          const pin = input.value.trim();
-          const btn = wrap.querySelector('button');
+          const p = code.value.trim();
+          const btn = wrap.querySelector('button[type="submit"]');
           btn.disabled = true;
-          const { error } = await sb.rpc('staff_check', { p_pin: pin });
-          btn.disabled = false;
-          if (error) {
-            wrap.querySelector('p').textContent = /wrong_pin/.test(error.message) ? 'That PIN didn’t work. Try again.' : 'Can’t reach the server. Check the connection.';
-            input.value = ''; input.focus();
-            wrap.querySelector('.pin-box').classList.remove('shake'); void wrap.offsetWidth; wrap.querySelector('.pin-box').classList.add('shake');
-            return;
+          let rec, error;
+          if (owner) {
+            const r = await sb.rpc('staff_check', { p_pin: p });
+            error = r.error;
+            if (!error && r.data !== 'owner') { btn.disabled = false; code.value = ''; return msg('That’s the kitchen PIN. It only opens the kitchen screen.'); }
+            rec = { pin: p, access: 'owner' };
+          } else {
+            const name = nameEl.value.trim(), role = (wrap.querySelector('[name="role"]:checked') || {}).value;
+            if (!name) { btn.disabled = false; nameEl.focus(); return msg('Please add your name.'); }
+            const r = await sb.rpc('staff_login', { p_pin: p, p_name: name, p_role: role });
+            error = r.error;
+            if (!error) {
+              rec = { pin: p, access: r.data.access, shift: r.data.shift, name, role, since: Date.now() };
+              localStorage.setItem(AUTH_KEY + 'last', JSON.stringify({ name, role }));
+            }
           }
-          localStorage.setItem(PIN_KEY, pin);
+          btn.disabled = false;
+          if (error) { code.value = ''; code.focus(); return msg(isWrong(error) ? 'That PIN didn’t work. Try again.' : 'Can’t reach the server. Check the connection.'); }
+          localStorage.setItem(authKey(), JSON.stringify(rec));
           wrap.remove();
-          pinPromise = null;
-          resolve(pin);
+          authPromise = null;
+          resolve(p);
+          emit();
         });
       });
-      return pinPromise;
+      return authPromise;
     }
-    const pin = () => localStorage.getItem(PIN_KEY) || askPin(false);
 
-    /* Run a staff RPC, asking for the PIN again if it was changed */
+    /* Run a staff RPC; if the PIN was changed by the owner, sign in again */
+    async function rpcStaff(fn, args) {
+      let p = await pin();
+      let { data, error } = await sb.rpc(fn, { p_pin: p, ...args });
+      if (isWrong(error)) {
+        localStorage.removeItem(authKey());
+        p = await login('Your PIN was changed. Please sign in again.');
+        ({ data, error } = await sb.rpc(fn, { p_pin: p, ...args }));
+      }
+      if (isOwnerOnly(error)) throw new Error('Only the owner can do that');
+      if (error) throw new Error(error.message);
+      return data;
+    }
     async function staff(fn, args, local) {
       if (local) { local(state); emit(); }
-      let p = await pin();
-      let { error } = await sb.rpc(fn, { p_pin: p, ...args });
-      if (error && /wrong_pin/.test(error.message)) {
-        localStorage.removeItem(PIN_KEY);
-        p = await askPin(true);
-        ({ error } = await sb.rpc(fn, { p_pin: p, ...args }));
-      }
-      if (error) { pull(); throw new Error(error.message); }
+      try { await rpcStaff(fn, args); } catch (e) { pull(); throw e; }
       soon();
+    }
+
+    // keep the shift alive; if the owner ended it, sign in again
+    let beat = null;
+    function heartbeat() {
+      clearInterval(beat);
+      beat = setInterval(async () => {
+        const a = saved();
+        if (!a || !a.shift || document.hidden) return;
+        const { data, error } = await sb.rpc('staff_ping', { p_pin: a.pin, p_shift: a.shift });
+        if (isWrong(error) || (!error && data === false)) {
+          localStorage.removeItem(authKey());
+          emit();
+          await login(isWrong(error) ? 'Your PIN was changed. Please sign in again.' : 'Your shift was ended. Sign in to start a new one.');
+        }
+      }, 60000);
     }
 
     return {
       ready: pull(),
-      async requireStaff() {
-        const saved = localStorage.getItem(PIN_KEY);
-        if (saved) {
-          const { error } = await sb.rpc('staff_check', { p_pin: saved });
-          if (!error) return;
-          if (!/wrong_pin/.test(error.message)) return; // offline: keep going, actions will retry
-          localStorage.removeItem(PIN_KEY);
-        }
-        await askPin(false);
+      async requireStaff(need = 'kitchen') {
+        level = need;
+        const a = saved();
+        if (a) {
+          const { data, error } = a.shift ? await sb.rpc('staff_ping', { p_pin: a.pin, p_shift: a.shift }) : await sb.rpc('staff_check', { p_pin: a.pin });
+          const ok = !error && (a.shift ? data === true : (need !== 'owner' || data === 'owner'));
+          if (ok || (error && !isWrong(error))) { if (a.shift) heartbeat(); return a; }   // offline: keep going
+          localStorage.removeItem(authKey());
+          await login(error ? 'Your PIN was changed. Please sign in again.' : a.shift ? 'Your shift was ended. Sign in to start a new one.' : '');
+        } else await login(false);
+        if (need === 'kitchen') heartbeat();
+        return saved();
       },
+      session: () => saved(),
+      async logout() {
+        const a = saved();
+        clearInterval(beat);
+        if (a && a.shift) await sb.rpc('staff_logout', { p_pin: a.pin, p_shift: a.shift });
+        localStorage.removeItem(authKey());
+      },
+      attendance: (from, to) => rpcStaff('staff_attendance', { p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() }),
+      endShift: id => rpcStaff('end_shift', { p_shift: id }),
+      setPins: (owner, kitchen) => rpcStaff('set_pins', { p_owner: owner || null, p_kitchen: kitchen || null }).then(() => {
+        if (owner && level === 'owner') { const a = saved(); localStorage.setItem(authKey(), JSON.stringify({ ...a, pin: owner })); }
+      }),
+      saveItem: (id, data) => staff('save_item', { p_id: id, p_data: data }, st => mutate.saveItem(st, id, data)),
+      deleteItem: id => staff('delete_item', { p_id: id }, st => mutate.deleteItem(st, id)),
       async placeOrder(info, lines, note) {
         const parcel = info.kind === 'takeaway';
         const { data, error } = await sb.rpc('place_order', {
@@ -375,28 +478,15 @@
       },
       async staffPlaceOrder(info, lines, note) {
         const parcel = info.kind === 'takeaway';
-        let p = await pin();
-        const args = { p_kind: parcel ? 'takeaway' : 'dine', p_table: parcel ? null : +info.table,
-          p_name: parcel ? info.name : '', p_phone: parcel ? (phone(info.phone) || '') : '', p_lines: lines, p_note: note || '' };
-        let { data, error } = await sb.rpc('staff_place_order', { p_pin: p, ...args });
-        if (error && /wrong_pin/.test(error.message)) {
-          localStorage.removeItem(PIN_KEY); p = await askPin(true);
-          ({ data, error } = await sb.rpc('staff_place_order', { p_pin: p, ...args }));
-        }
-        if (error) throw new Error(error.message);
+        const data = await rpcStaff('staff_place_order', { p_kind: parcel ? 'takeaway' : 'dine', p_table: parcel ? null : +info.table,
+          p_name: parcel ? info.name : '', p_phone: parcel ? (phone(info.phone) || '') : '', p_lines: lines, p_note: note || '' });
         const o = fromRow(data);
         if (!state.orders.some(x => x.id === o.id)) { state.orders.push(o); emit(); }
         soon();
         return o;
       },
       async history(from, to) {
-        let p = await pin();
-        let { data, error } = await sb.rpc('staff_orders', { p_pin: p, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() });
-        if (error && /wrong_pin/.test(error.message)) {
-          localStorage.removeItem(PIN_KEY); p = await askPin(true);
-          ({ data, error } = await sb.rpc('staff_orders', { p_pin: p, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() }));
-        }
-        if (error) throw new Error(error.message);
+        const data = await rpcStaff('staff_orders', { p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() });
         return (data || []).map(fromRow);
       },
       async myOrders() {
@@ -415,7 +505,7 @@
       clearCall: id => staff('clear_call', { p_id: id }, st => mutate.clearCall(st, id)),
       setOverride(id, patch) {
         const merged = { ...(state.overrides[id] || {}), ...patch };
-        const base = MENU.items.find(i => i.id === id).price;
+        const base = basePrice(id);
         return staff('set_override', {
           p_item: id,
           p_price: merged.price != null && merged.price !== base ? merged.price : null,
@@ -446,6 +536,13 @@
     on: fn => (subs.add(fn), () => subs.delete(fn)),
     ready: api.ready,
     requireStaff: api.requireStaff,
+    session: api.session,
+    logout: api.logout,
+    attendance: api.attendance,
+    endShift: api.endShift,
+    setPins: api.setPins,
+    saveItem: api.saveItem,
+    deleteItem: api.deleteItem,
     items, item, money, totals, eta, esc, ago, clock, where, STATUSES,
     device, phone, phoneTyping, initial, markHTML, applyBrand,
     placeOrder: api.placeOrder,

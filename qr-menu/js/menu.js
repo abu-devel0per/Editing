@@ -746,7 +746,7 @@
   /* ============ render ============ */
   function renderAll(force) {
     const st = S.get();
-    const sig = JSON.stringify(st.overrides) + st.settings.currency;
+    const sig = JSON.stringify(st.overrides) + st.settings.currency + Object.entries(st.menu || {}).map(([k, v]) => k + (v.deleted ? 'x' : '') + (v.at || '') + JSON.stringify(v.data || {}).length).join();
     if (force || sig !== menuSig) { menuSig = sig; renderMenu(); }
     renderBar();
     renderOrdersBtn();

@@ -10,13 +10,14 @@
   let knownCalls = null;
   const fresh = new Set();
 
-  /* ---------- sound ---------- */
+  /* ---------- chime (always on) ---------- */
   let ctx = null;
-  let soundOn = localStorage.getItem('hearthfig:kds-sound') === '1';
+  const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { /* no audio */ } };
+  addEventListener('pointerdown', unlock, { passive: true });
+  addEventListener('keydown', unlock);
   function beep(kind) {
-    if (!soundOn) return;
     try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!ctx) return;
       const notes = kind === 'call' ? [660, 660] : [880, 1175];
       notes.forEach((f, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
@@ -30,18 +31,29 @@
       });
     } catch (e) { /* audio not available */ }
   }
-  function syncSoundBtn() {
-    $('#soundBtn').setAttribute('aria-pressed', soundOn);
-    $('#soundBtn span').textContent = soundOn ? 'Sound on' : 'Sound off';
-    $('#soundBtn').title = soundOn ? 'Chime is on' : 'Chime is off';
+
+  /* ---------- who is signed in ---------- */
+  const ROLE_E = { Cook: '👨‍🍳', Server: '🧑‍🍽️', Cashier: '💳', Manager: '🧑‍💼', Helper: '🧽', Owner: '👑' };
+  function renderMe() {
+    const a = S.session();
+    $('#dashLink').hidden = !(a && a.access === 'owner');
+    if (!a) { $('#meName').textContent = 'Signed out'; $('#meRole').textContent = ''; $('#meAv').textContent = '?'; return; }
+    $('#meAv').textContent = S.initial(a.name);
+    $('#meName').textContent = a.name;
+    $('#meRole').textContent = (ROLE_E[a.role] || '') + ' ' + a.role;
+    $('#meSince').textContent = a.since ? `On shift since ${S.clock(a.since)}` : '';
   }
-  $('#soundBtn').addEventListener('click', () => {
-    soundOn = !soundOn;
-    localStorage.setItem('hearthfig:kds-sound', soundOn ? '1' : '0');
-    syncSoundBtn();
-    if (soundOn) { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); beep(); }
+  $('#meBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    const m = $('#meMenu'); m.hidden = !m.hidden;
+    $('#meBtn').setAttribute('aria-expanded', !m.hidden);
   });
-  syncSoundBtn();
+  document.addEventListener('click', e => { if (!e.target.closest('.kme')) { $('#meMenu').hidden = true; $('#meBtn').setAttribute('aria-expanded', 'false'); } });
+  $('#logoutBtn').addEventListener('click', async () => {
+    $('#logoutBtn').disabled = true;
+    try { await S.logout(); } catch (e) { /* offline: still sign out here */ }
+    location.reload();
+  });
 
   /* ---------- timers ---------- */
   const mmss = ms => {
@@ -193,9 +205,10 @@
     toastT = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
-  S.on(render);
+  S.on(() => { render(); renderMe(); });
   render();
-  S.requireStaff();
+  renderMe();
+  S.requireStaff('kitchen').then(() => { renderMe(); unlock(); });
   tick();
   setInterval(tick, 1000);
   setInterval(render, 30000); // refresh "x min ago" labels and stats

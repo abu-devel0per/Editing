@@ -21,10 +21,6 @@ body { min-height: 100vh; display: flex; flex-direction: column; background: var
 .ktool:hover { background: var(--card-2); }
 .ktool svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ktool + .ktool { margin-left: 2px; }
-#soundBtn .wave { display: none; }
-#soundBtn[aria-pressed="true"] { color: var(--green); background: var(--green-soft); }
-#soundBtn[aria-pressed="true"] .wave { display: block; }
-#soundBtn[aria-pressed="true"] .mute { display: none; }
 
 /* ---------- status tabs: a segmented control on phones, column headers on big screens ---------- */
 .ktabs { position: sticky; top: 64px; z-index: 9; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 6px 24px 0; padding: 3px; border-radius: 14px; background: var(--card-2); }
@@ -139,4 +135,22 @@ body { min-height: 100vh; display: flex; flex-direction: column; background: var
   .calls { padding: 0 16px; }
   .board { padding: 14px 16px 20px; }
   .kfoot { padding: 8px 16px max(16px, env(safe-area-inset-bottom)); }
+}
+
+/* signed-in staff chip */
+.ktool[hidden] { display: none; }
+.kme { position: relative; }
+.kme-btn { display: flex; align-items: center; gap: 8px; height: 44px; padding: 3px 12px 3px 3px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
+.kme-av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font: 700 16px/1 var(--display); }
+.kme-tx { text-align: left; line-height: 1.15; }
+.kme-tx b { display: block; font-size: 14px; font-weight: 600; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kme-tx small { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.kme-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 240px; padding: 8px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-lg); animation: tin .2s var(--ease); }
+.kme-menu p { margin: 6px 10px 8px; font-size: 13px; color: var(--ink-2); }
+.kme-menu button { width: 100%; text-align: left; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--red); }
+.kme-menu button:hover { background: var(--card-2); }
+@media (max-width: 760px) {
+  .kme-tx { display: none; }
+  .kme-btn { padding: 3px; height: 42px; }
+  .kme-av { width: 36px; height: 36px; }
 }

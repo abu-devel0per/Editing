@@ -20,7 +20,8 @@
     <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Today</button>
     <button role="tab" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>History</button>
     <button role="tab" data-tab="menu" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3v18M5 8h3a3 3 0 0 0 0-5H5M15 3c-2 2-2 6 0 8v10M19 3v18"/></svg>Menu</button>
-    <button role="tab" data-tab="tables" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg><span class="lg">Tables &amp; QR</span><span class="sm">QR codes</span></button>
+    <button role="tab" data-tab="tables" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg><span class="lg">Tables &amp; QR</span><span class="sm">QR</span></button>
+    <button role="tab" data-tab="staff" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14a6.5 6.5 0 0 1 3 6"/></svg>Staff</button>
     <button role="tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
   </nav>
   <div class="slinks">
@@ -34,7 +35,7 @@
 <main class="main">
   <!-- TODAY -->
   <section class="panel" id="p-today" role="tabpanel">
-    <header class="ph"><div><h1>Today ☀️</h1><p id="todayDate"></p></div><div class="ph-actions"><span class="live"><i></i>Live</span><button class="btn sm" id="newOrder" type="button">＋ New order</button></div></header>
+    <header class="ph"><div><h1>Today ☀️</h1><p id="todayDate"></p></div><div class="ph-actions today-acts"><span class="live"><i></i>Live</span><button class="btn sm" id="newOrder" type="button">＋ New order</button></div></header>
     <div class="empty-state" id="noData" hidden>
       <h2>No orders yet today</h2>
       <p>Orders appear here the moment a guest sends one from their table. Want to see it full?</p>
@@ -67,8 +68,9 @@
 
   <!-- MENU -->
   <section class="panel" id="p-menu" role="tabpanel" hidden>
-    <header class="ph"><div><h1>Menu</h1><p>Changes show on every guest’s phone instantly.</p></div>
-      <label class="msearch"><span class="sr">Search dishes</span><input id="mq" type="search" placeholder="Search dishes…"></label></header>
+    <header class="ph"><div><h1>Menu 🍽️</h1><p>Add, edit or remove dishes. Changes show on every guest’s phone instantly.</p></div>
+      <div class="ph-actions menu-acts"><label class="msearch"><span class="sr">Search dishes</span><input id="mq" type="search" placeholder="Search dishes…"></label><button class="btn" id="addDish" type="button">＋ Add dish</button></div></header>
+    <div class="mstats" id="mstats"></div>
     <div id="menuList"></div>
   </section>
 
@@ -78,6 +80,26 @@
       <div class="ph-actions"><label class="num">Tables <input id="tableCount" type="number" min="1" max="60"></label><button class="btn" id="printBtn">Print all</button></div></header>
     <p class="notice" id="urlNote" hidden></p>
     <div class="qrs" id="qrs"></div>
+  </section>
+
+  <!-- STAFF -->
+  <section class="panel" id="p-staff" role="tabpanel" hidden>
+    <header class="ph"><div><h1>Staff 👥</h1><p>Who’s working right now, attendance, and the PINs for each screen.</p></div><button class="btn ghost sm" id="staffRefresh" type="button">↻ Refresh</button></header>
+    <div class="box">
+      <div class="bh"><h2>🟢 On duty now</h2><small id="dutyCount"></small></div>
+      <div class="duty" id="duty"></div>
+    </div>
+    <div class="box">
+      <div class="bh"><h2>🗓️ Attendance</h2><div class="h-chips" id="attRange"><button type="button" data-att="1" aria-pressed="true">Today</button><button type="button" data-att="7" aria-pressed="false">7 days</button><button type="button" data-att="30" aria-pressed="false">30 days</button></div></div>
+      <div id="attSum"></div>
+      <div id="attList"></div>
+    </div>
+    <form class="box form pins" id="pinForm" autocomplete="off">
+      <div class="wide"><h2>🔐 Screen PINs</h2><p class="hint">Staff sign in to the kitchen with the <b>kitchen PIN</b>, their name and role. The <b>owner PIN</b> opens the kitchen and this dashboard. Only you can change them. Staff who are signed in are asked to sign in again with the new PIN.</p></div>
+      <label>👑 New owner PIN<input name="owner" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="4–8 digits"></label>
+      <label>👨‍🍳 New kitchen PIN<input name="kitchen" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="4–8 digits"></label>
+      <div class="form-foot"><button class="btn accent" type="submit">Update PINs</button><span class="hint">Leave a box empty to keep that PIN.</span></div>
+    </form>
   </section>
 
   <!-- SETTINGS -->

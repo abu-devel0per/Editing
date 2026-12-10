@@ -144,7 +144,24 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .pin-box input { height: 60px; border-radius: 16px; border: 0; background: var(--card-2); color: var(--ink); text-align: center; font-size: 28px; letter-spacing: .5em; font-weight: 600; outline: 0; }
 .pin-box input:focus { box-shadow: inset 0 0 0 2px var(--blue); }
 .pin-box small { color: var(--ink-3); font-size: 13px; }
+.pin-wrap { z-index: 500; overflow-y: auto; }
+.pin-box.staff { max-width: 400px; }
+.pin-mark { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 2px; display: grid; place-items: center; overflow: hidden; background: var(--ink); color: var(--bg); font: 700 26px/1 var(--display); }
+.pin-mark.has-logo { background: #fff; }
+.pin-mark img { width: 100%; height: 100%; object-fit: cover; }
+.pin-box input.pin-name { height: 52px; font-size: 17px; letter-spacing: 0; font-weight: 500; text-align: left; padding: 0 16px; }
+.pin-box input.pin-name::placeholder, .pin-box input.pin-code::placeholder { color: var(--ink-3); letter-spacing: 0; font-weight: 500; font-size: 17px; }
+.pin-roles { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pin-roles label { position: relative; }
+.pin-roles input { position: absolute; opacity: 0; pointer-events: none; }
+.pin-roles span { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--card-2); font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
+.pin-roles input:checked + span { background: var(--ink); color: var(--bg); }
+.pin-roles input:focus-visible + span { box-shadow: 0 0 0 2px var(--blue); }
+.pin-alt { color: var(--blue); font-size: 14px; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+.pin-wrap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.pin-box { min-width: 0; padding: 28px 20px 22px; }
+.pin-box > * { min-width: 0; }

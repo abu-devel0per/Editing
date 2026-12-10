@@ -11,7 +11,8 @@
     tab = t;
     document.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== 'p-' + t; });
-    $('#mTitle').textContent = { today: 'Today', history: 'History', menu: 'Menu', tables: 'QR codes', settings: 'Settings' }[t];
+    $('#mTitle').textContent = { today: 'Today', history: 'History', menu: 'Menu', tables: 'QR codes', staff: 'Staff', settings: 'Settings' }[t];
+    if (t === 'staff') loadStaff();
     if (t === 'history') hist.refresh();
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
     render(true);
@@ -67,7 +68,7 @@
     const top = Object.entries(qty).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const max = top.length ? top[0][1] : 1;
     $('#tops').innerHTML = top.map(([id, n]) => {
-      const it = MENU.items.find(i => i.id === id);
+      const it = S.item(id) || { name: (orders.flatMap(o => o.lines).find(l => l.id === id) || {}).name || 'Removed dish', img: 'img/hero.jpg' };
       return `<li><img src="${it.img}" alt=""><div><div class="nm">${esc(it.name)}</div><div class="meter"><i style="width:${(n / max) * 100}%"></i></div></div><b>${n}</b></li>`;
     }).join('');
 
@@ -149,38 +150,218 @@
   let rz;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => tab === 'today' && renderToday(), 150); });
 
-  /* ---------- menu ---------- */
+  /* ---------- menu: add, edit, delete, sold out ---------- */
+  const CAT_EMOJI = { starters: '🥗', burgers: '🍔', pizza: '🍕', grill: '🥩', bowls: '🥙', desserts: '🍰', drinks: '🥤' };
+  const custom = id => !!(S.get().menu || {})[id];
   function renderMenu() {
     const q = $('#mq').value.trim().toLowerCase();
-    const items = S.items().filter(i => !q || (i.name + ' ' + i.desc).toLowerCase().includes(q));
-    const cur = S.get().settings.currency;
+    const all = S.items();
+    const items = all.filter(i => !q || (i.name + ' ' + i.desc).toLowerCase().includes(q));
+    $('#mstats').innerHTML = `<span><b>${all.length}</b> dishes</span><span><b>${all.filter(i => i.soldOut).length}</b> sold out</span><span><b>${all.filter(i => i.tags.includes('veg')).length}</b> vegetarian</span>`;
     $('#menuList').innerHTML = MENU.categories.map(c => {
       const list = items.filter(i => i.cat === c.id);
-      if (!list.length) return '';
-      return `<div class="mcat"><h2>${esc(c.name)}</h2><div class="mlist">${list.map(i => `
-        <div class="mrow${i.soldOut ? ' out' : ''}" data-id="${i.id}">
-          <img src="${i.img}" alt="">
-          <div class="nm"><b>${esc(i.name)}</b>${i.price !== i.basePrice ? `<small class="chg">Changed from ${money(i.basePrice)}</small>` : `<small>${esc(c.name)}</small>`}</div>
-          <label class="pricein"><span>${esc(cur)}</span><input type="number" min="0" step="0.5" value="${i.price}" aria-label="Price of ${esc(i.name)}"></label>
-          <label class="switch"><input type="checkbox" ${i.soldOut ? 'checked' : ''} aria-label="Sold out: ${esc(i.name)}"><i></i><span>${i.soldOut ? 'Sold out' : 'Available'}</span></label>
-        </div>`).join('')}</div></div>`;
+      if (!list.length && q) return '';
+      return `<div class="mcat"><h2>${CAT_EMOJI[c.id] || ''} ${esc(c.name)} <small>${list.length}</small><button type="button" data-addcat="${c.id}">＋ Add</button></h2>
+        <div class="mlist">${list.map(i => `
+        <div class="mitem${i.soldOut ? ' out' : ''}" data-id="${i.id}" role="button" tabindex="0" aria-label="Edit ${esc(i.name)}">
+          <img src="${esc(i.img)}" alt="" loading="lazy">
+          <div class="mi"><b>${i.tags.includes('veg') ? '<span class="veg-dot" title="Vegetarian"></span>' : ''}${esc(i.name)}</b>
+            <p>${esc(i.desc) || '<i>No description</i>'}</p>
+            <div class="mtags"><span class="pr">${money(i.price)}${i.price !== i.basePrice ? `<s>${money(i.basePrice)}</s>` : ''}</span>
+              ${i.tags.includes('spicy') ? '<i>🌶️ Spicy</i>' : ''}${i.tags.includes('popular') ? '<i>⭐ Popular</i>' : ''}${!MENU.items.some(m => m.id === i.id) ? '<i class="new">✨ New</i>' : ''}${i.opts.length ? `<i>${i.opts.length} choice${i.opts.length > 1 ? 's' : ''}</i>` : ''}</div></div>
+          <label class="switch" title="${i.soldOut ? 'Sold out' : 'Available'}"><input type="checkbox" ${i.soldOut ? '' : 'checked'} aria-label="Available: ${esc(i.name)}"><i></i><span>${i.soldOut ? 'Sold out' : 'Available'}</span></label>
+          <span class="medit" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span>
+        </div>`).join('') || '<p class="notice" style="margin:0;padding:14px">No dishes here yet.</p>'}</div></div>`;
     }).join('') || '<p class="notice">No dishes match.</p>';
   }
   $('#mq').addEventListener('input', renderMenu);
   $('#menuList').addEventListener('change', e => {
-    const row = e.target.closest('.mrow');
-    if (!row) return;
-    const id = row.dataset.id, it = S.item(id);
-    if (e.target.type === 'checkbox') {
-      S.setOverride(id, { soldOut: e.target.checked }).catch(fail);
-      toast(`${it.name} is now ${e.target.checked ? 'sold out' : 'available'}`);
-    } else {
-      const v = Math.round(parseFloat(e.target.value) * 100) / 100;
-      if (!(v >= 0)) { e.target.value = it.price; return; }
-      S.setOverride(id, { price: v }).catch(fail);
-      toast(`${it.name} now ${money(v)}`);
-    }
+    const row = e.target.closest('.mitem');
+    if (!row || e.target.type !== 'checkbox') return;
+    const it = S.item(row.dataset.id), soldOut = !e.target.checked;
+    S.setOverride(it.id, { soldOut }).catch(err => toast(err.message || 'Couldn’t save that'));
+    toast(soldOut ? `🚫 ${it.name} is now sold out` : `✅ ${it.name} is available`);
     renderMenu();
+  });
+  $('#menuList').addEventListener('click', e => {
+    if (e.target.closest('.switch')) return;
+    const add = e.target.closest('[data-addcat]');
+    if (add) return openEditor(null, add.dataset.addcat);
+    const row = e.target.closest('.mitem');
+    if (row) openEditor(row.dataset.id);
+  });
+  $('#menuList').addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('mitem')) { e.preventDefault(); openEditor(e.target.dataset.id); }
+  });
+  $('#addDish').addEventListener('click', () => openEditor(null));
+
+  /* dish editor */
+  let ed = null, edPanel = null;
+  const GALLERY = [...new Set(MENU.items.map(i => i.img))];
+  function photoFrom(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const draw = (w, type, q) => {
+          const h = Math.round(w * 0.75), c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const g = c.getContext('2d');
+          const r = Math.max(w / img.width, h / img.height);
+          const sw = w / r, sh = h / r;
+          g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, w, h);
+          return c.toDataURL(type, q);
+        };
+        let url = draw(560, 'image/webp', 0.78);
+        if (!url.startsWith('data:image/webp')) url = draw(560, 'image/jpeg', 0.75);
+        if (url.length > 150000) url = draw(420, 'image/jpeg', 0.7);
+        URL.revokeObjectURL(img.src);
+        url.length > 158000 ? reject(new Error('big')) : resolve(url);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function openEditor(id, cat) {
+    const it = id ? S.item(id) : null;
+    ed = it ? { id, isNew: false, name: it.name, desc: it.desc, cat: it.cat, price: it.price, img: it.img, veg: it.tags.includes('veg'), spicy: it.tags.includes('spicy'),
+      popular: it.tags.includes('popular'), soldOut: it.soldOut, opts: it.opts, sure: false }
+      : { id: null, isNew: true, name: '', desc: '', cat: cat || MENU.categories[0].id, price: '', img: GALLERY[0], veg: false, spicy: false, popular: false, soldOut: false, opts: [], sure: false };
+    if (!edPanel) {
+      edPanel = Panel.make({ title: 'Dish', foot: true });
+      edPanel.body.addEventListener('click', onEdClick);
+      edPanel.foot.addEventListener('click', onEdClick);
+      edPanel.body.addEventListener('input', e => { const k = e.target.dataset.k; if (k) ed[k] = e.target.value; });
+      edPanel.body.addEventListener('change', async e => {
+        if (e.target.id === 'edFile') {
+          const f = e.target.files[0]; e.target.value = '';
+          if (!f) return;
+          try { ed.img = await photoFrom(f); drawEditor(); } catch (err) { toast('Couldn’t use that photo — try another one'); }
+        }
+        if (e.target.id === 'edAvail') ed.soldOut = !e.target.checked;
+      });
+    }
+    edPanel.setTitle(ed.isNew ? '✨ New dish' : '✏️ Edit dish', ed.isNew ? 'Shows on the menu as soon as you save' : it.name);
+    drawEditor();
+    edPanel.open();
+    setTimeout(() => ed.isNew && edPanel.body.querySelector('[data-k="name"]').focus(), 400);
+  }
+  function drawEditor() {
+    const cur = S.get().settings.currency;
+    edPanel.body.innerHTML = `
+      <div class="ed-photo"><img src="${esc(ed.img)}" alt="">
+        <div class="ed-ph-btns"><label>📷 ${ed.img && ed.img.startsWith('data:') ? 'Change photo' : 'Upload photo'}<input type="file" id="edFile" accept="image/png,image/jpeg,image/webp" hidden></label></div></div>
+      <div class="ed-gallery" aria-label="Or pick a photo">${GALLERY.map(g => `<button type="button" data-img="${esc(g)}" class="${g === ed.img ? 'cur' : ''}" aria-label="Use this photo"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
+      <label class="p-field"><span>Dish name</span><input data-k="name" maxlength="60" value="${esc(ed.name)}" placeholder="e.g. Paneer Tikka"></label>
+      <label class="p-field"><span>Description <i>optional</i></span><textarea data-k="desc" maxlength="220" placeholder="What makes it good, in one line">${esc(ed.desc)}</textarea></label>
+      <div class="ed-row">
+        <label class="p-field ed-price"><span>Price</span><em>${esc(cur)}</em><input data-k="price" type="number" inputmode="decimal" min="0" step="0.5" value="${ed.price === '' ? '' : ed.price}" placeholder="0"></label>
+        <div class="p-field"><span>Availability</span><label class="switch" style="justify-self:start;height:48px"><input type="checkbox" id="edAvail" ${ed.soldOut ? '' : 'checked'}><i></i><span>Available</span></label></div>
+      </div>
+      <div class="p-field"><span>Category</span><div class="p-chips ed-cats">${MENU.categories.map(c => `<label><input type="radio" name="edcat" value="${c.id}" ${c.id === ed.cat ? 'checked' : ''} data-cat="${c.id}"><span>${CAT_EMOJI[c.id] || ''} ${esc(c.name)}</span></label>`).join('')}</div></div>
+      <div class="p-field"><span>Labels</span><div class="p-chips ed-flags">
+        <label><input type="checkbox" data-flag="veg" ${ed.veg ? 'checked' : ''}><span>🥬 Vegetarian</span></label>
+        <label><input type="checkbox" data-flag="spicy" ${ed.spicy ? 'checked' : ''}><span>🌶️ Spicy</span></label>
+        <label><input type="checkbox" data-flag="popular" ${ed.popular ? 'checked' : ''}><span>⭐ Popular</span></label></div></div>
+      ${ed.opts.length ? `<p class="ed-note">🧩 Guest choices kept as they are: ${esc(ed.opts.map(g => g.name.replace(/\?$/, '')).join(' · '))}</p>` : ''}`;
+    edPanel.foot.innerHTML = `${ed.isNew ? '' : `<button type="button" class="btn danger${ed.sure ? ' sure' : ''}" data-ed="delete">${ed.sure ? 'Tap again to delete' : '🗑️ Delete'}</button>`}
+      <button type="button" class="btn" data-ed="save">${ed.isNew ? 'Add to menu' : 'Save changes'}</button>`;
+  }
+  async function onEdClick(e) {
+    const g = e.target.closest('[data-img]');
+    if (g) { ed.img = g.dataset.img; return drawEditor(); }
+    const c = e.target.closest('input[data-cat]');
+    if (c) { ed.cat = c.dataset.cat; return; }
+    const f = e.target.closest('input[data-flag]');
+    if (f) { ed[f.dataset.flag] = f.checked; return; }
+    const b = e.target.closest('[data-ed]');
+    if (!b) return;
+    if (b.dataset.ed === 'delete') {
+      if (!ed.sure) { ed.sure = true; drawEditor(); setTimeout(() => { if (ed && ed.sure) { ed.sure = false; edPanel.isOpen && drawEditor(); } }, 4000); return; }
+      const name = ed.name;
+      b.disabled = true;
+      try { await S.deleteItem(ed.id); toast(`🗑️ ${name} removed from the menu`); edPanel.close(); } catch (err) { toast(err.message || 'Couldn’t delete — check the connection'); b.disabled = false; }
+      return;
+    }
+    const name = ed.name.trim(), price = Math.round(parseFloat(ed.price) * 100) / 100;
+    if (!name) { edPanel.body.querySelector('[data-k="name"]').focus(); return toast('Please give the dish a name'); }
+    if (!(price >= 0)) { edPanel.body.querySelector('[data-k="price"]').focus(); return toast('Please add a price'); }
+    const id = ed.id || ('c-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) + '-' + Math.random().toString(36).slice(2, 6)).replace(/--+/g, '-');
+    const data = { name, desc: ed.desc.trim(), cat: ed.cat, price, img: ed.img, veg: ed.veg, spicy: ed.spicy, popular: ed.popular };
+    b.disabled = true; b.textContent = 'Saving…';
+    try {
+      await S.saveItem(id, data);
+      const wasOut = (S.get().overrides[id] || {}).soldOut || false;
+      if (wasOut !== ed.soldOut) await S.setOverride(id, { soldOut: ed.soldOut });
+      toast(ed.isNew ? `✨ ${name} added to the menu` : `✅ ${name} saved`);
+      edPanel.close();
+    } catch (err) {
+      toast(/img/.test(err.message) ? 'That photo is too large — try another one' : err.message || 'Couldn’t save — check the connection');
+      b.disabled = false; b.textContent = ed.isNew ? 'Add to menu' : 'Save changes';
+    }
+  }
+
+  /* ---------- staff: on duty, attendance, PINs ---------- */
+  let attDays = 1, staffT = null;
+  const ROLE_E = { Cook: '👨‍🍳', Server: '🧑‍🍽️', Cashier: '💳', Manager: '🧑‍💼', Helper: '🧽', Owner: '👑' };
+  const hm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m'; };
+  async function loadStaff() {
+    clearTimeout(staffT);
+    const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (attDays - 1));
+    let rows;
+    try { rows = await S.attendance(+start, Date.now() + 864e5); } catch (e) { $('#duty').innerHTML = `<p class="none">${esc(e.message || 'Couldn’t load staff')}</p>`; return; }
+    const now = Date.now();
+    rows = rows.map(r => ({ ...r, started: Date.parse(r.started), last: Date.parse(r.last_seen), ended: r.ended ? Date.parse(r.ended) : null }))
+      .map(r => ({ ...r, end: r.ended || (r.active ? now : r.last) }));
+    const on = rows.filter(r => r.active);
+    $('#dutyCount').textContent = on.length ? `${on.length} working` : '';
+    $('#duty').innerHTML = on.length ? on.map(r => `<div class="dcard"><span class="dav">${esc(S.initial(r.name))}</span>
+        <div><b>${esc(r.name)}</b><small>${ROLE_E[r.role] || ''} ${esc(r.role)} · since ${S.clock(r.started)} · ${hm(now - r.started)}</small></div>
+        <button type="button" data-end="${r.id}" title="End this shift">End</button></div>`).join('')
+      : '<p class="none">Nobody is signed in to the kitchen right now.</p>';
+    // per person summary
+    const per = {};
+    rows.forEach(r => {
+      const k = r.name.toLowerCase();
+      const p = per[k] = per[k] || { name: r.name, role: r.role, ms: 0, days: new Set(), first: r.started };
+      p.ms += r.end - r.started; p.days.add(new Date(r.started).toDateString()); p.first = Math.min(p.first, r.started);
+    });
+    const ppl = Object.values(per).sort((a, b) => b.ms - a.ms);
+    $('#attSum').innerHTML = ppl.length ? `<table class="att-sum"><thead><tr><th>Name</th><th class="hide-m">Role</th><th class="r">Days</th><th class="r">Hours</th></tr></thead><tbody>
+      ${ppl.map(p => `<tr><td><b>${esc(p.name)}</b></td><td class="hide-m">${ROLE_E[p.role] || ''} ${esc(p.role)}</td><td class="r">${p.days.size}</td><td class="r">${hm(p.ms)}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="none" style="color:var(--ink-3);margin:6px 0">No sign-ins in this period yet. Staff sign in on the kitchen screen with the kitchen PIN.</p>';
+    let last = '';
+    $('#attList').innerHTML = rows.map(r => {
+      const d = new Date(r.started).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+      const head = d !== last ? `<p class="att-day">${d}</p>` : ''; last = d;
+      return head + `<div class="att-row"><span><b>${esc(r.name)}</b> <small>${ROLE_E[r.role] || ''} ${esc(r.role)}${r.access === 'owner' ? ' · owner PIN' : ''}</small></span>
+        <small>${S.clock(r.started)} – ${r.active ? '<span class="on">now</span>' : S.clock(r.end)}</small><span class="hrs">${hm(r.end - r.started)}</span></div>`;
+    }).join('');
+    if (tab === 'staff') staffT = setTimeout(loadStaff, 60000);
+  }
+  $('#duty').addEventListener('click', async e => {
+    const b = e.target.closest('[data-end]');
+    if (!b || !confirm('End this person’s shift? They will be signed out of the kitchen.')) return;
+    try { await S.endShift(b.dataset.end); toast('Shift ended'); loadStaff(); } catch (err) { toast(err.message); }
+  });
+  $('#attRange').addEventListener('click', e => {
+    const b = e.target.closest('[data-att]');
+    if (!b) return;
+    attDays = +b.dataset.att;
+    $('#attRange').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    loadStaff();
+  });
+  $('#staffRefresh').addEventListener('click', loadStaff);
+  $('#pinForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, o = f.elements.owner.value.trim(), k = f.elements.kitchen.value.trim();
+    if (!o && !k) return toast('Type a new PIN first');
+    if ((o && !/^\d{4,8}$/.test(o)) || (k && !/^\d{4,8}$/.test(k))) return toast('PINs are 4 to 8 digits');
+    if (o && o === k) return toast('Owner and kitchen PINs must be different');
+    try {
+      await S.setPins(o, k);
+      f.reset();
+      toast(`🔐 ${o && k ? 'Both PINs' : o ? 'Owner PIN' : 'Kitchen PIN'} updated`);
+    } catch (err) { toast(/same_pin/.test(err.message) ? 'Owner and kitchen PINs must be different' : /bad_pin/.test(err.message) ? 'PINs are 4 to 8 digits' : err.message); }
   });
 
   /* ---------- tables & QR ---------- */
@@ -313,5 +494,5 @@
   S.on(() => render());
   setInterval(() => tab === 'today' && renderToday(), 30000);
   show(location.hash.slice(1) || 'today');
-  S.requireStaff();
+  S.requireStaff('owner');
 })();
