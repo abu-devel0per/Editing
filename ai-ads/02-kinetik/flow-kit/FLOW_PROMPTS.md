@@ -1,9 +1,9 @@
 KINETIK "Drop 07 lands" — Google Flow shot list
 
 SETTINGS FOR EVERY SHOT
-- Open labs.google/flow, start a new project.
+- Works on your phone: open flow.google.com (or labs.google/flow) in Chrome, signed in with your Google AI Pro account. Start a new project.
 - Mode: Frames to Video. Upload the matching start frame as the FIRST frame (leave the end frame empty).
-- Model: Veo 3.1 Fast (cheapest; fits the free daily credits). Check the credit cost shown before generating.
+- Model: the cheapest video model in the list (Veo 3.1 Fast was retired on 5 Dec; pick the current Fast/Flash model, e.g. Omni Flash). Resolution 720p. Check the credit cost shown before generating. Your Pro plan has 1,000 credits a month.
 - Aspect ratio: 9:16 portrait. Outputs per prompt: 1.
 - Paste the prompt below exactly. Sound on is fine (I re-mix the audio).
 - Download each result and upload it to the Drive folder "CLIPS – drop Flow videos here", named shot1.mp4 … shot4.mp4.
