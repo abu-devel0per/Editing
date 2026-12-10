@@ -79,3 +79,17 @@
 .th .concept { position: absolute; right: 12px; top: 12px; z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; color: #0A0A0B; background: var(--accent); }
 .proj p.desc { margin-top: 8px; color: var(--mute); opacity: .85; font-size: 14px; line-height: 1.5; max-width: 60ch; }
 @media (max-width: 600px) { .proj p.desc { font-size: 12.5px; } .th .concept { font-size: 10px; padding: 5px 8px; } }
+
+/* grouped pages (websites vs web apps): separate sections */
+.gjump { display: flex; gap: 8px; margin-top: 40px; flex-wrap: wrap; }
+.gjump a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 18px; border-radius: 999px; background: var(--s1); border: 1px solid var(--line); font-size: 15px; font-weight: 550; color: #fff; transition: border-color .25s; }
+.gjump a:hover { border-color: var(--accent); }
+.gjump a span { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; background: var(--accent); color: #0A0A0B; font-size: 13px; font-weight: 650; }
+.wgroup { margin-top: clamp(56px, 7vw, 96px); scroll-margin-top: 110px; }
+.wgroup + .wgroup { padding-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line); }
+.ghead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap; }
+.ghead h2 { font-size: clamp(36px, 4.6vw, 64px); letter-spacing: -.05em; line-height: 1; font-weight: 650; }
+.ghead h2 sup { font-size: .32em; letter-spacing: 0; margin-left: 10px; color: var(--accent); font-family: var(--mono, ui-monospace, monospace); vertical-align: super; }
+.ghead p { color: var(--mute); font-size: 17px; max-width: 420px; margin: 0; }
+.wgroup .filters { margin-top: 28px; }
+.gjump + .wgroup { margin-top: clamp(40px, 5vw, 64px); }
