@@ -71,6 +71,7 @@ const V = {
     const regs = Object.entries(s.byRegion).sort((a, b) => b[1] - a[1]).slice(0, 6), maxR = Math.max(...regs.map((x) => x[1]), 1);
     const flagged = L.filter((l) => l.needsAbu), rep = D.reports.at(-1);
     const demo = D.leads.filter((l) => l.demo).length;
+    if (!D.leads.length) return `<div class="card empty" style="padding:60px 30px"><h2 style="color:var(--tx);font-size:22px;letter-spacing:-.02em">Your CRM is live and empty</h2><p style="margin:10px auto 22px;max-width:520px">Leads appear here as soon as the agents start their shifts. Say hi to them in <a href="#chat" style="text-decoration:underline">Team chat</a>, or load fictional demo data to explore. Agents never contact demo leads.</p><button class="btn pri" id="seedDemo">${I('spark')}Load demo data</button></div>`;
     return `${demo ? `<div class="callout">${I('flag')}<div style="flex:1"><b>You are looking at ${demo} fictional demo leads.</b> Agents never contact them. Clear them when you are ready for real data.</div><button class="btn sm" id="clearDemo">Clear demo data</button></div>` : ''}<div class="hello"><div><h2>${greet}, ${esc(D.config.owner.name)}</h2><p>${flagged.length ? `<b>${flagged.length} conversation${flagged.length > 1 ? 's' : ''}</b> need you and ` : ''}${s.pendingDrafts} draft${s.pendingDrafts === 1 ? '' : 's'} wait for approval.</p></div><a class="btn pri" href="#inbox">${I('inbox')}Open Needs you</a></div>
     <div class="grid g5">
       ${kpi('Active leads', L.filter((l) => !['won', 'lost'].includes(l.stage)).length, `${L.filter((l) => l.stage === 'new').length} not yet contacted`)}
@@ -235,6 +236,7 @@ function bindCommon(root) {
 }
 function bind() {
   const pg = $('#page'); bindCommon(pg);
+  if ($('#seedDemo')) $('#seedDemo').onclick = () => op({ op: 'seeddemo' }, 'Demo data loaded');
   if ($('#clearDemo')) $('#clearDemo').onclick = () => confirm('Delete all demo leads, chats and briefs?') && op({ op: 'cleardemo' }, 'Demo data cleared');
   $$('[data-room]').forEach((b) => (b.onclick = () => { room = b.dataset.room; render(); }));
   $$('[data-chip]').forEach((b) => (b.onclick = () => sendChat(b.dataset.chip)));

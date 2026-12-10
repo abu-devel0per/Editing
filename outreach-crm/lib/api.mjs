@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import * as C from './core.mjs';
 import * as S from './store.mjs';
 import { run } from './commands.mjs';
+import { buildDemo } from './seed.mjs';
 
 const E = process.env, PASSWORD = E.CRM_PASSWORD, AGENT_TOKEN = E.CRM_AGENT_TOKEN, SESSION = E.CRM_SESSION_SECRET || 'local';
 const MODEL = E.CHAT_MODEL || 'google/gemini-2.5-flash';
@@ -107,6 +108,7 @@ const OPS = {
   draft: (db, a) => C.setDraft(db, a.id, a.status, a.text), touch: (db, a) => C.touch(db, a.id, 'abu', a.channel, a.dir, a.text, { sentiment: a.sentiment }),
   add: (db, a) => C.addLead(db, a.lead, 'manual'), sweep: (db) => C.sweep(db), dedupe: (db, a) => C.dedupeScan(db, !!a.merge),
   cleardemo: (db) => C.clearDemo(db),
+  seeddemo: (db) => { if (db.leads.length) throw new Error('CRM already has leads'); buildDemo(db); return true; },
   read: (db) => { (db.chat || []).forEach((m) => m.readBy.includes('abu') || m.readBy.push('abu')); return true; },
 };
 
