@@ -104,8 +104,13 @@ body { min-height: 100vh; display: flex; flex-direction: column; background: var
 .t-back svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .kfoot { display: flex; align-items: center; gap: 12px; padding: 12px 24px max(16px, env(safe-area-inset-bottom)); color: var(--ink-2); font-size: 13px; flex-wrap: wrap; }
-.recall { display: flex; gap: 6px; flex-wrap: wrap; }
-.recall button { height: 30px; padding: 0 12px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 13px; font-weight: 500; }
+.kfoot-link { height: 32px; padding: 0 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 13px; font-weight: 500; margin-left: auto; }
+.ktool.add { background: var(--ink); color: var(--bg); }
+.ktool.add:hover { background: var(--ink); opacity: .85; }
+.kmark { overflow: hidden; }
+.kmark.has-logo { background: #fff; }
+.kmark img { width: 100%; height: 100%; object-fit: cover; }
+.t-src { margin: 8px 18px 0; font-size: 13px; color: var(--ink-2); }
 
 /* big screens: three columns, the tabs become their headers */
 @media (min-width: 1000px) {

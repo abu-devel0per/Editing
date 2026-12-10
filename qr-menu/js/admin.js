@@ -11,7 +11,8 @@
     tab = t;
     document.querySelectorAll('[role="tab"]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     document.querySelectorAll('.panel').forEach(p => { p.hidden = p.id !== 'p-' + t; });
-    $('#mTitle').textContent = { today: 'Today', menu: 'Menu', tables: 'QR codes', settings: 'Settings' }[t];
+    $('#mTitle').textContent = { today: 'Today', history: 'History', menu: 'Menu', tables: 'QR codes', settings: 'Settings' }[t];
+    if (t === 'history') hist.refresh();
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
     render(true);
     scrollTo(0, 0);
@@ -28,6 +29,10 @@
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove('show'), 2400);
   }
+
+  /* ---------- history ---------- */
+  const hist = HistoryView.mount($('#histRoot'), { analytics: true, csv: true, recall: true, toast: m => toast(m) });
+  $('#newOrder').addEventListener('click', () => StaffOrder.open({ toast: m => toast(m) }));
 
   /* ---------- today ---------- */
   function todayOrders() {
@@ -48,10 +53,10 @@
     const avgTicket = timed.length ? Math.round(timed.reduce((a, o) => a + (o.times.ready - o.created), 0) / timed.length / 60000) : null;
     const parcels = orders.filter(o => o.kind === 'takeaway').length;
     $('#kpis').innerHTML = [
-      ['Revenue', money(revenue), 'including tax'],
-      ['Orders', orders.length, `${orders.length - parcels} dine in · ${parcels} parcel`],
-      ['Average order', money(revenue / orders.length), `${(orders.reduce((a, o) => a + o.lines.reduce((b, l) => b + l.qty, 0), 0) / orders.length).toFixed(1)} items per order`],
-      ['Kitchen time', avgTicket != null ? avgTicket + ' min' : '—', 'from order to ready']
+      ['💰 Revenue', money(revenue), 'including tax'],
+      ['🧾 Orders', orders.length, `${orders.length - parcels} dine in · ${parcels} parcel`],
+      ['📊 Average order', money(revenue / orders.length), `${(orders.reduce((a, o) => a + o.lines.reduce((b, l) => b + l.qty, 0), 0) / orders.length).toFixed(1)} items per order`],
+      ['⏱️ Kitchen time', avgTicket != null ? avgTicket + ' min' : '—', 'from order to ready']
     ].map(([k, v, s]) => `<div class="kpi"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('');
 
     renderHours(orders);
@@ -224,20 +229,61 @@
   const form = $('#settingsForm');
   function fillSettings() {
     const s = S.get().settings;
-    ['name', 'currency', 'tax', 'service'].forEach(k => { form.elements[k].value = s[k]; });
+    ['name', 'currency', 'tax', 'service', 'review'].forEach(k => { form.elements[k].value = s[k] ?? ''; });
+    $('#logoRemove').hidden = !s.logo;
   }
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    const review = form.elements.review.value.trim();
+    if (review && !/^https:\/\/\S+$/.test(review)) { form.elements.review.focus(); return toast('The review link must start with https://'); }
     try {
       await S.setSettings({
         name: form.elements.name.value.trim() || 'My Restaurant',
         currency: form.elements.currency.value.trim() || '$',
         tax: Math.max(0, parseFloat(form.elements.tax.value) || 0),
-        service: Math.max(0, parseFloat(form.elements.service.value) || 0)
+        service: Math.max(0, parseFloat(form.elements.service.value) || 0),
+        review
       });
     } catch (err) { return fail(); }
     $('#saved').hidden = false;
     setTimeout(() => { $('#saved').hidden = true; }, 2000);
+  });
+
+  /* logo: shrink to a small square image so it loads instantly everywhere */
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 192, c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        const s = Math.min(img.width, img.height);   // centre crop to a square
+        g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+        g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+        URL.revokeObjectURL(img.src);
+        let url = c.toDataURL('image/webp', 0.85);
+        if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/png');
+        if (url.length > 190000) url = c.toDataURL('image/jpeg', 0.8);
+        resolve(url);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  $('#logoFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast('Please choose a PNG, JPG or WebP image');
+    try {
+      const logo = await shrink(f);
+      await S.setSettings({ logo });
+      toast('✅ Logo updated everywhere');
+      $('#logoRemove').hidden = false;
+    } catch (err) { toast('Couldn’t use that image — try another one'); }
+  });
+  $('#logoRemove').addEventListener('click', () => {
+    S.setSettings({ logo: '' }).then(() => { toast('Logo removed — showing your initial'); $('#logoRemove').hidden = true; }, fail);
   });
 
   document.addEventListener('click', e => {
@@ -257,9 +303,6 @@
 
   /* ---------- render ---------- */
   function render(force) {
-    const st = S.get();
-    $('#rName').textContent = st.settings.name;
-    document.title = 'Dashboard — ' + st.settings.name;
     if (tab === 'today') renderToday();
     // don't redraw a list the owner is typing into
     if (tab === 'menu' && (force || !$('#menuList').contains(document.activeElement))) renderMenu();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#fbfbfd">
-<title>Hearth &amp; Fig — QR ordering for restaurants</title>
+<title data-part="QR ordering" data-after>Hearth &amp; Fig — QR ordering for restaurants</title>
 <meta name="description" content="A QR menu and ordering web app for restaurants: dine-in and parcel orders, a live kitchen screen and an owner dashboard.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Ctext x='32' y='43' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,9 +14,9 @@
 </head>
 <body>
 <header class="hnav"><div class="wrap">
-  <span class="hbrand"><span class="mono">H</span>Hearth &amp; Fig</span>
+  <span class="hbrand"><span class="mono" data-brand-mark>H</span><span data-brand-name>Hearth &amp; Fig</span></span>
   <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
-  <a class="btn sm" href="menu.html?t=4">Try the menu</a>
+  <a class="btn sm" href="menu.html">Try the menu 😋</a>
 </div></header>
 
 <main>
@@ -29,13 +29,13 @@
       <div class="actions">
         <p class="glabel">Order as a guest</p>
         <div class="tiles">
-          <a class="tile primary" href="menu.html?t=4">
-            <span class="tic"><svg viewBox="0 0 24 24"><path d="M4 10h16M6 10v9M18 10v9M7 6h10l3 4H4z"/></svg></span>
-            <span class="ttx"><b>Dine in</b><small>Order as Table 4</small></span>
+          <a class="tile primary" href="menu.html?mode=dine">
+            <span class="tic e">🪑</span>
+            <span class="ttx"><b>Dine in</b><small>Pick your table</small></span>
             <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
           </a>
           <a class="tile" href="menu.html?mode=parcel">
-            <span class="tic"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>
+            <span class="tic e">🛍️</span>
             <span class="ttx"><b>Parcel</b><small>Takeaway, collect at counter</small></span>
             <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
           </a>
@@ -45,19 +45,19 @@
         <div class="list">
           <a class="row" href="kitchen.html">
             <span class="ric k"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-            <span class="ttx"><b>Kitchen display</b><small>Live tickets, timers and a chime</small></span>
+            <span class="ttx"><b>👨‍🍳 Kitchen display</b><small>Live tickets, staff orders and history</small></span>
             <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
           </a>
           <a class="row" href="admin.html">
             <span class="ric d"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-            <span class="ttx"><b>Owner dashboard</b><small>Sales, menu, prices and QR codes</small></span>
+            <span class="ttx"><b>📊 Owner dashboard</b><small>Sales, history, menu, logo and QR codes</small></span>
             <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
           </a>
         </div>
       </div>
     </div>
     <div class="hvisual">
-      <div class="phone"><iframe src="menu.html?t=4" title="Guest menu preview" loading="lazy" tabindex="-1"></iframe></div>
+      <div class="phone"><iframe src="menu.html?preview=1" title="Guest menu preview" loading="lazy" tabindex="-1"></iframe></div>
       <div class="scan">
         <div class="qr" id="qr"></div>
         <div><b>Scan with your phone</b><small id="scanNote">Opens table 4</small></div>
@@ -69,21 +69,21 @@
     <p class="eyebrow">How it works</p>
     <h2>Three taps from hungry to ordered.</h2>
     <ol class="steps3">
-      <li><span>1</span><b>Scan &amp; confirm</b><p>The QR code sets the table and shows it in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
-      <li><span>2</span><b>Choose dishes</b><p>A calm, photo-led menu. Choices like doneness or sides are simple buttons, and the order can’t be sent until the kitchen has what it needs.</p></li>
-      <li><span>3</span><b>Follow it live</b><p>Cooking, ready, on its way, or ready for pickup for parcels. Call a waiter or ask for the bill with one tap.</p></li>
+      <li><span>1</span><b>📱 Scan &amp; pick your table</b><p>Guests choose dine in or parcel, then tap their table number. Every phone gets its own screen, so two people at one table never mix up orders.</p></li>
+      <li><span>2</span><b>😋 Choose dishes</b><p>A calm, photo-led menu. Choices like doneness or sides are simple buttons, and the order can’t be sent until the kitchen has what it needs.</p></li>
+      <li><span>3</span><b>🔔 Follow it live</b><p>Cooking, ready, on its way, or ready for pickup. Once served, order more or rate us on Google. Past orders are saved on the phone.</p></li>
     </ol>
   </section>
 
   <section class="demo wrap">
     <div class="demo-card">
-      <div><b>See it busy</b><p>Fill the kitchen and dashboard with a realistic day of orders. Everything syncs live between phones, the kitchen and the dashboard.</p></div>
+      <div><b>✨ See it busy</b><p>Fill the kitchen and dashboard with a realistic day of orders. Everything syncs live between phones, the kitchen and the dashboard.</p></div>
       <button class="btn" id="seed">Load a sample day</button>
     </div>
   </section>
 </main>
 
-<footer class="hfoot wrap"><p>Hearth &amp; Fig is a fictional restaurant used to demonstrate the app.</p></footer>
+<footer class="hfoot wrap"><p><span data-brand-name>Hearth &amp; Fig</span> is a demo restaurant used to show the app.</p></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

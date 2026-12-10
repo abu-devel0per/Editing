@@ -101,3 +101,8 @@
   .demo-card p { font-size: 15px; }
 }
 @media (max-width: 640px) { .hnav .btn { display: none; } }
+
+.tic.e { font-size: 24px; line-height: 1; }
+.mono { overflow: hidden; }
+.mono.has-logo { background: #fff; }
+.mono img { width: 100%; height: 100%; object-fit: cover; }

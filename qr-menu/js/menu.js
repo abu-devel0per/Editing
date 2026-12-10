@@ -3,31 +3,32 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const S = Store, esc = S.esc;
-  const MODE_KEY = 'hearthfig:mode', CART_KEY = 'hearthfig:cart', MINE_KEY = 'hearthfig:mine';
+  const MODE_KEY = 'hearthfig:visit', CART_KEY = 'hearthfig:cart';
   const params = new URLSearchParams(location.search);
   const qrTable = parseInt(params.get('t'), 10) || null;      // table printed on the QR card
   const wantParcel = params.get('mode') === 'parcel';         // counter / takeaway QR
+  const wantDine = params.get('mode') === 'dine';
+  const ICON = { dine: '🪑', takeaway: '🛍️' };
+  const CAT_EMOJI = { starters: '🥗', burgers: '🍔', pizza: '🍕', grill: '🥩', bowls: '🥙', desserts: '🍰', drinks: '🥤' };
+  const STALE = 60 * 60e3;   // a finished visit becomes a fresh screen after an hour
 
-  const ICON = {
-    dine: '<svg viewBox="0 0 24 24"><path d="M4 10h16M6 10v9M18 10v9M7 6h10l3 4H4z"/></svg>',
-    takeaway: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>'
-  };
-
-  let mode = null;   // { kind: 'dine'|'takeaway', table, name, phone }
+  /* One "visit" = one customer's sitting (or one parcel) on this phone.
+     Orders carry the visit id, so a new customer at the same table, or a
+     second phone at the same table, never sees someone else's orders. */
+  let mode = null;   // { kind: 'dine'|'takeaway', table, name, phone, visit, at }
   let cart = [];     // { key, id, sel: { group: [choice] }, qty, note }
-  let mine = [];     // ids of orders placed from this phone
   let query = '';
   let menuSig = '';
   let lastStatus = {};
   let justPlaced = null;
 
   const read = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch (e) { return d; } };
-  mode = read(sessionStorage, MODE_KEY, null);
-  cart = read(sessionStorage, CART_KEY, []);
-  mine = read(localStorage, MINE_KEY, []);
-  const saveMode = () => sessionStorage.setItem(MODE_KEY, JSON.stringify(mode));
-  const saveCart = () => sessionStorage.setItem(CART_KEY, JSON.stringify(cart));
-  const saveMine = () => localStorage.setItem(MINE_KEY, JSON.stringify(mine.slice(-40)));
+  mode = read(localStorage, MODE_KEY, null);
+  cart = read(localStorage, CART_KEY, []);
+  const saveMode = () => localStorage.setItem(MODE_KEY, JSON.stringify(mode));
+  const saveCart = () => localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  const newVisit = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const badPhone = e => /bad_phone/.test((e && (e.message || e.details || e.hint)) || String(e));
 
   const money = n => S.money(n);
   const tables = () => S.get().settings.tables;
@@ -51,10 +52,11 @@
     if (push && cur) stack.push(cur.dataset.step);
     $$('.step').forEach(s => s.classList.toggle('on', s.dataset.step === name));
     $$('.step .back').forEach(b => { b.hidden = !stack.length && !changing; });
-    if (name === 'tables') renderTables($('#tables'), mode && mode.kind === 'dine' ? mode.table : qrTable);
+    if (name === 'tables') { pickT = changing && mode && mode.kind === 'dine' ? mode.table : null; renderTables($('#tables'), pickT); syncGo(); }
     if (name === 'parcel') {
       $('#pName').value = (mode && mode.name) || '';
       $('#pPhone').value = (mode && mode.phone) || '';
+      $$('#parcelForm .field').forEach(f => f.classList.remove('bad'));
       setTimeout(() => $('#pName').focus(), 350);
     }
     $('#start').scrollTop = 0;
@@ -68,6 +70,11 @@
   }
 
   function finish(next, msg) {
+    // same table / same parcel name keeps the visit going; anything else is a new visit
+    const same = mode && mode.visit && mode.kind === next.kind &&
+      (next.kind === 'dine' ? mode.table === next.table : mode.name === next.name);
+    next.visit = same ? mode.visit : newVisit();
+    next.at = same ? mode.at : Date.now();
     mode = next;
     saveMode();
     changing = false;
@@ -83,10 +90,24 @@
       `<button type="button" data-t="${i + 1}" class="${i + 1 === current ? 'cur' : ''}" aria-label="Table ${i + 1}">${i + 1}</button>`).join('');
   }
 
+  let pickT = null;
+  function syncGo() {
+    const b = $('#tableGo');
+    b.disabled = !pickT;
+    b.textContent = pickT ? `Start order at Table ${pickT} →` : 'Tap your table number';
+  }
+  $('#tableGo').addEventListener('click', () => {
+    if (pickT) finish({ kind: 'dine', table: pickT }, `🪑 Ordering for Table ${pickT}`);
+  });
+
   $('#start').addEventListener('click', e => {
     const go = e.target.closest('[data-go]');
     const t = e.target.closest('[data-t]');
-    if (t) return finish({ kind: 'dine', table: +t.dataset.t }, `Ordering for Table ${t.dataset.t}`);
+    if (t) {
+      pickT = +t.dataset.t;
+      $$('#tables [data-t]').forEach(b => b.classList.toggle('cur', +b.dataset.t === pickT));
+      return syncGo();
+    }
     if (!go) return;
     const g = go.dataset.go;
     if (g === 'back') {
@@ -94,7 +115,6 @@
       else if (changing) { changing = false; $('#start').classList.add('gone'); document.body.style.overflow = ''; }
       return;
     }
-    if (g === 'dine-confirm') return finish({ kind: 'dine', table: qrTable }, `Ordering for Table ${qrTable}`);
     step(g);
   });
 
@@ -107,20 +127,39 @@
       $('#pName').focus();
       return toast('Please add your name so we can call you');
     }
-    finish({ kind: 'takeaway', name, phone: $('#pPhone').value.trim() }, `Parcel order for ${name}`);
+    const ph = S.phone($('#pPhone').value);
+    if (ph === null) {
+      $('#pPhone').closest('.field').classList.add('bad');
+      $('#pPhone').focus();
+      return toast('📵 Enter 10 digits, or +91 followed by 10 digits');
+    }
+    finish({ kind: 'takeaway', name, phone: ph }, `🛍️ Parcel order for ${name}`);
   });
   $('#pName').addEventListener('input', e => e.target.closest('.field').classList.remove('bad'));
 
+  /* phone fields: digits only, with an optional leading +91 */
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.matches || !el.matches('[data-phone]')) return;
+    const v = S.phoneTyping(el.value).slice(0, el.value.startsWith('+') ? 13 : 10);
+    if (v !== el.value) el.value = v;
+    el.closest('.field').classList.remove('bad');
+  });
+  document.addEventListener('focusout', e => {
+    const el = e.target;
+    if (el.matches && el.matches('[data-phone]') && el.value) el.closest('.field').classList.toggle('bad', S.phone(el.value) === null);
+  });
+
   $('#forBar').addEventListener('click', () => {
     changing = true;
-    openStart(qrTable && validTable(qrTable) ? 'qr' : 'how');
+    openStart('how');
   });
 
   /* ============ "ordering for" bar ============ */
   function renderFor() {
     if (!mode) return;
     const parcel = mode.kind === 'takeaway';
-    $('#forIc').innerHTML = ICON[mode.kind];
+    $('#forIc').textContent = ICON[mode.kind];
     $('#forSmall').textContent = parcel ? 'Parcel · collect at counter' : 'Dine in · ordering for';
     $('#forBig').textContent = parcel ? mode.name : `Table ${mode.table}`;
     $('#helpBtn').hidden = parcel;
@@ -190,11 +229,11 @@
         .sort((a, b) => a.soldOut - b.soldOut);
       if (!list.length) return;
       secs.push(c);
-      html += `<section class="sec" id="sec-${c.id}"><div class="sec-h"><h2>${esc(c.name)}</h2></div>${list.map(row).join('')}</section>`;
+      html += `<section class="sec" id="sec-${c.id}"><div class="sec-h"><h2>${CAT_EMOJI[c.id] ? `<span class="e" aria-hidden="true">${CAT_EMOJI[c.id]}</span>` : ''}${esc(c.name)}</h2></div>${list.map(row).join('')}</section>`;
     });
     $('#list').innerHTML = html;
     $('#empty').hidden = secs.length > 0;
-    $('#cats').innerHTML = secs.map((c, i) => `<a class="cat${i ? '' : ' on'}" href="#sec-${c.id}" data-sec="${c.id}">${esc(c.name)}</a>`).join('');
+    $('#cats').innerHTML = secs.map((c, i) => `<a class="cat${i ? '' : ' on'}" href="#sec-${c.id}" data-sec="${c.id}">${CAT_EMOJI[c.id] ? CAT_EMOJI[c.id] + ' ' : ''}${esc(c.name)}</a>`).join('');
     spy();
   }
 
@@ -384,12 +423,12 @@
 
   function renderDest() {
     const parcel = draft.kind === 'takeaway';
-    $$('.seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.kind === draft.kind));
+    $$('#orderSheet .seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.kind === draft.kind));
     if (parcel) {
       $('#dest').innerHTML = `<label class="field"><span>Name for the parcel</span><input id="oName" maxlength="40" autocomplete="given-name" value="${esc(draft.name || '')}" placeholder="e.g. Ayesha"></label>
-        <label class="field"><span>Phone <i>optional</i></span><input id="oPhone" type="tel" maxlength="20" autocomplete="tel" value="${esc(draft.phone || '')}" placeholder="We’ll text if there’s a delay"></label>`;
+        <label class="field${draft.phone && S.phone(draft.phone) === null ? ' bad' : ''}"><span>Phone <i>optional</i></span><input id="oPhone" type="tel" inputmode="tel" maxlength="13" autocomplete="tel" data-phone value="${esc(draft.phone || '')}" placeholder="10 digits, or +91 and 10 digits"><em class="field-err">Enter 10 digits, or +91 followed by 10 digits</em></label>`;
     } else if (pickingTable) {
-      $('#dest').innerHTML = `<p class="dest-pick">Tap your table number — it’s on the card on your table.</p><div class="tables" id="oTables"></div>`;
+      $('#dest').innerHTML = `<p class="dest-pick">🪑 Tap your table number — it’s on the card on your table.</p><div class="tables" id="oTables"></div>`;
       renderTables($('#oTables'), draft.table);
     } else {
       $('#dest').innerHTML = `<div class="dest-table"><span class="num">${draft.table}</span>
@@ -428,7 +467,6 @@
     if (seg) {
       draft.kind = seg.dataset.kind;
       if (draft.kind === 'dine') {
-        if (!validTable(draft.table)) draft.table = qrTable && validTable(qrTable) ? qrTable : null;
         pickingTable = !validTable(draft.table);
       }
       return renderOrder();
@@ -449,7 +487,7 @@
   });
   $('#orderSheet').addEventListener('input', e => {
     if (e.target.id === 'oName') { draft.name = e.target.value; e.target.closest('.field').classList.remove('bad'); }
-    if (e.target.id === 'oPhone') draft.phone = e.target.value;
+    if (e.target.id === 'oPhone') draft.phone = S.phoneTyping(e.target.value);
   });
   $('#barBtn').addEventListener('click', openOrder);
 
@@ -459,22 +497,31 @@
       $('#oName').focus();
       return toast('Please add a name for the parcel');
     }
+    if (draft.kind === 'takeaway' && S.phone(draft.phone || '') === null) {
+      $('#oPhone').closest('.field').classList.add('bad');
+      $('#oPhone').focus();
+      return toast('📵 Enter 10 digits, or +91 followed by 10 digits');
+    }
     const btn = $('#placeBtn');
     const lines = cartLines().map(({ l, r }) => ({ id: l.id, name: r.it.name, qty: l.qty, unit: r.unit, picks: r.picks, note: l.note }));
     const info = draft.kind === 'takeaway'
-      ? { kind: 'takeaway', name: draft.name.trim(), phone: (draft.phone || '').trim() }
+      ? { kind: 'takeaway', name: draft.name.trim(), phone: S.phone(draft.phone || '') || '' }
       : { kind: 'dine', table: draft.table };
+    // switching table or parcel at checkout starts a new visit
+    const same = mode && mode.visit && mode.kind === info.kind &&
+      (info.kind === 'dine' ? mode.table === info.table : mode.name === info.name);
+    info.visit = same ? mode.visit : newVisit();
+    info.at = same ? mode.at : Date.now();
     btn.disabled = true;
     btn.textContent = 'Sending…';
     let order;
     try {
       order = await S.placeOrder(info, lines, $('#oNote').value.trim());
     } catch (e) {
-      toast('Couldn’t send your order — check your connection and try again');
+      toast(badPhone(e) ? '📵 Enter 10 digits, or +91 followed by 10 digits' : 'Couldn’t send your order — check your connection and try again');
       return renderOrder();
     }
     mode = info; saveMode(); renderFor();
-    mine.push(order.id); saveMine();
     lastStatus[order.id] = 'new';
     cart = []; $('#oNote').value = '';
     cartChanged();
@@ -484,38 +531,70 @@
   });
 
   /* ============ tracking ============ */
-  const myOrders = () => S.get().orders.filter(o => mine.includes(o.id) && Date.now() - o.created < 864e5).sort((a, b) => b.created - a.created);
+  // only this phone's orders from this visit
+  const myOrders = () => !mode || !mode.visit ? [] : S.get().orders
+    .filter(o => o.visit === mode.visit && (!o.device || o.device === S.device()))
+    .sort((a, b) => b.created - a.created);
+  const allDone = list => list.length > 0 && list.every(o => o.status === 'served');
+  const doneAt = list => Math.max(...list.map(o => o.times.served || o.created));
   const LBL = {
     dine: { new: 'Sent', preparing: 'Cooking', ready: 'Ready', served: 'Served' },
     takeaway: { new: 'Sent', preparing: 'Packing', ready: 'Ready', served: 'Collected' }
   };
+  const STATE_EMOJI = { new: '📨', preparing: '👨‍🍳', ready: '🔔', served: '✅' };
 
   function stateText(o) {
     const eta = S.eta(o);
     if (o.kind === 'takeaway') return {
       new: ['Order received', `Usually ready in about ${eta} min`],
-      preparing: [`Ready in about ${eta} min`, 'Your parcel is being prepared'],
+      preparing: [`Ready in about ${eta} min`, 'Your parcel is being packed'],
       ready: ['Ready for pickup', `Show order #${o.no} at the counter`],
       served: ['Collected', 'Thank you — enjoy your meal']
     }[o.status];
     return {
       new: ['Sent to the kitchen', `Usually about ${eta} min`],
-      preparing: [`About ${eta} min`, 'The kitchen is preparing your food'],
+      preparing: [`About ${eta} min`, 'The kitchen is cooking your food'],
       ready: ['On its way', `A waiter is bringing it to Table ${o.table}`],
       served: ['Served', 'Enjoy your meal']
     }[o.status];
   }
 
+  function reviewUrl() {
+    const s = S.get().settings;
+    return s.review || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name);
+  }
+
+  let view = 'now';
+  function setView(v) {
+    view = v;
+    $$('#trackSeg button').forEach(b => b.setAttribute('aria-checked', b.dataset.view === v));
+    renderTrack();
+  }
+  $('#trackSeg').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+
   function renderTrack() {
+    if (view === 'past') return renderPast();
     const orders = myOrders();
     const fresh = orders.find(o => o.id === justPlaced);
+    const done = allDone(orders);
+    const parcel = mode && mode.kind === 'takeaway';
     let html = '';
-    if (fresh) {
-      html += `<div class="confirm"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    if (done) {
+      html += `<div class="done-card">
+        <div class="done-e" aria-hidden="true">${parcel ? '🛍️' : '😋'}</div>
+        <h3>${parcel ? 'Thanks for collecting!' : 'Enjoy your meal!'}</h3>
+        <p>${parcel ? 'We hope you love it. Hungry again? Order more anytime.' : 'Everything’s on the table. Fancy something more?'}</p>
+        <div class="done-acts">
+          <button class="btn" data-act="more">🍽️ Order more</button>
+          <a class="btn ghost" href="${esc(reviewUrl())}" target="_blank" rel="noopener">⭐ Rate us on Google</a>
+          <button class="btn ghost" data-act="fresh">✨ Start a fresh order</button>
+        </div></div>`;
+    } else if (fresh) {
+      html += `<div class="confirm"><div class="tick" aria-hidden="true">🎉</div>
         <h3>${fresh.kind === 'takeaway' ? 'Parcel order placed' : 'Order sent to the kitchen'}</h3>
         <p>${fresh.kind === 'takeaway' ? `We’ll call <b>${esc(fresh.customer)}</b> when it’s ready at the counter.` : `We’ll bring it to <b>Table ${fresh.table}</b>.`} Keep this page open to follow along.</p></div>`;
     }
-    if (!orders.length) html = '<p class="dest-pick">No orders yet. Pick something from the menu and it will show up here.</p>';
+    if (!orders.length) html = '<div class="empty-state"><span aria-hidden="true">🧾</span><p>No orders in this visit yet. Pick something from the menu and it will show up here.</p></div>';
     html += orders.map(o => {
       const i = S.STATUSES.indexOf(o.status);
       const [a, b] = stateText(o);
@@ -523,56 +602,129 @@
       return `<div class="tcard${o.id === justPlaced ? ' fresh' : ''}">
         <div class="t-top"><span class="kind ${o.kind}">${o.kind === 'takeaway' ? 'Parcel' : 'Table ' + o.table}</span><span class="st ${o.status}">${lbl[o.status]}</span></div>
         <div class="t-no"><b>#${o.no}</b><span>placed ${S.clock(o.created)}</span></div>
-        <p class="t-state">${a}<small>${b}</small></p>
+        <p class="t-state"><span class="se" aria-hidden="true">${STATE_EMOJI[o.status]}</span>${a}<small>${b}</small></p>
         <div class="steps">${S.STATUSES.map((s, j) => `<i class="${j < i || (j === i && (o.status === 'ready' || o.status === 'served')) ? 'done' : j === i ? 'now' : ''}"></i>`).join('')}</div>
         <div class="steps-l">${S.STATUSES.map((s, j) => `<span class="${j <= i ? 'on' : ''}">${lbl[s]}</span>`).join('')}</div>
         <ul class="t-items">${o.lines.map(l => `<li><span><b>${l.qty}×</b> ${esc(l.name)}</span><span>${money(l.unit * l.qty)}</span></li>`).join('')}</ul>
       </div>`;
     }).join('');
-    const dine = orders.filter(o => o.kind === 'dine' && mode && mode.kind === 'dine' && o.table === mode.table);
-    if (dine.length) html += `<div class="bill"><span>Table ${mode.table} running total</span><b>${money(dine.reduce((a, o) => a + o.total, 0))}</b></div>`;
+    const dine = orders.filter(o => o.kind === 'dine');
+    if (dine.length) html += `<div class="bill"><span>🧾 Your total so far</span><b>${money(dine.reduce((a, o) => a + o.total, 0))}</b></div>`;
     $('#trackBody').innerHTML = html;
 
-    const showBill = !!dine.length;
+    $('#trackFoot').hidden = done;
+    $('#moreBtn').textContent = 'Add more';
+    const showBill = !!dine.length && mode && mode.kind === 'dine';
     $('#billBtn').hidden = !showBill;
+    $('#trackFoot').classList.toggle('two', showBill);
     if (showBill) {
       const sent = S.get().calls.some(c => c.table === mode.table && c.type === 'bill');
-      $('#billBtn').textContent = sent ? 'Bill requested ✓' : 'Ask for the bill';
+      $('#billBtn').textContent = sent ? 'Bill requested ✓' : '🧾 Ask for the bill';
       $('#billBtn').disabled = sent;
     }
   }
 
+  /* past visits on this phone */
+  let past = null, pastLoading = false;
+  async function loadPast() {
+    if (pastLoading) return;
+    pastLoading = true;
+    try { past = await S.myOrders(); } catch (e) { past = past || []; }
+    pastLoading = false;
+    if (view === 'past' && openSheet && openSheet.id === 'trackSheet') renderPast();
+  }
+  function renderPast() {
+    $('#trackFoot').hidden = true;
+    if (!past) { $('#trackBody').innerHTML = '<div class="empty-state"><span aria-hidden="true">⏳</span><p>Loading your past orders…</p></div>'; return loadPast(); }
+    const cur = mode && mode.visit;
+    const groups = [];
+    past.filter(o => !cur || o.visit !== cur).forEach(o => {
+      const key = o.visit || 'o' + o.id;
+      let g = groups.find(x => x.key === key);
+      if (!g) groups.push(g = { key, orders: [] });
+      g.orders.push(o);
+    });
+    if (!groups.length) {
+      $('#trackBody').innerHTML = '<div class="empty-state"><span aria-hidden="true">📭</span><p>No past orders on this phone yet. Your earlier visits will show up here next time.</p></div>';
+      return;
+    }
+    const day = t => new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    $('#trackBody').innerHTML = `<p class="past-note">📱 Saved on this phone only</p>` + groups.slice(0, 20).map(g => {
+      const first = g.orders[g.orders.length - 1];
+      const lines = g.orders.flatMap(o => o.lines);
+      const total = g.orders.reduce((a, o) => a + o.total, 0);
+      return `<div class="pcard">
+        <div class="p-top"><span class="kind ${first.kind}">${first.kind === 'takeaway' ? '🛍️ Parcel' : '🪑 Table ' + first.table}</span><span class="p-when">${day(first.created)} · ${S.clock(first.created)}</span></div>
+        <ul class="t-items">${lines.map(l => `<li><span><b>${l.qty}×</b> ${esc(l.name)}</span><span>${money(l.unit * l.qty)}</span></li>`).join('')}</ul>
+        <div class="p-foot"><b>${money(total)}</b><button class="btn ghost sm" data-again="${esc(g.key)}">🔁 Order again</button></div>
+      </div>`;
+    }).join('');
+    $('#trackBody').querySelectorAll('[data-again]').forEach(b => b.addEventListener('click', () => {
+      const g = groups.find(x => x.key === b.dataset.again);
+      let added = 0, skipped = 0;
+      g.orders.flatMap(o => o.lines).forEach(l => {
+        const it = S.item(l.id);
+        if (!it || it.soldOut || it.opts.some(o => o.required)) { skipped += 1; return; }
+        addLine({ id: it.id, sel: defaultSel(it), qty: l.qty, note: l.note || '' });
+        added += l.qty;
+      });
+      if (!added) return toast('Those dishes need fresh choices — pick them from the menu');
+      close();
+      toast(`🔁 Added ${added} item${added > 1 ? 's' : ''}${skipped ? ' · some need choices, add them from the menu' : ''}`);
+    }));
+  }
+
   function renderOrdersBtn() {
     const orders = myOrders();
-    $('#ordersBtn').hidden = !orders.length;
+    $('#ordersBtn').hidden = false;
     const active = orders.filter(o => o.status !== 'served');
+    $('#ordersBadge').hidden = !orders.length;
     $('#ordersBadge').textContent = active.length || '✓';
     $('#ordersBadge').classList.toggle('ready', active.some(o => o.status === 'ready'));
   }
 
   function watchStatus() {
+    let finished = false;
     myOrders().forEach(o => {
       const prev = lastStatus[o.id];
       if (prev && prev !== o.status) {
-        if (o.status === 'preparing') toast(`The kitchen started order #${o.no}`);
+        if (o.status === 'preparing') toast(`👨‍🍳 The kitchen started order #${o.no}`);
         if (o.status === 'ready') {
-          toast(o.kind === 'takeaway' ? `Order #${o.no} is ready — collect it at the counter` : `Order #${o.no} is ready — coming to your table`);
+          toast(o.kind === 'takeaway' ? `🔔 Order #${o.no} is ready — collect it at the counter` : `🔔 Order #${o.no} is ready — coming to your table`);
           navigator.vibrate && navigator.vibrate([120, 60, 120]);
         }
+        if (o.status === 'served') finished = true;
       }
       lastStatus[o.id] = o.status;
     });
+    // everything served or collected: show "order more / rate us" straight away
+    if (finished && allDone(myOrders()) && !openSheet) { justPlaced = null; setView('now'); open('trackSheet'); }
   }
 
-  $('#ordersBtn').addEventListener('click', () => { justPlaced = null; renderTrack(); open('trackSheet'); });
+  function freshStart() {
+    mode = null; saveMode();
+    cart = []; cartChanged();
+    lastStatus = {}; justPlaced = null; past = null;
+    close();
+    changing = false;
+    openStart('how');
+  }
+
+  $('#trackBody').addEventListener('click', e => {
+    const a = e.target.closest('[data-act]');
+    if (!a) return;
+    if (a.dataset.act === 'more') { justPlaced = null; close(); scrollTo({ top: 0, behavior: 'smooth' }); toast('🍽️ Add anything you like — same table, same bill'); }
+    if (a.dataset.act === 'fresh') freshStart();
+  });
+  $('#ordersBtn').addEventListener('click', () => { justPlaced = null; past = null; setView('now'); open('trackSheet'); });
   $('#moreBtn').addEventListener('click', () => { justPlaced = null; close(); });
   $('#billBtn').addEventListener('click', () => {
     S.call(mode.table, 'bill').catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
-    toast('Bill requested — we’ll be right over');
+    toast('🧾 Bill requested — we’ll be right over');
   });
 
   /* ============ call staff ============ */
-  const DONE = { waiter: 'A waiter is on the way', water: 'Coming right up', bill: 'We’ll bring the bill' };
+  const DONE = { waiter: '🙋 A waiter is on the way', water: '💧 Coming right up', bill: '🧾 We’ll bring the bill' };
   function renderHelp() {
     const calls = S.get().calls.filter(c => mode && c.table === mode.table);
     $$('#helpList [data-call]').forEach(b => {
@@ -594,8 +746,6 @@
   /* ============ render ============ */
   function renderAll(force) {
     const st = S.get();
-    $('#rName').textContent = $('#rName1').textContent = st.settings.name;
-    document.title = 'Menu — ' + st.settings.name;
     const sig = JSON.stringify(st.overrides) + st.settings.currency;
     if (force || sig !== menuSig) { menuSig = sig; renderMenu(); }
     renderBar();
@@ -607,26 +757,29 @@
   }
 
   const h = new Date().getHours();
-  $('#hello').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#hello').textContent = h < 12 ? 'Good morning ☀️' : h < 17 ? 'Good afternoon 🌤️' : 'Good evening 🌙';
 
   function boot() {
-    $('#qrTable').textContent = qrTable;
     S.on(() => renderAll());
-    myOrders().forEach(o => { lastStatus[o.id] = o.status; });
-    // came back to the page in this tab: keep going, unless a different table's QR was scanned
-    const valid = mode && (mode.kind === 'takeaway' ? !!mode.name : validTable(mode.table));
-    // a table QR always wins over an earlier parcel order or a different table
+    // carry on with this phone's visit, unless a different table's QR was
+    // scanned or the visit finished a while ago (then: a fresh screen)
+    const valid = mode && mode.visit && (mode.kind === 'takeaway' ? !!mode.name : validTable(mode.table));
     const sameQr = !qrTable || (mode && mode.kind === 'dine' && mode.table === qrTable);
-    if (valid && sameQr && !wantParcel) {
+    const mine = valid ? myOrders() : [];
+    const stale = valid && (mine.length ? allDone(mine) && Date.now() - doneAt(mine) > STALE : Date.now() - (mode.at || 0) > 6 * STALE);
+    if (valid && sameQr && !stale && !wantParcel && !wantDine) {
+      mine.forEach(o => { lastStatus[o.id] = o.status; });
       $('#start').classList.add('gone');
       renderFor();
       renderAll(true);
       return;
     }
+    if (valid && (stale || !sameQr)) { cart = []; saveCart(); }
     mode = null;
     renderAll(true);
     if (wantParcel) { openStart('how'); step('parcel'); }
-    else openStart(qrTable && validTable(qrTable) ? 'qr' : 'how');
+    else if (wantDine) { openStart('how'); step('tables'); }
+    else openStart('how');
   }
   setInterval(() => { if (openSheet && openSheet.id === 'trackSheet') renderTrack(); }, 20000);
   if (S.live) S.ready.then(boot, boot); else boot();

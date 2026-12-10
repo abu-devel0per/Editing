@@ -72,13 +72,13 @@
   /* ---------- render ---------- */
   const ACTION = { new: 'Start cooking', preparing: 'Mark ready', ready: 'Served' };
   const actionFor = o => o.kind === 'takeaway' && o.status === 'ready' ? 'Picked up' : o.kind === 'takeaway' && o.status === 'preparing' ? 'Packed & ready' : ACTION[o.status];
-  const CALLS = { waiter: 'Calling a waiter', water: 'Water / cutlery', bill: 'Wants the bill' };
+  const CALLS = { waiter: '🙋 Calling a waiter', water: '💧 Water / cutlery', bill: '🧾 Wants the bill' };
 
   function ticket(o) {
     const d = done[o.id] || [];
     const ts = timerState(o);
     const head = o.kind === 'takeaway'
-      ? `<span class="t-parcel">Parcel</span><span class="t-name">${esc(o.customer)}</span>`
+      ? `<span class="t-parcel">🛍️ Parcel</span><span class="t-name">${esc(o.customer)}</span>`
       : `<span class="t-label">Table</span><span class="t-table">${o.table}</span>`;
     return `<article class="ticket ${o.status} ${o.kind}${fresh.has(o.id) ? ' fresh' : ''}" data-id="${o.id}">
       <div class="t-head"><div class="t-who">${head}</div>
@@ -88,7 +88,8 @@
         <span class="q">${l.qty}×</span>
         <span><span class="n">${esc(l.name)}</span>${l.picks.length ? `<span class="p">${esc(l.picks.join(' · '))}</span>` : ''}${l.note ? `<span class="lnote">${esc(l.note)}</span>` : ''}</span>
       </li>`).join('')}</ul>
-      ${o.note ? `<div class="t-note"><b>Note:</b> ${esc(o.note)}</div>` : ''}
+      ${o.note ? `<div class="t-note">📝 ${esc(o.note)}</div>` : ''}
+      ${o.source === 'staff' ? '<div class="t-src">🧑‍🍳 Placed by staff</div>' : ''}
       <div class="t-foot">
         ${o.status !== 'new' ? '<button class="t-back" data-back aria-label="Move back a step" title="Move back a step"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>' : ''}
         <button class="t-go" data-go>${actionFor(o)}</button>
@@ -98,7 +99,6 @@
 
   function render() {
     const st = S.get();
-    $('#rName').textContent = st.settings.name;
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
     const today = st.orders.filter(o => o.created >= midnight);
     const live = st.orders.filter(o => o.status !== 'served');
@@ -107,7 +107,7 @@
     if (known) {
       const arrived = live.filter(o => o.status === 'new' && !known.has(o.id));
       arrived.forEach(o => { fresh.add(o.id); setTimeout(() => fresh.delete(o.id), 4000); });
-      if (arrived.length) { beep(); toast(`New order · ${S.where(arrived[arrived.length - 1])}`); }
+      if (arrived.length) { beep(); toast(`🔔 New order · ${S.where(arrived[arrived.length - 1])}`); }
     }
     known = new Set(st.orders.map(o => o.id));
 
@@ -135,8 +135,7 @@
       + `<span class="kstat${late ? ' warn' : ''}"><b>${late}</b> late</span>`;
 
     const served = today.filter(o => o.status === 'served').sort((a, b) => (b.times.served || 0) - (a.times.served || 0));
-    $('#servedInfo').textContent = `${served.length} served today${served.length ? ' · recall:' : ''}`;
-    $('#recall').innerHTML = served.slice(0, 5).map(o => `<button data-recall="${o.id}" title="Bring back to Ready">#${o.no} · ${o.kind === 'takeaway' ? esc(o.customer || 'Parcel') : 'T' + o.table}</button>`).join('');
+    $('#servedInfo').textContent = `✅ ${served.length} served today`;
   }
 
   /* ---------- status tabs (one column at a time on phones) ---------- */
@@ -165,26 +164,24 @@
       return;
     }
     const c = e.target.closest('[data-call]');
-    if (c) return S.clearCall(c.dataset.call).catch(fail);
-    const r = e.target.closest('[data-recall]');
-    if (r) S.setStatus(r.dataset.recall, 'ready').catch(fail);
+    if (c) S.clearCall(c.dataset.call).catch(fail);
   });
 
-  /* a random order, as if a guest had just scanned and ordered */
-  $('#testBtn').addEventListener('click', () => {
-    const items = S.items().filter(i => !i.soldOut);
-    const pick = a => a[Math.floor(Math.random() * a.length)];
-    const lines = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => {
-      const it = pick(items);
-      let unit = it.price; const picks = [];
-      it.opts.filter(g => g.required).forEach(g => { const c = pick(g.choices); picks.push(c.name); unit += c.price || 0; });
-      return { id: it.id, name: it.name, qty: Math.random() < .25 ? 2 : 1, unit, picks, note: Math.random() < .2 ? 'No onions' : '' };
-    });
-    const info = Math.random() < 0.3
-      ? { kind: 'takeaway', name: pick(['Ayesha', 'Omar', 'Daniel', 'Priya', 'Hassan', 'Sara']) }
-      : { kind: 'dine', table: 1 + Math.floor(Math.random() * S.get().settings.tables) };
-    S.placeOrder(info, lines, '').catch(fail);
-  });
+  /* + : staff places an order for a guest without a phone */
+  $('#newBtn').addEventListener('click', () => StaffOrder.open({ toast }));
+
+  /* order history, for disputes */
+  let hist = null, histPanel = null;
+  function openHistory() {
+    if (!histPanel) {
+      histPanel = Panel.make({ title: '🕘 Order history', sub: 'Every order, with times and details', wide: true });
+      hist = HistoryView.mount(histPanel.body, { recall: true, toast });
+    }
+    histPanel.open();
+    hist.refresh();
+  }
+  $('#histBtn').addEventListener('click', openHistory);
+  $('#histLink').addEventListener('click', openHistory);
 
   const fail = () => toast('Couldn’t save that — check the connection');
   let toastT;

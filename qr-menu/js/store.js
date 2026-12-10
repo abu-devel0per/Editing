@@ -16,7 +16,7 @@
   const PIN_KEY = 'hearthfig:pin';
 
   const defaults = () => ({
-    settings: { name: 'Hearth & Fig', currency: '$', tax: 8, service: 0, tables: 12 },
+    settings: { name: 'Hearth & Fig', currency: '$', tax: 8, service: 0, tables: 12, logo: '', review: '' },
     overrides: {},   // itemId -> { price?, soldOut? }
     orders: [],      // oldest first
     calls: [],       // waiter / water / bill requests
@@ -34,7 +34,7 @@
 
   let state = load();
   const subs = new Set();
-  const emit = () => subs.forEach(fn => fn(state));
+  const emit = () => { try { applyBrand(); } catch (e) { /* page without brand slots */ } subs.forEach(fn => fn(state)); };
   const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -78,6 +78,45 @@
     return Math.floor(m / 60) + ' h ' + (m % 60) + ' min ago';
   }
   const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  /* This phone's own id: every order it places carries it, so the guest sees
+     only their own orders and their past visits on this phone. */
+  const DEVICE_KEY = 'hearthfig:device';
+  function device() {
+    let d = localStorage.getItem(DEVICE_KEY);
+    if (!d) { d = 'd' + uid() + uid(); try { localStorage.setItem(DEVICE_KEY, d); } catch (e) { /* private mode */ } }
+    return d;
+  }
+
+  /* Indian mobile numbers: 10 digits, or +91 and 10 digits. Returns the cleaned number, '' for empty, or null if invalid. */
+  function phone(v) {
+    const p = String(v || '').replace(/\s+/g, '');
+    if (!p) return '';
+    return /^(\+91)?[0-9]{10}$/.test(p) ? p : null;
+  }
+  /* keep only digits and one leading + while typing */
+  const phoneTyping = v => { const t = String(v).replace(/[^0-9+]/g, ''); return (t[0] === '+' ? '+' : '') + t.replace(/\+/g, ''); };
+
+  /* Logo or the first letter of the name, everywhere the brand appears */
+  const initial = n => ((String(n || '').match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase();
+  function markHTML(st) {
+    const s = (st || state).settings;
+    return s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<span>${esc(initial(s.name))}</span>`;
+  }
+  let lastBrand = '';
+  function applyBrand() {
+    const s = state.settings;
+    const sig = s.name + '|' + s.logo.length + s.logo.slice(-40);
+    document.querySelectorAll('[data-brand-name]').forEach(el => { el.textContent = s.name; });
+    document.querySelectorAll('[data-brand-welcome]').forEach(el => { el.textContent = 'Welcome to ' + s.name; });
+    if (sig === lastBrand) return;
+    lastBrand = sig;
+    document.querySelectorAll('[data-brand-mark]').forEach(el => { el.innerHTML = markHTML(); el.classList.toggle('has-logo', !!s.logo); });
+    const t = document.querySelector('title');
+    if (t) { const part = t.dataset.part || ''; document.title = !part ? s.name : 'after' in t.dataset ? s.name + ' — ' + part : part + ' — ' + s.name; }
+    let ic = document.querySelector('link[rel="icon"]');
+    if (ic) ic.href = s.logo || `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='15' fill='#1d1d1f'/><text x='32' y='43' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='32' font-weight='700' text-anchor='middle' fill='#fff'>${initial(s.name).replace(/[<&]/g, '')}</text></svg>`)}`;
+  }
+
   /* "Table 4" or "Parcel · Ayesha" */
   const where = o => o.kind === 'takeaway' ? 'Parcel' + (o.customer ? ' · ' + o.customer : '') : 'Table ' + o.table;
 
@@ -139,6 +178,20 @@
     return out.sort((a, b) => a.created - b.created);
   }
 
+  /* Served orders spread over an earlier day (for history and analytics) */
+  function pastDay(daysAgo) {
+    const day = new Date(); day.setHours(11, 30, 0, 0); day.setDate(day.getDate() - daysAgo);
+    const n = 14 + Math.floor(Math.random() * 14);
+    return demoOrders().slice(0, n).map((o, i) => {
+      const created = +day + Math.round((i / n) * 10 * 3600e3 + Math.random() * 20 * 60000);
+      const shift = created - o.created;
+      const times = {};
+      Object.keys(o.times).forEach(k => { times[k] = o.times[k] + shift; });
+      if (!times.served) { times.preparing = created + 120000; times.ready = created + 900000; times.served = created + 1100000; }
+      return { ...o, created, times, status: 'served' };
+    });
+  }
+
   /* =====================================================================
      DEMO MODE — localStorage only
      ===================================================================== */
@@ -156,7 +209,8 @@
           const now = Date.now();
           const parcel = info.kind === 'takeaway';
           const order = { id: uid(), no: st.seq, kind: parcel ? 'takeaway' : 'dine', table: parcel ? null : +info.table,
-            customer: parcel ? (info.name || '').trim() : '', phone: parcel ? (info.phone || '').trim() : '',
+            customer: parcel ? (info.name || '').trim() : '', phone: parcel ? (phone(info.phone) || '') : '',
+            device: info.staff ? '' : device(), visit: info.visit || '', source: info.staff ? 'staff' : 'guest',
             lines, note: note || '', status: 'new', created: now, times: { new: now } };
           order.total = totals(lines).total;
           st.orders.push(order);
@@ -168,6 +222,9 @@
           if (!st.calls.some(c => c.table === +table && c.type === type)) st.calls.push({ id: uid(), table: +table, type, at: Date.now() });
         }));
       },
+      staffPlaceOrder(info, lines, note) { return this.placeOrder({ ...info, staff: true }, lines, note); },
+      history: (from, to) => Promise.resolve(load().orders.filter(o => o.created >= +from && o.created < +to).sort((a, b) => b.created - a.created)),
+      myOrders: () => Promise.resolve(load().orders.filter(o => o.device === device()).sort((a, b) => b.created - a.created).slice(0, 100)),
       setStatus: (id, s) => Promise.resolve(update(st => mutate.status(st, id, s))),
       clearCall: id => Promise.resolve(update(st => mutate.clearCall(st, id))),
       setOverride: (id, patch) => Promise.resolve(update(st => mutate.override(st, id, patch))),
@@ -175,7 +232,7 @@
       clearOrders: () => Promise.resolve(update(mutate.clearOrders)),
       reset() { localStorage.removeItem(KEY); state = defaults(); save(); return Promise.resolve(); },
       seedDemo() {
-        const list = demoOrders();
+        const list = demoOrders().concat(...[1, 2, 3, 4, 5, 6].map(pastDay));
         return Promise.resolve(update(st => {
           list.forEach(o => { st.seq += 1; st.orders.push({ ...o, id: uid(), no: st.seq, total: totals(o.lines).total }); });
           st.orders.sort((a, b) => a.created - b.created);
@@ -190,6 +247,7 @@
   function liveBackend() {
     const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
     const fromRow = r => ({ id: r.id, no: r.no, kind: r.kind || 'dine', table: r.table_no, customer: r.customer || '', phone: r.phone || '',
+      device: r.device || '', visit: r.visit || '', source: r.source || 'guest',
       lines: r.lines, note: r.note, status: r.status,
       created: Date.parse(r.created), times: r.times || {}, total: +r.total });
 
@@ -214,7 +272,7 @@
           overrides[r.item_id] = o;
         });
         state = {
-          settings: { name: s.data.name, currency: s.data.currency, tax: +s.data.tax, service: +s.data.service, tables: s.data.tables },
+          settings: { name: s.data.name, currency: s.data.currency, tax: +s.data.tax, service: +s.data.service, tables: s.data.tables, logo: s.data.logo || '', review: s.data.review_url || '' },
           overrides, seq: s.data.seq,
           orders: or.data.map(fromRow),
           calls: ca.data.map(r => ({ id: r.id, table: r.table_no, type: r.type, at: Date.parse(r.at) }))
@@ -307,13 +365,44 @@
         const parcel = info.kind === 'takeaway';
         const { data, error } = await sb.rpc('place_order', {
           p_kind: parcel ? 'takeaway' : 'dine', p_table: parcel ? null : +info.table,
-          p_name: parcel ? info.name : '', p_phone: parcel ? (info.phone || '') : '',
-          p_lines: lines, p_note: note || '' });
+          p_name: parcel ? info.name : '', p_phone: parcel ? (phone(info.phone) || '') : '',
+          p_lines: lines, p_note: note || '', p_device: device(), p_visit: info.visit || '' });
         if (error) throw new Error(error.message);
         const o = fromRow(data);
         if (!state.orders.some(x => x.id === o.id)) { state.orders.push(o); emit(); }
         soon();
         return o;
+      },
+      async staffPlaceOrder(info, lines, note) {
+        const parcel = info.kind === 'takeaway';
+        let p = await pin();
+        const args = { p_kind: parcel ? 'takeaway' : 'dine', p_table: parcel ? null : +info.table,
+          p_name: parcel ? info.name : '', p_phone: parcel ? (phone(info.phone) || '') : '', p_lines: lines, p_note: note || '' };
+        let { data, error } = await sb.rpc('staff_place_order', { p_pin: p, ...args });
+        if (error && /wrong_pin/.test(error.message)) {
+          localStorage.removeItem(PIN_KEY); p = await askPin(true);
+          ({ data, error } = await sb.rpc('staff_place_order', { p_pin: p, ...args }));
+        }
+        if (error) throw new Error(error.message);
+        const o = fromRow(data);
+        if (!state.orders.some(x => x.id === o.id)) { state.orders.push(o); emit(); }
+        soon();
+        return o;
+      },
+      async history(from, to) {
+        let p = await pin();
+        let { data, error } = await sb.rpc('staff_orders', { p_pin: p, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() });
+        if (error && /wrong_pin/.test(error.message)) {
+          localStorage.removeItem(PIN_KEY); p = await askPin(true);
+          ({ data, error } = await sb.rpc('staff_orders', { p_pin: p, p_from: new Date(from).toISOString(), p_to: new Date(to).toISOString() }));
+        }
+        if (error) throw new Error(error.message);
+        return (data || []).map(fromRow);
+      },
+      async myOrders() {
+        const { data, error } = await sb.from('orders').select('*').eq('device', device()).order('created', { ascending: false }).limit(100);
+        if (error) throw new Error(error.message);
+        return data.map(fromRow);
       },
       async call(table, type) {
         state.calls.push({ id: 'tmp-' + uid(), table: +table, type, at: Date.now() });
@@ -335,16 +424,21 @@
       },
       setSettings(patch) {
         const s = { ...state.settings, ...patch };
-        return staff('save_settings', { p_name: s.name, p_currency: s.currency, p_tax: s.tax, p_service: s.service, p_tables: s.tables },
+        return staff('save_settings', { p_name: s.name, p_currency: s.currency, p_tax: s.tax, p_service: s.service, p_tables: s.tables,
+          p_logo: s.logo || '', p_review_url: s.review || '' },
           st => mutate.settings(st, patch));
       },
       clearOrders: () => staff('clear_orders', {}, mutate.clearOrders),
       reset: () => staff('reset_all', {}, st => { Object.assign(st, defaults()); }),
-      seedDemo: () => staff('import_orders', { p_orders: demoOrders() })
+      async seedDemo() {
+        await staff('import_orders', { p_orders: demoOrders() });
+        for (const d of [1, 2, 3, 4, 5, 6]) await staff('import_orders', { p_orders: pastDay(d) });
+      }
     };
   }
 
   const api = LIVE ? liveBackend() : demoBackend();
+  document.addEventListener('DOMContentLoaded', () => applyBrand());
 
   window.Store = {
     live: LIVE,
@@ -353,7 +447,11 @@
     ready: api.ready,
     requireStaff: api.requireStaff,
     items, item, money, totals, eta, esc, ago, clock, where, STATUSES,
+    device, phone, phoneTyping, initial, markHTML, applyBrand,
     placeOrder: api.placeOrder,
+    staffPlaceOrder: (i, l, n) => api.staffPlaceOrder(i, l, n),
+    history: api.history,
+    myOrders: api.myOrders,
     call: api.call,
     setStatus: api.setStatus,
     advance(id) {
