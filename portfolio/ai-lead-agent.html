@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadPilot: AI Lead Qualification Agent | Case Study</title>
+<!-- Sample portfolio piece. Metrics are illustrative: replace them with real project numbers in DATA below and in the hero tiles. -->
+<style>
+:root{--bg:#0b0d12;--panel:#12151c;--line:#232836;--txt:#e7e9ee;--mut:#8a91a3;--acc:#7c5cff;--acc2:#22d3a6;--warn:#f5b84b;--r:14px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+section{padding:72px 0;border-top:1px solid var(--line)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.01em;margin-bottom:8px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:14px}
+.mut{color:var(--mut)}
+.chip{display:inline-block;font:12px var(--mono);padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mut);margin:0 6px 6px 0}
+.grid{display:grid;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+/* hero */
+.hero{padding:96px 24px 64px}
+.hero p.lead{font-size:20px;color:var(--mut);max-width:640px;margin:18px 0 28px}
+.stats{grid-template-columns:repeat(4,1fr);margin-top:44px}
+.stat b{display:block;font-size:34px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:var(--mut)}
+/* flow */
+.flow{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:36px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.node{position:relative;z-index:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:.25s}
+.node i{font-style:normal;font-size:24px;display:block}
+.node b{display:block;font-size:14px;margin-top:6px}
+.node small{font:11px var(--mono);color:var(--mut)}
+.node.on{border-color:var(--acc);box-shadow:0 0 0 4px #7c5cff22,0 0 28px #7c5cff55;transform:translateY(-3px)}
+.node.ai{background:linear-gradient(160deg,#1b1640,var(--panel))}
+.detail{margin-top:18px;min-height:76px;font-size:15px}
+.detail code{font:13px var(--mono);color:var(--acc2)}
+/* live demo */
+.demo{grid-template-columns:1fr 1.2fr;margin-top:32px}
+.field{font:13px var(--mono);border-bottom:1px dashed var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:12px}
+.field span:first-child{color:var(--mut)}
+.msg{margin-top:14px;background:#0e1016;border-radius:10px;padding:14px;font-size:14px;color:#c9cdd8;min-height:96px}
+.log{font:13px/1.9 var(--mono);height:220px;overflow:hidden}
+.log div{opacity:0;transform:translateY(6px);animation:in .35s forwards}
+.log .ok{color:var(--acc2)} .log .ai{color:#b7a6ff} .log .w{color:var(--warn)}
+@keyframes in{to{opacity:1;transform:none}}
+.result{display:none;margin-top:12px;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.result.show{display:grid;animation:in .4s forwards}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,var(--acc2)) calc(var(--p)*1%),#232836 0);position:relative}
+.ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}
+.ring b{position:relative;font-size:26px}
+.slack{background:#1a1d24;border-left:3px solid var(--acc2);border-radius:8px;padding:10px 12px;font-size:13px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{font:12px var(--mono);background:transparent;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.tabs button.on{color:#fff;border-color:var(--acc);background:#7c5cff22}
+/* before/after */
+.ba{grid-template-columns:1fr 1fr;margin-top:32px}
+.ba ol{padding-left:18px;font-size:15px}
+.ba li{padding:6px 0;border-bottom:1px solid var(--line)}
+.ba li em{float:right;font:12px var(--mono);font-style:normal;color:var(--mut)}
+.ba .after li em{color:var(--acc2)}
+.ba h3{display:flex;justify-content:space-between;margin-bottom:10px}
+.tot{font:600 13px var(--mono);padding-top:12px}
+/* stack */
+.stack{grid-template-columns:repeat(3,1fr);margin-top:28px}
+.stack h3{font-size:16px;margin-bottom:6px}
+.stack p{font-size:14px;color:var(--mut)}
+blockquote{font-size:22px;line-height:1.45;max-width:780px}
+blockquote cite{display:block;font:14px var(--mono);color:var(--mut);margin-top:14px;font-style:normal}
+/* card preview */
+.card{max-width:380px;overflow:hidden;padding:0}
+.card .vis{height:120px;background:radial-gradient(circle at 30% 40%,#7c5cff44,transparent 60%),#0e1016;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px}
+.card .vis span{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel)}
+.card .vis em{width:22px;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2));animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.card .body{padding:20px}
+footer{padding:48px 0;text-align:center;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(3,1fr)}.flow svg{display:none}.demo,.ba,.stack{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div class="eyebrow">Case study · AI Agent · Sales automation</div>
+  <h1>LeadPilot:<br>an AI agent that qualifies every lead in 30 seconds</h1>
+  <p class="lead">A B2B agency lost hot leads while their team read, researched and routed form submissions by hand. I built an agent that enriches, scores, answers and routes each lead before a person would have opened the email.</p>
+  <span class="chip">n8n</span><span class="chip">Claude API</span><span class="chip">Apollo</span><span class="chip">HubSpot</span><span class="chip">Slack</span><span class="chip">Gmail</span>
+  <div class="grid stats">
+    <div class="panel stat"><b>4h → 30s</b><span>Average response time</span></div>
+    <div class="panel stat"><b>12 h/wk</b><span>Manual work removed</span></div>
+    <div class="panel stat"><b>+38%</b><span>Booked discovery calls</span></div>
+    <div class="panel stat"><b>94%</b><span>Scores matched sales team</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Six steps, one agent</h2>
+    <p class="mut">Click any step to see what happens inside it.</p>
+    <div class="flow" id="flow">
+      <svg id="wires"></svg>
+    </div>
+    <div class="panel detail" id="detail"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">See it run</div>
+    <h2>A lead goes in, a decision comes out</h2>
+    <p class="mut">A replay of the agent with sample leads. Pick one to watch it work.</p>
+    <div class="grid demo">
+      <div class="panel">
+        <div class="tabs" id="tabs"></div>
+        <div id="form"></div>
+      </div>
+      <div class="panel">
+        <div class="log" id="log"></div>
+        <div class="result" id="result">
+          <div class="ring" id="ring"><b id="score">0</b></div>
+          <div><div id="verdict" style="font-weight:700;margin-bottom:6px"></div><div class="slack" id="slack"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Before / after</div>
+    <h2>From inbox triage to instant routing</h2>
+    <div class="grid ba">
+      <div class="panel">
+        <h3>Before <span class="mut" style="font:13px var(--mono)">manual</span></h3>
+        <ol><li>Check shared inbox <em>~1–6 h delay</em></li><li>Google the company <em>5 min</em></li><li>Guess budget and fit <em>3 min</em></li><li>Copy into CRM <em>4 min</em></li><li>Forward to a salesperson <em>2 min</em></li><li>Write a reply <em>6 min</em></li></ol>
+        <div class="tot" style="color:var(--warn)">≈ 20 min of work per lead · hours before a reply</div>
+      </div>
+      <div class="panel after">
+        <h3>After <span style="font:13px var(--mono);color:var(--acc2)">LeadPilot</span></h3>
+        <ol><li>Form submission triggers agent <em>instant</em></li><li>Company and person enriched <em>3 s</em></li><li>AI scores fit and intent <em>6 s</em></li><li>CRM record created and tagged <em>2 s</em></li><li>Hot leads alerted in Slack <em>1 s</em></li><li>Personal reply with booking link <em>15 s</em></li></ol>
+        <div class="tot" style="color:var(--acc2)">≈ 30 s end to end · 0 min of manual work</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Built to be trusted</div>
+    <h2>Stack and safeguards</h2>
+    <div class="grid stack">
+      <div class="panel"><h3>⚙️ Orchestration</h3><p>n8n workflow with retries, a dead-letter queue and run logs for every lead.</p></div>
+      <div class="panel"><h3>🧠 Reasoning</h3><p>Claude scores against the client's ideal customer profile and returns strict JSON, validated before use.</p></div>
+      <div class="panel"><h3>🙋 Human in the loop</h3><p>Leads scoring 40–70 go to a review queue; the agent never sends pricing without approval.</p></div>
+      <div class="panel"><h3>🔒 Data</h3><p>Only business fields are sent to the model; no personal data is stored outside the CRM.</p></div>
+      <div class="panel"><h3>📊 Monitoring</h3><p>Weekly Slack digest: volume, score spread, reply rate and any failed runs.</p></div>
+      <div class="panel"><h3>🧪 Evaluation</h3><p>Tested on 200 past leads against the sales team's own labels before launch.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <blockquote>"We used to find hot leads the next morning. Now the best ones have a call booked before we've even seen the Slack alert."<cite>Head of Sales, B2B marketing agency (sample testimonial)</cite></blockquote>
+    <div style="margin-top:36px"><a class="btn" href="#">Have a task like this? Book a 15-min call</a> <a class="btn ghost" href="#">More projects</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Portfolio grid card</div>
+    <h2>How this project appears in the grid</h2>
+    <p class="mut" style="margin-bottom:24px">Reuse this card on the portfolio page; it links to this case study.</p>
+    <a class="panel card" href="#" style="display:block;color:inherit;text-decoration:none">
+      <div class="vis"><span>📝</span><em></em><span>🔎</span><em></em><span>🧠</span><em></em><span>💬</span></div>
+      <div class="body">
+        <span class="chip">Sales &amp; Leads</span>
+        <h3 style="margin:6px 0 4px">LeadPilot: AI Lead Qualifier</h3>
+        <p class="mut" style="font-size:14px">Enriches, scores and answers every new lead in 30 seconds.</p>
+        <p style="font:13px var(--mono);margin-top:12px;color:var(--acc2)">⏱ 12 h/wk saved · ⚡ 4h → 30s</p>
+      </div>
+    </a>
+  </div>
+</section>
+
+<footer>Sample AI agent case study · replace the illustrative figures with real project data</footer>
+
+<script>
+const STEPS=[
+ {i:"📝",t:"Trigger",s:"Webform",d:"A new form submission or inbound email starts the workflow through a <code>webhook</code>. Duplicates are caught by email and domain."},
+ {i:"🔎",t:"Enrich",s:"Apollo API",d:"The agent looks up the company: size, industry, location, tech stack and the person's role and seniority."},
+ {i:"🧠",t:"Score",s:"Claude",d:"The model reads the message and enriched data, then returns <code>{score, intent, budget, reason}</code> against the client's ideal customer profile.",ai:1},
+ {i:"🗂️",t:"CRM",s:"HubSpot",d:"A contact and deal are created with the score, tags and the AI's one-line reason, so sales sees the context."},
+ {i:"🚨",t:"Route",s:"Slack",d:"Hot leads (70+) alert the right salesperson. Mid scores go to a review queue. Low scores get a nurture sequence."},
+ {i:"💬",t:"Reply",s:"Gmail",d:"A personal reply that references the lead's own message, with a booking link for hot leads, is sent in under a minute."}];
+const flow=document.getElementById('flow'),detail=document.getElementById('detail');
+STEPS.forEach((s,k)=>{const n=document.createElement('div');n.className='node'+(s.ai?' ai':'');n.innerHTML=`<i>${s.i}</i><b>${s.t}</b><small>${s.s}</small>`;n.onclick=()=>{stop=1;sel(k)};flow.appendChild(n)});
+const nodes=[...flow.querySelectorAll('.node')];
+function sel(k){nodes.forEach((n,j)=>n.classList.toggle('on',j==k));detail.innerHTML=`<b>${k+1}. ${STEPS[k].t}</b> <span class="mut">· ${STEPS[k].s}</span><br>${STEPS[k].d}`}
+let cur=0,stop=0;sel(0);setInterval(()=>{if(!stop){cur=(cur+1)%6;sel(cur)}},2200);
+// wires with moving dots
+function wires(){const svg=document.getElementById('wires'),b=flow.getBoundingClientRect();let h='<defs><linearGradient id="g"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs>';
+ for(let k=0;k<5;k++){const a=nodes[k].getBoundingClientRect(),c=nodes[k+1].getBoundingClientRect(),y=a.top-b.top+a.height/2,x1=a.right-b.left,x2=c.left-b.left;
+ h+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="url(#g)" stroke-width="2"/><circle r="3.5" fill="#22d3a6"><animate attributeName="cx" from="${x1}" to="${x2}" dur="1.1s" begin="${k*.2}s" repeatCount="indefinite"/><set attributeName="cy" to="${y}"/></circle>`}
+ svg.innerHTML=h}
+addEventListener('resize',wires);wires();
+
+// live demo
+const LEADS=[
+ {tab:"Hot lead",name:"Sara Okafor",role:"VP Marketing",co:"Northwind Health (420 staff)",msg:"We need help rebuilding our paid social funnel before Q1. Budget approved, looking to start in 3 weeks.",score:91,intent:"High: approved budget, clear timeline",act:"🔥 Alerted @dan in #sales-hot · reply with booking link sent"},
+ {tab:"Needs review",name:"Tom Reyes",role:"Founder",co:"Reyes Studio (6 staff)",msg:"Curious what you'd charge for some SEO work. Just exploring options for now.",score:58,intent:"Medium: small team, exploring",act:"🕑 Added to review queue · polite reply with pricing guide sent"},
+ {tab:"Not a fit",name:"J. Lin",role:"Student",co:"University project",msg:"Can you send me info about marketing for a school assignment?",score:14,intent:"Low: not a buyer",act:"📚 Tagged 'non-buyer' · resource email sent, no sales alert"}];
+const tabs=document.getElementById('tabs'),form=document.getElementById('form'),log=document.getElementById('log'),res=document.getElementById('result');
+let timers=[];
+LEADS.forEach((l,k)=>{const b=document.createElement('button');b.textContent=l.tab;b.onclick=()=>run(k);tabs.appendChild(b)});
+function run(k){timers.forEach(clearTimeout);timers=[];const L=LEADS[k];
+ [...tabs.children].forEach((b,j)=>b.classList.toggle('on',j==k));
+ form.innerHTML=`<div class="field"><span>name</span><span>${L.name}</span></div><div class="field"><span>role</span><span>${L.role}</span></div><div class="field"><span>company</span><span>${L.co}</span></div><div class="msg">"${L.msg}"</div>`;
+ log.innerHTML='';res.classList.remove('show');
+ const lines=[["","→ webhook received · lead #"+(4810+k)],["ok","✓ enriched company + contact (Apollo)"],["ai","◆ Claude: reading message and profile…"],["ai","◆ intent: "+L.intent],["ok","✓ score "+L.score+"/100 · JSON validated"],["ok","✓ HubSpot deal created"],[L.score>70?"ok":"w",L.score>70?"✓ routed: HOT":L.score>40?"! routed: review queue":"· routed: nurture"],["ok","✓ reply sent · 27.4 s total"]];
+ lines.forEach((l,j)=>timers.push(setTimeout(()=>{const d=document.createElement('div');d.className=l[0];d.textContent=l[1];log.appendChild(d)},j*520)));
+ timers.push(setTimeout(()=>{const r=document.getElementById('ring'),c=L.score>70?'#22d3a6':L.score>40?'#f5b84b':'#8a91a3';r.style.setProperty('--c',c);
+  document.getElementById('verdict').textContent=L.score>70?'Hot lead: sales alerted':L.score>40?'Needs a human look':'Not a fit: nurtured';
+  document.getElementById('slack').textContent=L.act;res.classList.add('show');
+  let v=0;const t=setInterval(()=>{v+=2;if(v>=L.score){v=L.score;clearInterval(t)}r.style.setProperty('--p',v);document.getElementById('score').textContent=v},16)},lines.length*520));
+}
+run(0);
+</script>
+</body>
+</html>
