@@ -1,0 +1,23 @@
+{
+  "owner": { "name": "Abu", "portfolio": "https://abu-portfolio-ten.vercel.app", "email": "abudigitalworks@gmail.com", "timezone": "Asia/Kolkata" },
+  "sendMode": { "email": "approve", "linkedin": "approve", "instagram": "approve", "threads": "approve", "whatsapp": "manual" },
+  "dailyCaps": { "linkedin": 25, "instagram": 25, "threads": 20, "email": 40, "whatsapp": 15 },
+  "cadenceDays": [3, 7, 14],
+  "cooldownDays": 21,
+  "maxChannelsPerLead": 2,
+  "sendWindowLocal": [9, 18],
+  "channelPriority": {
+    "local":   ["email", "instagram", "whatsapp", "linkedin", "threads"],
+    "b2b":     ["linkedin", "email", "instagram", "threads", "whatsapp"],
+    "creator": ["instagram", "threads", "email", "linkedin", "whatsapp"]
+  },
+  "learnFromReplies": { "minSends": 20, "swapIfBetterBy": 0.05 },
+  "regions": [
+    { "name": "Dubai, UAE", "tz": "Asia/Dubai", "active": true },
+    { "name": "London, UK", "tz": "Europe/London", "active": true },
+    { "name": "Austin, USA", "tz": "America/Chicago", "active": true },
+    { "name": "Sydney, Australia", "tz": "Australia/Sydney", "active": false },
+    { "name": "Coimbatore, India", "tz": "Asia/Kolkata", "active": true }
+  ],
+  "mapsCategories": ["restaurants", "cafes", "dental clinics", "real estate agencies", "gyms", "salons", "boutiques", "clinics", "interior designers"]
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outreach CRM · Abu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('crm-theme') || 'dark'</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="top">
+      <h1 id="title">Overview</h1>
+      <button class="search" id="openPal" aria-label="Search leads"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search leads, agents, pages<kbd>⌘K</kbd></button>
+      <button class="icon-btn" id="sweep" title="Run manager sweep (close finished sequences, rotate channels)"></button>
+      <button class="icon-btn" id="theme" title="Toggle light / dark"></button>
+    </header>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Lead details"></aside>
+<div class="pal" id="pal"><div class="box"><input id="palIn" placeholder="Type a lead, company, handle or page…" autocomplete="off"><div class="res" id="palRes"></div></div></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

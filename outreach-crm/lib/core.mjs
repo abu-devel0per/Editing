@@ -1,0 +1,301 @@
+// Outreach CRM core: storage, identity resolution (dedup), channel arbitration,
+// caps, cadence, drafts and stats. Shared by the CLI (crm.mjs) and the server.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const DATA = process.env.CRM_DATA || path.join(ROOT, 'data', 'crm.json');
+export const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+
+export const CHANNELS = ['linkedin', 'instagram', 'email', 'whatsapp', 'threads'];
+export const SERVICES = ['editing', 'ai-ads', 'websites', 'automation'];
+export const STAGES = ['new', 'contacted', 'replied', 'interested', 'call', 'proposal', 'won', 'lost', 'no_response', 'nurture'];
+export const AGENTS = {
+  'crm-manager': { label: 'CRM Manager', channels: CHANNELS },
+  'linkedin-outreach': { label: 'LinkedIn Outreach', channels: ['linkedin'] },
+  'maps-leads': { label: 'Google Maps Leads', channels: [] },
+  'maps-outreach': { label: 'Maps Outreach', channels: ['email', 'whatsapp', 'instagram'] },
+  'social-outreach': { label: 'Instagram & Threads', channels: ['instagram', 'threads'] },
+};
+const FREE_MAIL = /^(gmail|yahoo|hotmail|outlook|icloud|live|aol|proton|protonmail|zoho|gmx|yandex|rediffmail)\./;
+const DAY = 864e5;
+const now = () => new Date().toISOString();
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------- storage (atomic write + directory lock so CLI and server can share one file) ----------
+const empty = () => ({ seq: { L: 0, T: 0, D: 0, E: 0, R: 0 }, leads: [], touches: [], drafts: [], events: [], reports: [] });
+export function load() {
+  try { return JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch { return empty(); }
+}
+function save(db) {
+  fs.mkdirSync(path.dirname(DATA), { recursive: true });
+  const tmp = DATA + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(db));
+  fs.renameSync(tmp, DATA);
+}
+export function tx(fn) {
+  const lock = DATA + '.lock';
+  const t0 = Date.now();
+  for (;;) {
+    try { fs.mkdirSync(lock); break; } catch {
+      if (Date.now() - t0 > 5000) { try { fs.rmdirSync(lock); } catch {} } // stale lock
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  try { const db = load(); const r = fn(db); save(db); return r; } finally { try { fs.rmdirSync(lock); } catch {} }
+}
+const nextId = (db, k) => k + String(++db.seq[k]).padStart(4, '0');
+function event(db, kind, leadId, agent, text) {
+  db.events.push({ id: nextId(db, 'E'), at: now(), kind, leadId, agent, text });
+  if (db.events.length > 3000) db.events.splice(0, db.events.length - 3000);
+}
+
+// ---------- identity normalization ----------
+const host = (u) => { try { return new URL(/^https?:/.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
+export const norm = {
+  email: (v) => String(v || '').trim().toLowerCase(),
+  phone: (v) => String(v || '').replace(/[^\d]/g, '').replace(/^00/, ''),
+  handle: (v) => String(v || '').trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?(instagram|threads)\.(com|net)\/@?/, '').replace(/^@/, '').replace(/[/?#].*$/, ''),
+  linkedin: (v) => { const m = String(v || '').toLowerCase().match(/linkedin\.com\/(in|company)\/([^/?#]+)/); return m ? m[1] + '/' + decodeURIComponent(m[2]) : String(v || '').toLowerCase().trim(); },
+  website: (v) => host(v),
+  company: (v) => String(v || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/\b(the|llc|ltd|limited|inc|pvt|private|co|company|studio|studios|group|fz|fze|llp)\b/g, '').replace(/[^a-z0-9]/g, ''),
+};
+// Every key that identifies a lead. Two leads sharing any key are the same business.
+export function keysOf(l) {
+  const id = l.ids || {}, k = [];
+  if (id.email) { const e = norm.email(id.email); k.push('email:' + e); const d = e.split('@')[1]; if (d && !FREE_MAIL.test(d)) k.push('domain:' + d); }
+  if (id.phone && norm.phone(id.phone).length >= 8) k.push('phone:' + norm.phone(id.phone).slice(-10));
+  if (id.instagram) k.push('ig:' + norm.handle(id.instagram));
+  if (id.threads) k.push('ig:' + norm.handle(id.threads)); // Threads handles are Instagram handles
+  if (id.linkedin) k.push('li:' + norm.linkedin(id.linkedin));
+  if (id.website) { const h = norm.website(id.website); if (h && !/(instagram|facebook|linktr|wa\.me|google|business\.site)/.test(h)) k.push('domain:' + h); }
+  if (id.mapsPlaceId) k.push('place:' + id.mapsPlaceId);
+  if (l.company && l.city) k.push('co:' + norm.company(l.company) + '@' + norm.company(l.city));
+  return [...new Set(k)];
+}
+export function findMatch(db, cand) {
+  const ck = new Set(keysOf(cand));
+  const sup = (db.suppress || []).find((k) => ck.has(k));
+  if (sup) return { suppressed: sup };
+  for (const l of db.leads) { if (l.mergedInto) continue; const hit = keysOf(l).find((k) => ck.has(k)); if (hit) return { lead: l, on: hit.split(':')[0] }; }
+  return null;
+}
+
+// ---------- channel arbitration ----------
+const ownerFor = (ch, lead) => ch === 'linkedin' ? 'linkedin-outreach'
+  : ch === 'email' || ch === 'whatsapp' ? 'maps-outreach'
+  : lead.source === 'maps-leads' ? 'maps-outreach' : 'social-outreach';
+const hasId = (l, ch) => { const i = l.ids || {}; return ch === 'whatsapp' ? !!(i.phone && i.whatsapp !== false) : !!i[ch]; };
+export function replyRates(db) {
+  const r = {};
+  for (const l of db.leads) for (const ch of l.channelsTried || []) {
+    const k = (l.type || 'local') + '|' + ch; r[k] ||= { sent: 0, replied: 0 }; r[k].sent++;
+    if (l.repliedOn === ch) r[k].replied++;
+  }
+  return r;
+}
+export function suggestChannel(db, lead) {
+  const pri = CONFIG.channelPriority[lead.type || 'local'] || CHANNELS;
+  const tried = new Set(lead.channelsTried || []);
+  const rates = replyRates(db), { minSends, swapIfBetterBy } = CONFIG.learnFromReplies;
+  const scored = pri.filter((c) => hasId(lead, c) && !tried.has(c)).map((c, i) => {
+    const r = rates[(lead.type || 'local') + '|' + c];
+    const learned = r && r.sent >= minSends ? r.replied / r.sent : null;
+    return { c, s: (pri.length - i) * swapIfBetterBy + (learned ?? 0) };
+  }).sort((a, b) => b.s - a.s);
+  return scored[0]?.c || null;
+}
+function assign(db, lead, ch, why) {
+  lead.channel = ch; lead.owner = ch ? ownerFor(ch, lead) : null;
+  event(db, 'assign', lead.id, 'crm-manager', ch ? `→ ${ch} (${lead.owner}) · ${why}` : `no reachable channel · ${why}`);
+}
+
+// ---------- leads ----------
+const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v != null));
+export function addLead(db, input, agent = 'manual') {
+  const cand = { ...input, ids: clean(input.ids) };
+  const m = findMatch(db, cand);
+  if (m?.suppressed) return { status: 'suppressed', on: m.suppressed };
+  if (m) {
+    const l = m.lead, added = Object.keys(cand.ids).filter((k) => !l.ids[k]);
+    l.ids = { ...cand.ids, ...l.ids };
+    l.services = [...new Set([...(l.services || []), ...(cand.services || [])])];
+    l.sources = [...new Set([...(l.sources || [l.source]), agent])];
+    if (cand.notes) l.notes = (l.notes ? l.notes + '\n' : '') + `[${agent}] ${cand.notes}`;
+    l.updatedAt = now();
+    if (agent !== l.source) l.dupHits = (l.dupHits || 0) + 1;
+    event(db, 'dedup', l.id, agent, `duplicate blocked (matched ${m.on})${added.length ? ', added ' + added.join('/') : ''}; stays with ${l.owner || 'unassigned'}`);
+    if (!l.channel && l.stage === 'new') assign(db, l, suggestChannel(db, l), 'new identity after merge');
+    return { status: 'merged', lead: l, on: m.on, added };
+  }
+  const l = {
+    id: nextId(db, 'L'), name: cand.name || '', company: cand.company || '', role: cand.role || '',
+    type: cand.type || (agent === 'maps-leads' ? 'local' : agent === 'linkedin-outreach' ? 'b2b' : 'creator'),
+    category: cand.category || '', city: cand.city || '', country: cand.country || '', region: cand.region || '',
+    ids: cand.ids, services: cand.services || [], fit: cand.fit ?? null, insight: cand.insight || '',
+    rating: cand.rating ?? null, reviews: cand.reviews ?? null, followers: cand.followers ?? null,
+    source: agent, sources: [agent], stage: 'new', channel: null, owner: null, channelsTried: [],
+    touchCount: 0, lastTouchAt: null, nextDue: null, value: null, needsAbu: null, notes: cand.notes || '',
+    createdAt: now(), updatedAt: now(),
+  };
+  db.leads.push(l);
+  event(db, 'lead', l.id, agent, `new lead ${l.company || l.name}`);
+  assign(db, l, cand.channel && hasId(l, cand.channel) ? cand.channel : suggestChannel(db, l), cand.channel ? 'requested by finder' : 'priority + identities');
+  return { status: 'added', lead: l };
+}
+export const getLead = (db, id) => db.leads.find((l) => l.id === id.toUpperCase()) || (() => { throw new Error('no lead ' + id); })();
+
+// ---------- caps ----------
+export function usage(db, day = today()) {
+  const u = Object.fromEntries(CHANNELS.map((c) => [c, 0]));
+  for (const t of db.touches) if (t.dir === 'out' && t.at.startsWith(day)) u[t.channel]++;
+  return u;
+}
+
+// ---------- claim: the single gate every outreach agent passes before a first message ----------
+export function claim(db, id, agent, ch) {
+  const l = getLead(db, id); ch ||= l.channel;
+  if (l.dnc) return deny('do-not-contact');
+  if (l.mergedInto) return deny('merged into ' + l.mergedInto);
+  if (!AGENTS[agent]?.channels.includes(ch)) return deny(`${agent} may not use ${ch}`);
+  if (l.owner && l.owner !== agent && agent !== 'crm-manager') return deny(`owned by ${l.owner} on ${l.channel}`);
+  if (l.channel && l.channel !== ch && agent !== 'crm-manager') return deny(`CRM assigned ${l.channel}; ask crm-manager to reassign`);
+  if (!['new', 'no_response', 'nurture'].includes(l.stage) && l.channel === ch && l.owner === agent) return { ok: true, lead: l, note: 'already yours' };
+  if (usage(db)[ch] >= CONFIG.dailyCaps[ch]) return deny(`daily cap reached for ${ch}`);
+  if ((l.channelsTried || []).length >= CONFIG.maxChannelsPerLead && !l.channelsTried.includes(ch)) return deny('max channels per lead reached');
+  l.channel = ch; l.owner = agent; l.claimedAt = now();
+  event(db, 'claim', l.id, agent, `claimed on ${ch}`);
+  return { ok: true, lead: l };
+  function deny(reason) { event(db, 'deny', l.id, agent, `claim denied: ${reason}`); return { ok: false, reason }; }
+}
+
+// ---------- touches & cadence ----------
+export function touch(db, id, agent, ch, dir, text, extra = {}) {
+  const l = getLead(db, id);
+  if (dir === 'out' && l.owner && l.owner !== agent && agent !== 'abu') throw new Error(`${l.id} is owned by ${l.owner}`);
+  const t = { id: nextId(db, 'T'), leadId: l.id, agent, channel: ch, dir, kind: extra.kind || (dir === 'in' ? 'reply' : l.touchCount ? 'followup' : 'first'), text, variant: extra.variant || null, sentiment: extra.sentiment || null, at: now() };
+  db.touches.push(t);
+  l.lastTouchAt = t.at; l.updatedAt = t.at;
+  if (dir === 'out') {
+    if (!l.channelsTried.includes(ch)) l.channelsTried.push(ch);
+    const outs = db.touches.filter((x) => x.leadId === l.id && x.dir === 'out' && x.channel === ch).length;
+    l.touchCount = outs;
+    if (l.stage === 'new' || l.stage === 'no_response' || l.stage === 'nurture') l.stage = 'contacted';
+    const gap = CONFIG.cadenceDays[outs - 1];
+    l.nextDue = l.stage === 'contacted' && gap ? new Date(Date.now() + gap * DAY).toISOString() : null;
+    if (l.stage === 'contacted' && !gap) l.sequenceEndsAt = new Date(Date.now() + 4 * DAY).toISOString();
+  } else {
+    l.repliedOn = ch; l.nextDue = null; l.sequenceEndsAt = null;
+    if (['new', 'contacted', 'no_response', 'nurture'].includes(l.stage)) l.stage = 'replied';
+    if (extra.sentiment === 'neg') l.stage = 'lost';
+    if (extra.sentiment === 'stop') { l.dnc = true; l.stage = 'lost'; suppress(db, l); }
+  }
+  event(db, dir === 'out' ? 'sent' : 'reply', l.id, agent, `${ch}: ${text.slice(0, 90)}`);
+  return t;
+}
+// Leads whose next follow-up is due for this agent
+export function due(db, agent) {
+  const t = Date.now();
+  return db.leads.filter((l) => l.owner === agent && !l.dnc && !l.needsAbu && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
+}
+// First-contact queue for this agent
+export const queue = (db, agent) => db.leads.filter((l) => l.owner === agent && l.stage === 'new' && !l.dnc && !l.mergedInto && !l.needsAbu)
+  .sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0));
+
+// Manager sweep: close exhausted sequences, rotate cooled-down leads to a second channel
+export function sweep(db) {
+  const t = Date.now(), out = [];
+  for (const l of db.leads) {
+    if (l.stage === 'contacted' && l.sequenceEndsAt && Date.parse(l.sequenceEndsAt) <= t) {
+      l.stage = 'no_response'; l.closedAt = now(); event(db, 'stage', l.id, 'crm-manager', 'sequence finished without reply → no_response'); out.push(`${l.id} → no_response`);
+    }
+    if (l.stage === 'no_response' && !l.dnc && Date.parse(l.closedAt || l.updatedAt) + CONFIG.cooldownDays * DAY <= t
+        && l.channelsTried.length < CONFIG.maxChannelsPerLead) {
+      const ch = suggestChannel(db, l);
+      if (ch) { assign(db, l, ch, `rotation after ${CONFIG.cooldownDays}-day cooldown`); l.stage = 'new'; l.touchCount = 0; out.push(`${l.id} rotated → ${ch}`); }
+      else { l.stage = 'nurture'; out.push(`${l.id} → nurture (no other channel)`); }
+    }
+  }
+  return out;
+}
+
+// ---------- drafts (approval queue) ----------
+export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
+  const l = getLead(db, id);
+  if (l.owner !== agent) throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
+  const mode = CONFIG.sendMode[ch] || 'approve';
+  const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
+  db.drafts.push(d);
+  event(db, 'draft', l.id, agent, `${kind} draft for ${ch} (${d.status})`);
+  return d;
+}
+export function setDraft(db, did, status, text) {
+  const d = db.drafts.find((x) => x.id === did.toUpperCase()); if (!d) throw new Error('no draft ' + did);
+  if (text) d.text = text;
+  d.status = status; d.decidedAt = now();
+  if (status === 'sent') { touch(db, d.leadId, d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant }); }
+  return d;
+}
+
+// ---------- human-in-the-loop & manual edits ----------
+export function handoff(db, id, reason, agent) { const l = getLead(db, id); l.needsAbu = reason; l.updatedAt = now(); event(db, 'handoff', l.id, agent, reason); return l; }
+export function resolve(db, id) { const l = getLead(db, id); l.needsAbu = null; event(db, 'resolved', l.id, 'abu', 'handoff resolved'); return l; }
+export function setStage(db, id, stage, { value, note, agent = 'abu' } = {}) {
+  if (!STAGES.includes(stage)) throw new Error('stage must be one of ' + STAGES.join(','));
+  const l = getLead(db, id); const from = l.stage; l.stage = stage; l.updatedAt = now();
+  if (value != null) l.value = Number(value);
+  if (['won', 'lost', 'interested', 'call', 'proposal'].includes(stage)) l.nextDue = null;
+  if (note) l.notes = (l.notes ? l.notes + '\n' : '') + `[${agent}] ${note}`;
+  event(db, 'stage', l.id, agent, `${from} → ${stage}${value != null ? ' · ' + value : ''}${note ? ' · ' + note : ''}`);
+  return l;
+}
+export function assignChannel(db, id, ch, why = 'manual override') {
+  const l = getLead(db, id); if (!CHANNELS.includes(ch)) throw new Error('bad channel'); if (!hasId(l, ch)) throw new Error(`${l.id} has no ${ch} identity`);
+  assign(db, l, ch, why); if (l.stage === 'no_response') l.stage = 'new'; return l;
+}
+function suppress(db, l) { db.suppress = [...new Set([...(db.suppress || []), ...keysOf(l)])]; }
+export function dnc(db, id, reason = 'requested') { const l = getLead(db, id); l.dnc = true; l.stage = 'lost'; l.nextDue = null; suppress(db, l); event(db, 'dnc', l.id, 'crm-manager', reason); return l; }
+export function note(db, id, text, agent = 'abu') { const l = getLead(db, id); l.notes = (l.notes ? l.notes + '\n' : '') + `[${agent}] ${text}`; l.updatedAt = now(); event(db, 'note', l.id, agent, text.slice(0, 90)); return l; }
+
+// Full-table duplicate scan (catches dupes that slipped in before identities were known)
+export function dedupeScan(db, merge = false) {
+  const seen = new Map(), pairs = [];
+  for (const l of db.leads.filter((x) => !x.mergedInto)) for (const k of keysOf(l)) {
+    const o = seen.get(k); if (o && o !== l && !pairs.find((p) => p[1] === l)) pairs.push([o, l, k]); else seen.set(k, l);
+  }
+  if (merge) for (const [keep, dup] of pairs) {
+    keep.ids = { ...dup.ids, ...keep.ids }; keep.services = [...new Set([...keep.services, ...dup.services])];
+    dup.mergedInto = keep.id; dup.dnc = true;
+    db.touches.forEach((t) => { if (t.leadId === dup.id) t.leadId = keep.id; });
+    event(db, 'dedup', keep.id, 'crm-manager', `merged ${dup.id} into ${keep.id}`);
+  }
+  return pairs.map(([a, b, k]) => `${b.id} = ${a.id} (${k})`);
+}
+
+// ---------- analytics ----------
+export function stats(db, days = 30) {
+  const since = Date.now() - days * DAY, L = db.leads.filter((l) => !l.mergedInto);
+  const by = (f) => L.reduce((m, l) => { for (const k of [].concat(f(l) || 'none')) m[k] = (m[k] || 0) + 1; return m; }, {});
+  const ch = {};
+  for (const c of CHANNELS) {
+    const leads = L.filter((l) => l.channelsTried?.includes(c));
+    const replied = leads.filter((l) => l.repliedOn === c).length;
+    const sent = db.touches.filter((t) => t.channel === c && t.dir === 'out' && Date.parse(t.at) >= since).length;
+    ch[c] = { leads: leads.length, sent, replied, rate: leads.length ? replied / leads.length : 0, won: leads.filter((l) => l.stage === 'won').length };
+  }
+  const variants = {};
+  for (const t of db.touches) if (t.variant && t.dir === 'out' && t.kind === 'first') {
+    const v = (variants[t.variant] ||= { sent: 0, replied: 0 }); v.sent++;
+    if (db.leads.find((l) => l.id === t.leadId)?.repliedOn === t.channel) v.replied++;
+  }
+  return {
+    total: L.length, byStage: by((l) => l.stage), byService: by((l) => l.services), bySource: by((l) => l.source), byRegion: by((l) => l.region || l.country),
+    channels: ch, variants, pipelineValue: L.filter((l) => ['interested', 'call', 'proposal'].includes(l.stage)).reduce((s, l) => s + (l.value || 0), 0),
+    wonValue: L.filter((l) => l.stage === 'won').reduce((s, l) => s + (l.value || 0), 0),
+    needsAbu: L.filter((l) => l.needsAbu).length, pendingDrafts: db.drafts.filter((d) => d.status === 'pending').length,
+    dupBlocked: db.events.filter((e) => e.kind === 'dedup').length, usageToday: usage(db), caps: CONFIG.dailyCaps,
+  };
+}
+export function addReport(db, title, body, agent = 'crm-manager') { const r = { id: nextId(db, 'R'), at: now(), title, body, agent }; db.reports.push(r); return r; }

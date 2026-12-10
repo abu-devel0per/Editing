@@ -1,0 +1,78 @@
+# Outreach CRM: five agents and one shared CRM
+
+Five Claude Code agents find leads and contact them for Abu's four services (video editing, AI ads, websites & web apps, AI agents & automation). They all write to **one CRM**. The CRM makes sure the same business is never contacted twice or on two platforms at the same time.
+
+```
+ Maps Leads ─┐                       ┌─ Maps Outreach  (email · Instagram · WhatsApp)
+ LinkedIn ───┼─ find → CRM MANAGER ──┼─ LinkedIn Outreach
+ Insta/Threads┘   dedup · pick channel└─ Instagram & Threads Outreach
+                  one owner per lead         │ replies
+                                             └→ Needs you (Abu) → back to the agent
+```
+
+## Run it
+
+```bash
+cd outreach-crm
+node crm.mjs seed        # optional: fictional demo data so you can look around
+node server.mjs          # CRM UI → http://localhost:4400
+node crm.mjs reset --yes # wipe the demo data before real use
+```
+
+Requires Node 20 or newer. There are no packages to install. The data is stored in `data/crm.json`, which git ignores because it holds private lead data.
+
+**Run the agents** with Claude Code from this folder:
+
+| Command | What it does |
+|---|---|
+| `/outreach-run` | Runs one full cycle: manager → 3 finders → manager dedup → 3 outreach agents → manager brief |
+| `/crm Saffron Table said yes, $900, call Friday` | The CRM manager applies your update |
+| `/brief` | Analysis of the last 7 days |
+| "use the maps-leads agent for dentists in Dubai" | Runs one agent on its own |
+
+## The agents (`.claude/agents/`)
+
+| Agent | Model | Job |
+|---|---|---|
+| `crm-manager` | Sonnet | Merges duplicates, decides each lead's platform, rotates leads that never replied, applies your updates, writes briefs. Never messages anyone. |
+| `linkedin-outreach` | Sonnet | Finds decision-makers, sends connection requests and messages, follows up, handles first replies |
+| `maps-leads` | Haiku | Mines Google Maps by region and category and enriches each lead with email, WhatsApp, Instagram and website. Finds leads only. |
+| `maps-outreach` | Sonnet | Contacts Maps leads by Gmail, Instagram DM or WhatsApp, follows up and handles replies |
+| `social-outreach` | Sonnet | Finds creators and brands on Instagram and Threads, DMs them, follows up and handles replies |
+
+All agents share `playbook/services.md` (what you sell, who buys it, buying signals, proof), `playbook/rules.md` (the protocol) and `playbook/messages.md` (message variants).
+
+## How repeats and spam are prevented
+
+1. **Identity matching.** Every lead is fingerprinted by email, business domain, phone (last 10 digits), Instagram/Threads handle (the same handle on both), LinkedIn slug, Maps place ID, and company name + city. A business that turns up on Maps, Instagram and LinkedIn becomes **one lead**. Later finds only add the new contact details to it.
+2. **Claim gate.** An agent must get `OK` from `crm claim` before a first message. The claim is refused if another agent owns the lead, if the CRM assigned a different channel, if the daily cap is reached, or if the lead is on the do-not-contact list.
+3. **One channel at a time, at most two ever.** The manager picks the channel from the lead type (creator, local business or B2B) and the contact details it has. Once a channel has 20 or more sends, it also uses that channel's real reply rate. The second channel is tried only after the full sequence plus a 21-day cooldown.
+4. **Suppression.** If a lead says "stop" on any platform, every one of its identities is blocked everywhere, including future finds.
+
+## Improvements on top of your original plan
+
+- **Approval queue (Needs you → Drafts).** Agents draft messages. You approve, edit or "Send myself" (opens the app with the text ready). You can set each channel to `auto`, `approve` or `manual` in `config.json`.
+- **Handoff rules.** Agents stop and flag you when a lead asks about price, wants a call, sends a brief, is upset, or after 3 exchanges.
+- **Daily caps and send windows per platform** (9:00–18:00 in the lead's local time) to protect your LinkedIn, Instagram and WhatsApp accounts.
+- **Follow-up cadence** of day 0, 3, 7 and 14, then the lead is closed as "no response" and later rotated to another channel or moved to nurture.
+- **A/B learning.** Each first message is tagged with a variant, and the brief reports which variants and channels get replies.
+- **Fit score (0–100)** so the best leads are contacted first.
+- **WhatsApp is manual by default.** Cold-messaging scraped numbers breaks WhatsApp's terms and gets numbers banned. You send with one tap from the CRM.
+
+## Token-saving design
+
+- The CLI returns one line per lead. Agents ask only for their own queue (`queue`, `due`, `lead <id>`) and never read the whole CRM.
+- Lead research is saved once as a one-sentence `insight`, so nobody researches the same lead again.
+- Leads are added in batches with `add --file`. The cheaper Haiku model handles lead mining, and Sonnet handles writing.
+- Agents read only the playbook section they need.
+
+## CRM CLI
+
+`node crm.mjs help`: `check`, `add`, `queue`, `due`, `claim`, `lead`, `draft`, `approved`, `sent`, `touch`, `handoff`, `stage`, `note`, `assign`, `dnc`, `sweep`, `dedupe`, `stats`, `caps`, `report`, `find`, `list`, `export`.
+
+## What the agents need on your side
+
+- **Claude in Chrome**, logged in to LinkedIn, Instagram and Threads, for browsing and sending at human speed.
+- **Gmail connector** for email (already connected in this workspace).
+- **Firecrawl**, or the browser, for Google Maps and website enrichment.
+- Fill in your prices and real case studies in `playbook/services.md` and your regions in `config.json`.
