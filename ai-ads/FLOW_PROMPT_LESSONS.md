@@ -28,5 +28,10 @@ No text, no letters, no logos, no captions, no scene change.
 
 ## UGC-specific (LUMÉ)
 - Talking-head: start frame is the creator mid-sentence, phone at arm's length. Prompt "locked selfie framing, natural blinking, small head movements" and keep each line ≤ 4 s.
-- Lip sync is untested so far: put the exact spoken line in the prompt (she says: "…"), keep it under 4 s, and keep the Flow audio if it matches. If it doesn't, I replace it with an ElevenLabs voice and captions in the edit.
+- **Lip sync works (tested on LUMÉ):** put the exact spoken line in the prompt (she says: "…") and keep it under 4 s. All 4 lines came out word-perfect, with the speech landing between about 0.8 s and 4.2 s, so the native Flow voice was kept. Transcribe (ElevenLabs Scribe) to get word timings for captions.
 - Product in hand: hold the jar still at chest height; no opening, twisting or squeezing (hands and packaging warp).
+
+## Results log
+- **KINETIK (v1 prompts):** 2 of 4 clips usable for about 3 s each, 1 dropped (invented logo), 1 fully clean.
+- **LUMÉ (template above):** 8 of 8 clips usable on the first try. Faces, jar and label stayed stable; every clip held still after the action, which makes trimming easy. Keep using this template.
+- Remaining small issue: Flow clips include pauses inside a line (e.g. "Two weeks of this. … Morning and night."). Cover them with a J-cut to B-roll or a jump cut.
