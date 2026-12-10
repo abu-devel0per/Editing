@@ -1,0 +1,248 @@
+# Country rules for unsolicited B2B marketing email.
+#
+# NOT LEGAL ADVICE. This table was drafted from the cited official sources as a
+# starting point (December 2026). Every country ships with `reviewed = false`, which
+# BLOCKS all sending to it. Abu (ideally with a lawyer for each market) checks the
+# sources, edits the entry if needed, sets `reviewed = true` and `reviewed_on`.
+# Countries missing from this file are always blocked.
+#
+# basis:
+#   opt_out                  B2B cold email allowed if the message meets the requirements
+#                            and the recipient can opt out
+#   corporate_only           allowed to corporate subscribers (companies), NOT to sole
+#                            traders / individual subscribers; unknown status is blocked
+#                            unless the company is mid-market or enterprise
+#   conspicuous_publication  consent is inferred only when the address is conspicuously
+#                            published, with no "no unsolicited email" statement, and the
+#                            message is relevant to the recipient's business role
+#   consent_required         prior consent needed even for B2B: blocked (this system has
+#                            no consent records)
+#
+# requires: elements the email must carry (checked on every message)
+#   sender_identity, postal_address, unsubscribe, ad_label_subject, privacy_notice
+# gdpr = true: a legitimate interests assessment must be recorded on the campaign
+#   ([compliance] lia_completed = true) and the email must link a privacy notice.
+
+[country.US]
+name = "United States"
+law = "CAN-SPAM Act (15 U.S.C. 7701-7713), FTC 16 CFR Part 316"
+basis = "opt_out"
+requires = ["sender_identity", "postal_address", "unsubscribe"]
+optout_days = 10           # honour within 10 business days
+notes = "Accurate headers, non-deceptive subject, identify message as an ad, valid physical postal address. State laws may add rules."
+sources = ["https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business"]
+default_timezone = "America/New_York"
+reviewed = false
+reviewed_on = ""
+
+[country.CA]
+name = "Canada"
+law = "CASL (S.C. 2010, c. 23), s.6 and s.10(9)(b)"
+basis = "conspicuous_publication"
+requires = ["sender_identity", "postal_address", "unsubscribe"]
+optout_days = 10
+notes = "Implied consent only if the address is conspicuously published, without a statement refusing commercial messages, and the message relates to the person's business role. Penalties are severe; keep evidence (source URL) of publication."
+sources = ["https://crtc.gc.ca/eng/com500/faq500.htm", "https://laws-lois.justice.gc.ca/eng/acts/E-1.6/"]
+default_timezone = "America/Toronto"
+reviewed = false
+reviewed_on = ""
+
+[country.GB]
+name = "United Kingdom"
+law = "PECR reg. 22 + UK GDPR / Data Protection Act 2018"
+basis = "corporate_only"
+gdpr = true
+requires = ["sender_identity", "postal_address", "unsubscribe", "privacy_notice"]
+optout_days = 28
+notes = "Reg. 22 consent rule covers individual subscribers (incl. sole traders, some partnerships); corporate subscribers may be emailed with identity and opt-out. Named employees' data still falls under UK GDPR: legitimate interests assessment and Art. 14 privacy information."
+sources = ["https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/electronic-mail-marketing/"]
+default_timezone = "Europe/London"
+reviewed = false
+reviewed_on = ""
+
+[country.IE]
+name = "Ireland"
+law = "S.I. No. 336/2011 reg. 13 + GDPR"
+basis = "corporate_only"
+gdpr = true
+requires = ["sender_identity", "postal_address", "unsubscribe", "privacy_notice"]
+optout_days = 14
+notes = "Unsolicited email to individuals needs consent; to non-natural persons allowed unless they objected. Check the DPC guidance before relying on this."
+sources = ["https://www.dataprotection.ie/en/organisations/rules-electronic-and-direct-marketing"]
+default_timezone = "Europe/Dublin"
+reviewed = false
+reviewed_on = ""
+
+[country.FR]
+name = "France"
+law = "CPCE art. L.34-5 + GDPR (CNIL guidance)"
+basis = "opt_out"
+gdpr = true
+requires = ["sender_identity", "postal_address", "unsubscribe", "privacy_notice"]
+optout_days = 14
+notes = "B2B prospecting without consent is accepted by the CNIL only when the message relates to the recipient's profession. Generic addresses (contact@) are treated as legal-entity addresses."
+sources = ["https://www.cnil.fr/fr/la-prospection-commerciale-par-courrier-electronique"]
+default_timezone = "Europe/Paris"
+reviewed = false
+reviewed_on = ""
+
+[country.SE]
+name = "Sweden"
+law = "Marknadsföringslagen (2008:486) 19 § + GDPR"
+basis = "corporate_only"
+gdpr = true
+requires = ["sender_identity", "postal_address", "unsubscribe", "privacy_notice"]
+optout_days = 14
+notes = "Consent rule applies to natural persons; legal persons may receive marketing email with an opt-out."
+sources = ["https://www.konsumentverket.se/"]
+default_timezone = "Europe/Stockholm"
+reviewed = false
+reviewed_on = ""
+
+[country.NL]
+name = "Netherlands"
+law = "Telecommunicatiewet art. 11.7 + GDPR"
+basis = "corporate_only"
+gdpr = true
+requires = ["sender_identity", "postal_address", "unsubscribe", "privacy_notice"]
+optout_days = 14
+notes = "Emails to named individuals at companies are treated cautiously by the ACM; review before enabling."
+sources = ["https://www.acm.nl/nl/onderwerpen/telecommunicatie/telemarketing-en-spam/spam"]
+default_timezone = "Europe/Amsterdam"
+reviewed = false
+reviewed_on = ""
+
+[country.DE]
+name = "Germany"
+law = "UWG § 7(2) — prior express consent required, including B2B"
+basis = "consent_required"
+gdpr = true
+requires = []
+notes = "Cold email to businesses is unfair competition without prior consent. Blocked."
+sources = ["https://www.gesetze-im-internet.de/uwg_2004/__7.html"]
+default_timezone = "Europe/Berlin"
+reviewed = false
+reviewed_on = ""
+
+[country.AT]
+name = "Austria"
+law = "TKG 2021 § 174 — consent required, including B2B"
+basis = "consent_required"
+gdpr = true
+requires = []
+sources = ["https://www.ris.bka.gv.at/"]
+default_timezone = "Europe/Vienna"
+reviewed = false
+reviewed_on = ""
+
+[country.ES]
+name = "Spain"
+law = "LSSI art. 21 — consent required, including B2B"
+basis = "consent_required"
+gdpr = true
+requires = []
+sources = ["https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758"]
+default_timezone = "Europe/Madrid"
+reviewed = false
+reviewed_on = ""
+
+[country.IT]
+name = "Italy"
+law = "Codice privacy art. 130 — consent required, including B2B"
+basis = "consent_required"
+gdpr = true
+requires = []
+sources = ["https://www.garanteprivacy.it/"]
+default_timezone = "Europe/Rome"
+reviewed = false
+reviewed_on = ""
+
+[country.DK]
+name = "Denmark"
+law = "Markedsføringsloven § 10 — consent required, including B2B"
+basis = "consent_required"
+gdpr = true
+requires = []
+sources = ["https://www.retsinformation.dk/"]
+default_timezone = "Europe/Copenhagen"
+reviewed = false
+reviewed_on = ""
+
+[country.BE]
+name = "Belgium"
+law = "Code of Economic Law Book XII + Royal Decree 4 April 2003"
+basis = "consent_required"
+gdpr = true
+requires = []
+notes = "Narrow exception for impersonal addresses of legal entities (info@). Not used by this system: treated as blocked."
+sources = ["https://economie.fgov.be/"]
+default_timezone = "Europe/Brussels"
+reviewed = false
+reviewed_on = ""
+
+[country.ZA]
+name = "South Africa"
+law = "POPIA s.69 — consent required for electronic direct marketing (juristic persons included)"
+basis = "consent_required"
+requires = []
+sources = ["https://inforegulator.org.za/"]
+default_timezone = "Africa/Johannesburg"
+reviewed = false
+reviewed_on = ""
+
+[country.AU]
+name = "Australia"
+law = "Spam Act 2003 (Cth), Schedule 2 inferred consent"
+basis = "conspicuous_publication"
+requires = ["sender_identity", "postal_address", "unsubscribe"]
+optout_days = 5
+notes = "Inferred consent from conspicuous publication only if no statement refusing commercial email and the message relates to the person's role or the business."
+sources = ["https://www.acma.gov.au/avoid-sending-spam"]
+default_timezone = "Australia/Sydney"
+reviewed = false
+reviewed_on = ""
+
+[country.NZ]
+name = "New Zealand"
+law = "Unsolicited Electronic Messages Act 2007, deemed consent"
+basis = "conspicuous_publication"
+requires = ["sender_identity", "postal_address", "unsubscribe"]
+optout_days = 5
+sources = ["https://www.dia.govt.nz/Spam-Unsolicited-Electronic-Messages-Act-2007"]
+default_timezone = "Pacific/Auckland"
+reviewed = false
+reviewed_on = ""
+
+[country.SG]
+name = "Singapore"
+law = "Spam Control Act 2007 (Second Schedule) + PDPA"
+basis = "opt_out"
+requires = ["sender_identity", "postal_address", "unsubscribe", "ad_label_subject"]
+optout_days = 10
+notes = "Unsolicited commercial email sent in bulk needs '<ADV>' at the start of the subject and a working unsubscribe facility."
+sources = ["https://sso.agc.gov.sg/Act/SCA2007"]
+default_timezone = "Asia/Singapore"
+reviewed = false
+reviewed_on = ""
+
+[country.AE]
+name = "United Arab Emirates"
+law = "TDRA regulations; PDPL (Federal Decree-Law 45/2021)"
+basis = "consent_required"
+requires = []
+notes = "Position on B2B cold email unclear without local advice: blocked until reviewed and changed by Abu."
+sources = ["https://tdra.gov.ae/"]
+default_timezone = "Asia/Dubai"
+reviewed = false
+reviewed_on = ""
+
+[country.IN]
+name = "India"
+law = "IT Act 2000; Digital Personal Data Protection Act 2023 and Rules"
+basis = "consent_required"
+requires = []
+notes = "No dedicated anti-spam email statute, but DPDP consent rules may apply to named individuals. Blocked until Abu reviews and changes the basis."
+sources = ["https://www.meity.gov.in/data-protection-framework"]
+default_timezone = "Asia/Kolkata"
+reviewed = false
+reviewed_on = ""

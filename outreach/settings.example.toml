@@ -1,0 +1,24 @@
+# Copy to settings.toml (git-ignored) and edit.
+data_dir = "data"
+
+[model]
+# template | ollama | openai_compatible | huggingface
+# "template" needs nothing installed. For local AI: install Ollama, `ollama pull llama3.1:8b`.
+provider = "template"
+# provider = "ollama"
+# model = "llama3.1:8b"
+# base_url = "http://localhost:11434"
+#
+# provider = "openai_compatible"      # LM Studio / llama.cpp server, local = free
+# base_url = "http://localhost:1234/v1"
+# model = "qwen2.5-7b-instruct"
+#
+# provider = "huggingface"            # PAID beyond the free monthly credit
+# model = "meta-llama/Llama-3.1-8B-Instruct"
+# api_key_env = "HF_TOKEN"
+# paid = true
+
+[mailer]
+# dry_run writes .eml files to data/outbox and never sends.
+# gmail sends for real, and only for campaigns with a standing authorization.
+provider = "dry_run"

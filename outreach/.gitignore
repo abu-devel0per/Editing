@@ -1,0 +1,6 @@
+data/
+settings.toml
+campaigns/*.toml
+!campaigns/example.toml
+__pycache__/
+*.egg-info/

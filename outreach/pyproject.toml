@@ -1,0 +1,16 @@
+[project]
+name = "abu-outreach"
+version = "0.1.0"
+description = "Compliance-gated international B2B prospecting and outreach (free-first)"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31", "dnspython>=2.6"]
+
+[project.optional-dependencies]
+gmail = ["google-api-python-client>=2.100", "google-auth-oauthlib>=1.2", "google-auth>=2.25"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["abu_outreach", "abu_outreach.models", "abu_outreach.discovery", "abu_outreach.mailer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
