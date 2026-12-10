@@ -1,12 +1,8 @@
 // Outreach CRM core: storage, identity resolution (dedup), channel arbitration,
 // caps, cadence, drafts and stats. Shared by the CLI (crm.mjs) and the server.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DATA = process.env.CRM_DATA || path.join(ROOT, 'data', 'crm.json');
-export const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
+// Pure functions over a db object; storage lives in store.mjs.
+import CONFIG from '../config.json' with { type: 'json' };
+export { CONFIG };
 
 export const CHANNELS = ['linkedin', 'instagram', 'email', 'whatsapp', 'threads'];
 export const SERVICES = ['editing', 'ai-ads', 'websites', 'automation'];
@@ -23,28 +19,7 @@ const DAY = 864e5;
 const now = () => new Date().toISOString();
 const today = () => new Date().toISOString().slice(0, 10);
 
-// ---------- storage (atomic write + directory lock so CLI and server can share one file) ----------
-const empty = () => ({ seq: { L: 0, T: 0, D: 0, E: 0, R: 0 }, leads: [], touches: [], drafts: [], events: [], reports: [] });
-export function load() {
-  try { return JSON.parse(fs.readFileSync(DATA, 'utf8')); } catch { return empty(); }
-}
-function save(db) {
-  fs.mkdirSync(path.dirname(DATA), { recursive: true });
-  const tmp = DATA + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db));
-  fs.renameSync(tmp, DATA);
-}
-export function tx(fn) {
-  const lock = DATA + '.lock';
-  const t0 = Date.now();
-  for (;;) {
-    try { fs.mkdirSync(lock); break; } catch {
-      if (Date.now() - t0 > 5000) { try { fs.rmdirSync(lock); } catch {} } // stale lock
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
-    }
-  }
-  try { const db = load(); const r = fn(db); save(db); return r; } finally { try { fs.rmdirSync(lock); } catch {} }
-}
+export const empty = () => ({ seq: { L: 0, T: 0, D: 0, E: 0, R: 0, M: 0 }, leads: [], touches: [], drafts: [], events: [], reports: [], chat: [] });
 const nextId = (db, k) => k + String(++db.seq[k]).padStart(4, '0');
 function event(db, kind, leadId, agent, text) {
   db.events.push({ id: nextId(db, 'E'), at: now(), kind, leadId, agent, text });
@@ -158,6 +133,7 @@ export function usage(db, day = today()) {
 export function claim(db, id, agent, ch) {
   const l = getLead(db, id); ch ||= l.channel;
   if (l.dnc) return deny('do-not-contact');
+  if (l.demo) return deny('demo lead (fictional) - never contact');
   if (l.mergedInto) return deny('merged into ' + l.mergedInto);
   if (!AGENTS[agent]?.channels.includes(ch)) return deny(`${agent} may not use ${ch}`);
   if (l.owner && l.owner !== agent && agent !== 'crm-manager') return deny(`owned by ${l.owner} on ${l.channel}`);
@@ -198,10 +174,10 @@ export function touch(db, id, agent, ch, dir, text, extra = {}) {
 // Leads whose next follow-up is due for this agent
 export function due(db, agent) {
   const t = Date.now();
-  return db.leads.filter((l) => l.owner === agent && !l.dnc && !l.needsAbu && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
+  return db.leads.filter((l) => l.owner === agent && !l.demo && !l.dnc && !l.needsAbu && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
 }
 // First-contact queue for this agent
-export const queue = (db, agent) => db.leads.filter((l) => l.owner === agent && l.stage === 'new' && !l.dnc && !l.mergedInto && !l.needsAbu)
+export const queue = (db, agent) => db.leads.filter((l) => l.owner === agent && l.stage === 'new' && !l.demo && !l.dnc && !l.mergedInto && !l.needsAbu)
   .sort((a, b) => (b.fit ?? 0) - (a.fit ?? 0));
 
 // Manager sweep: close exhausted sequences, rotate cooled-down leads to a second channel
@@ -223,8 +199,8 @@ export function sweep(db) {
 
 // ---------- drafts (approval queue) ----------
 export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
-  const l = getLead(db, id);
-  if (l.owner !== agent) throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
+  const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
+  if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
   const mode = CONFIG.sendMode[ch] || 'approve';
   const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
   db.drafts.push(d);
@@ -240,7 +216,8 @@ export function setDraft(db, did, status, text) {
 }
 
 // ---------- human-in-the-loop & manual edits ----------
-export function handoff(db, id, reason, agent) { const l = getLead(db, id); l.needsAbu = reason; l.updatedAt = now(); event(db, 'handoff', l.id, agent, reason); return l; }
+export function handoff(db, id, reason, agent) { const l = getLead(db, id); l.needsAbu = reason; l.updatedAt = now(); event(db, 'handoff', l.id, agent, reason);
+  if (agent !== 'abu') say(db, agent, 'abu', `${l.company || l.name} needs you: ${reason}`, { kind: 'alert', leadId: l.id }); return l; }
 export function resolve(db, id) { const l = getLead(db, id); l.needsAbu = null; event(db, 'resolved', l.id, 'abu', 'handoff resolved'); return l; }
 export function setStage(db, id, stage, { value, note, agent = 'abu' } = {}) {
   if (!STAGES.includes(stage)) throw new Error('stage must be one of ' + STAGES.join(','));
@@ -299,3 +276,22 @@ export function stats(db, days = 30) {
   };
 }
 export function addReport(db, title, body, agent = 'crm-manager') { const r = { id: nextId(db, 'R'), at: now(), title, body, agent }; db.reports.push(r); return r; }
+
+// ---------- team chat (Abu + agents) ----------
+export function say(db, from, to, text, { kind = 'msg', leadId = null } = {}) {
+  db.chat ||= []; db.seq.M ||= 0;
+  const m = { id: nextId(db, 'M'), at: now(), from, to, text: String(text).slice(0, 4000), kind, leadId, readBy: [from] };
+  db.chat.push(m); if (db.chat.length > 2000) db.chat.splice(0, db.chat.length - 2000);
+  return m;
+}
+// Messages from Abu an agent has not read yet (addressed to it or to everyone). Marks them read.
+export function unread(db, agent) {
+  const m = (db.chat || []).filter((x) => x.from === 'abu' && (x.to === 'all' || x.to === agent) && !x.readBy.includes(agent));
+  m.forEach((x) => x.readBy.push(agent)); return m;
+}
+export function clearDemo(db) {
+  const ids = new Set(db.leads.filter((l) => l.demo).map((l) => l.id)), n = ids.size;
+  db.leads = db.leads.filter((l) => !ids.has(l.id)); db.touches = db.touches.filter((t) => !ids.has(t.leadId)); db.drafts = db.drafts.filter((d) => !ids.has(d.leadId));
+  db.events = db.events.filter((e) => !ids.has(e.leadId)); db.chat = (db.chat || []).filter((m) => !m.demo); db.reports = db.reports.filter((r) => !r.demo); db.suppress = [];
+  return n;
+}

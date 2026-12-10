@@ -1,0 +1,136 @@
+// HTTP API shared by the local server (server.mjs) and the Vercel function (api/index.mjs).
+//   Abu (browser): password login → signed cookie.   Agents: Authorization: Bearer CRM_AGENT_TOKEN.
+import crypto from 'node:crypto';
+import * as C from './core.mjs';
+import * as S from './store.mjs';
+import { run } from './commands.mjs';
+
+const E = process.env, PASSWORD = E.CRM_PASSWORD, AGENT_TOKEN = E.CRM_AGENT_TOKEN, SESSION = E.CRM_SESSION_SECRET || 'local';
+const MODEL = E.CHAT_MODEL || 'google/gemini-2.5-flash';
+const sign = (v) => crypto.createHmac('sha256', SESSION).update(v).digest('hex');
+const same = (a, b) => a && b && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const cookie = (h) => Object.fromEntries((h || '').split(/;\s*/).filter(Boolean).map((c) => c.split('=').map(decodeURIComponent)));
+
+function who(headers) {
+  if (!PASSWORD) return 'abu'; // local mode, no login
+  const bearer = (headers.authorization || '').replace(/^Bearer\s+/i, '');
+  if (AGENT_TOKEN && same(bearer, AGENT_TOKEN)) return 'agent';
+  const c = cookie(headers.cookie).crm || '';
+  const [exp, sig] = c.split('.');
+  return exp && Number(exp) > Date.now() && same(sig, sign('abu.' + exp)) ? 'abu' : null;
+}
+
+// ---------- chat: agents answer Abu right away ----------
+const ROLE = {
+  'crm-manager': 'the CRM Manager. You keep the CRM clean, stop duplicate contact, choose each lead\'s platform, apply Abu\'s status updates and analyse results. You never message prospects.',
+  'linkedin-outreach': 'the LinkedIn Outreach agent. You find decision-makers on LinkedIn, connect, message, follow up and handle first replies.',
+  'maps-leads': 'the Google Maps Leads agent. You find businesses on Google Maps in Abu\'s target cities and collect their email, WhatsApp, Instagram and website. You never message anyone.',
+  'maps-outreach': 'the Maps Outreach agent. You contact Maps leads by email (sent automatically), Instagram DM or WhatsApp, follow up and handle first replies.',
+  'social-outreach': 'the Instagram & Threads agent. You find creators, agencies and brands on Instagram and Threads, DM them, follow up and handle first replies.',
+};
+const SERVICES = 'Abu sells: video editing, AI ads, websites & web apps, AI agents & automation. Targets: marketing agencies, creators and brands in the US, UK, UAE, other high-value English-speaking markets and Indian metros. Abu handles all pricing: any lead asking about price is handed to him.';
+
+function context(db, agent) {
+  const s = C.stats(db), L = db.leads.filter((l) => !l.mergedInto);
+  const line = (l) => `${l.id}|${l.company || l.name}|${l.city}|${l.stage}|${l.channel || '-'}|${l.owner || '-'}${l.needsAbu ? '|NEEDS ABU: ' + l.needsAbu : ''}`;
+  if (agent === 'crm-manager') return `Totals: ${s.total} leads; stages ${JSON.stringify(s.byStage)}; channels ${JSON.stringify(Object.fromEntries(Object.entries(s.channels).map(([k, v]) => [k, `${v.replied}/${v.leads} replied`])))}; pipeline $${s.pipelineValue}; won $${s.wonValue}; ${s.dupBlocked} duplicates blocked; ${s.pendingDrafts} drafts pending.\nLeads (id|name|city|stage|channel|owner):\n${L.slice(-400).map(line).join('\n')}`;
+  const own = L.filter((l) => l.owner === agent || l.source === agent);
+  const by = own.reduce((m, l) => ((m[l.stage] = (m[l.stage] || 0) + 1), m), {});
+  const ev = db.events.filter((e) => e.agent === agent).slice(-6).map((e) => `${e.at.slice(0, 16)} ${e.text}`).join('\n');
+  return `Your leads by stage: ${JSON.stringify(by)}. First-contact queue: ${C.queue(db, agent).length}. Follow-ups due: ${C.due(db, agent).length}. Sends today vs caps: ${JSON.stringify(s.usageToday)} / ${JSON.stringify(s.caps)}.\nLeads waiting for Abu: ${own.filter((l) => l.needsAbu).map(line).join('; ') || 'none'}\nYour recent actions:\n${ev || 'none yet'}`;
+}
+
+async function ask(system, messages) {
+  const key = E.AI_GATEWAY_API_KEY || E.VERCEL_OIDC_TOKEN || ask.oidc;
+  if (!key) return null;
+  for (const model of [MODEL, 'openai/gpt-5-mini', 'meta/llama-4-scout']) { // fall back on rate limits / outages
+    let r; try { r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+      body: JSON.stringify({ model, max_tokens: 2000, messages: [{ role: 'system', content: system }, ...messages] }) }); } catch (e) { console.error('gateway', e.message); continue; }
+    if (!r.ok) { console.error('gateway', model, r.status, (await r.text()).slice(0, 200)); continue; }
+    const t = (await r.json()).choices?.[0]?.message?.content?.trim(); if (t) return t;
+  }
+  return null;
+}
+const parse = (t) => { try { return JSON.parse(t.replace(/^```(json)?|```$/g, '').trim()); } catch { return null; } };
+
+async function reply(db, agent, msg) {
+  const isMgr = agent === 'crm-manager';
+  const system = `You are ${ROLE[agent]} You work for Abu, a freelancer. ${SERVICES}
+You are in a WhatsApp-style group chat with Abu and the other agents. Reply as yourself in 1-3 short sentences, plain and friendly, no markdown headings.
+Abu's messages are standing instructions: confirm what you will do differently. Your outreach runs happen on a schedule, so say "from my next run" for actions you can't take in chat.
+Use only the data below; never invent numbers or leads. Today is ${new Date().toDateString()}.
+${isMgr ? `You CAN update the CRM right now. Answer ONLY with JSON: {"reply":"...","actions":[...]} where each action is one of
+{"op":"stage","id":"L0001","stage":"new|contacted|replied|interested|call|proposal|won|lost|no_response|nurture","value":900,"note":"..."} · {"op":"note","id":"L0001","text":"..."} · {"op":"assign","id":"L0001","channel":"linkedin|instagram|email|whatsapp|threads"} · {"op":"dnc","id":"L0001"} · {"op":"resolve","id":"L0001"}.
+Only act when Abu clearly asks; if a name matches several leads, ask which one and send no actions.` : ''}
+DATA:\n${context(db, agent)}`;
+  const history = (db.chat || []).slice(-14).map((m) => ({ role: m.from === agent ? 'assistant' : 'user', content: m.from === agent ? m.text : `${m.from === 'abu' ? 'Abu' : C.AGENTS[m.from]?.label || m.from}${m.to !== 'all' && m.to !== agent ? ' (to ' + m.to + ')' : ''}: ${m.text}` }));
+  if (!history.length || history.at(-1).content.indexOf(msg.text) < 0) history.push({ role: 'user', content: 'Abu: ' + msg.text });
+  let out = await ask(system, history);
+  if (!out) return { text: isMgr ? 'Noted. I will apply this on my next run.' : 'Got it. I will follow this from my next run.', actions: [] };
+  if (!isMgr) return { text: out, actions: [] };
+  const j = parse(out); return j ? { text: j.reply || 'Done.', actions: Array.isArray(j.actions) ? j.actions : [] } : { text: out, actions: [] };
+}
+// "Everyone" messages: one model call writes every agent's reply (cheaper and avoids rate limits).
+async function groupReply(db, msg) {
+  const system = `You write the replies of Abu's five AI agents in their team group chat. ${SERVICES}
+Agents: ${Object.entries(ROLE).map(([k, r]) => `"${k}" is ${r}`).join(' ')}
+Each agent replies to Abu's message as itself in 1-2 short, plain sentences, mentioning its own relevant numbers from the DATA when useful and what it will do from its next run. Never invent numbers.
+Answer ONLY with JSON: {"crm-manager":"...","linkedin-outreach":"...","maps-leads":"...","maps-outreach":"...","social-outreach":"..."}. Today is ${new Date().toDateString()}.
+DATA:\n${Object.keys(ROLE).map((a) => `## ${a}\n${a === 'crm-manager' ? context(db, a).split('\nLeads')[0] : context(db, a)}`).join('\n')}`;
+  const j = parse((await ask(system, [{ role: 'user', content: 'Abu: ' + msg.text }])) || '') || {};
+  return Object.keys(ROLE).map((a) => [a, { text: j[a] || 'Got it. I will follow this from my next run.', actions: [] }]);
+}
+const ACT = { stage: (db, a) => C.setStage(db, a.id, a.stage, { value: a.value, note: a.note, agent: 'crm-manager' }), note: (db, a) => C.note(db, a.id, a.text, 'abu'),
+  assign: (db, a) => C.assignChannel(db, a.id, a.channel, 'Abu via chat'), dnc: (db, a) => C.dnc(db, a.id, 'Abu via chat'), resolve: (db, a) => C.resolve(db, a.id) };
+
+async function chat({ to = 'all', text, leadId }) {
+  if (!text?.trim()) throw new Error('empty message');
+  const mention = Object.keys(ROLE).find((k) => new RegExp('@' + k.split('-')[0], 'i').test(text));
+  const target = to === 'all' && mention ? mention : to;
+  const msg = await S.tx((db) => C.say(db, 'abu', target, text.trim(), { kind: 'instruction', leadId }));
+  const db = await S.load();
+  const agents = target === 'all' ? Object.keys(ROLE) : [target];
+  const replies = agents.length > 1 ? await groupReply(db, msg) : [[agents[0], await reply(db, agents[0], msg)]];
+  await S.tx((db) => replies.forEach(([a, r]) => {
+    const done = [];
+    for (const act of r.actions) { try { if (ACT[act.op]) { ACT[act.op](db, act); done.push(`${act.op} ${act.id}${act.stage ? ' → ' + act.stage : ''}`); } } catch (e) { done.push(`could not ${act.op} ${act.id}: ${e.message}`); } }
+    C.say(db, a, 'abu', r.text + (done.length ? `\n✓ ${done.join(' · ')}` : ''));
+  }));
+  return { ok: true };
+}
+
+// ---------- routes ----------
+const OPS = {
+  stage: (db, a) => C.setStage(db, a.id, a.stage, { value: a.value, note: a.note }), note: (db, a) => C.note(db, a.id, a.text),
+  assign: (db, a) => C.assignChannel(db, a.id, a.channel, 'set by Abu'), dnc: (db, a) => C.dnc(db, a.id, 'set by Abu'),
+  resolve: (db, a) => C.resolve(db, a.id), handoff: (db, a) => C.handoff(db, a.id, a.reason, 'abu'),
+  draft: (db, a) => C.setDraft(db, a.id, a.status, a.text), touch: (db, a) => C.touch(db, a.id, 'abu', a.channel, a.dir, a.text, { sentiment: a.sentiment }),
+  add: (db, a) => C.addLead(db, a.lead, 'manual'), sweep: (db) => C.sweep(db), dedupe: (db, a) => C.dedupeScan(db, !!a.merge),
+  cleardemo: (db) => C.clearDemo(db),
+  read: (db) => { (db.chat || []).forEach((m) => m.readBy.includes('abu') || m.readBy.push('abu')); return true; },
+};
+
+// Returns {status, body, headers}
+export async function handle(method, pathname, headers, body) {
+  const json = (status, b, h = {}) => ({ status, body: JSON.stringify(b), headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
+  try {
+    if (headers['x-vercel-oidc-token']) ask.oidc = headers['x-vercel-oidc-token'];
+    const actor = who(headers);
+    if (pathname === '/api/me') return json(200, { auth: actor === 'abu', login: !!PASSWORD, backend: S.backend });
+    if (pathname === '/api/login' && method === 'POST') {
+      if (!PASSWORD || !same(String(body?.password || ''), PASSWORD)) { await new Promise((r) => setTimeout(r, 600)); return json(401, { error: 'Wrong password' }); }
+      const exp = String(Date.now() + 30 * 864e5);
+      return json(200, { ok: true }, { 'set-cookie': `crm=${exp}.${sign('abu.' + exp)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}` });
+    }
+    if (pathname === '/api/logout') return json(200, { ok: true }, { 'set-cookie': 'crm=; Path=/; Max-Age=0' });
+    if (pathname === '/api/cli' && method === 'POST') {
+      if (!actor) return json(401, { error: 'unauthorized' });
+      return json(200, { out: await run(body.argv || [], actor === 'abu' && !PASSWORD ? 'abu' : 'agent') });
+    }
+    if (actor !== 'abu') return json(401, { error: 'unauthorized' });
+    if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS }); }
+    if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
+    if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); return json(200, { ok: true, result: await S.tx((db) => OPS[body.op](db, body)) }); }
+    return json(404, { error: 'not found' });
+  } catch (e) { return json(400, { ok: false, error: e.message }); }
+}

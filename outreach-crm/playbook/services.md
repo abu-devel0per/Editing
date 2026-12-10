@@ -1,7 +1,14 @@
 # Abu's services — shared knowledge for every agent
 
 Portfolio: https://abu-portfolio-ten.vercel.app (one page per service: /work/video-editing, /work/ai-ads, /work/websites-apps, /work/automation — confirm paths before linking).
-Rule: never invent clients, results or numbers. Use only proof listed here. Prices: **[ask Abu — fill in]**; never quote a price, hand off instead.
+Rule: never invent clients, results or numbers. Use only proof listed here. **Pricing: Abu handles it. Never quote, estimate or hint at a price; hand the lead to Abu.**
+
+## Who we target (in order)
+1. **Marketing & creative agencies**: white-label video editing, AI ads production, automation for their clients. One agency = many projects. Best leads.
+2. **Creators, coaches, podcasters** (10k–1M followers): editing, AI ads for their offers.
+3. **D2C / e-commerce brands**: AI ads, product launch sites.
+4. Also good: real-estate firms, clinics & med-spas, SaaS startups, personal brands, premium hospitality, fitness studios, course creators.
+Markets: USA, UK, UAE, Canada, Australia, Singapore, Ireland, NZ, plus Indian metros (Chennai, Bangalore, Mumbai, Delhi NCR, Hyderabad, Pune). English-speaking leads only. See `config.json` → regions.
 
 ## 1. Video editing  (`editing`)
 - **What:** Reels/Shorts/TikTok edits, YouTube long-form, podcast clips, ad edits, motion graphics.

@@ -1,23 +1,188 @@
 {
-  "owner": { "name": "Abu", "portfolio": "https://abu-portfolio-ten.vercel.app", "email": "abudigitalworks@gmail.com", "timezone": "Asia/Kolkata" },
-  "sendMode": { "email": "approve", "linkedin": "approve", "instagram": "approve", "threads": "approve", "whatsapp": "manual" },
-  "dailyCaps": { "linkedin": 25, "instagram": 25, "threads": 20, "email": 40, "whatsapp": 15 },
-  "cadenceDays": [3, 7, 14],
+  "owner": {
+    "name": "Abu",
+    "portfolio": "https://abu-portfolio-ten.vercel.app",
+    "email": "abudigitalworks@gmail.com",
+    "timezone": "Asia/Kolkata"
+  },
+  "sendMode": {
+    "email": "auto",
+    "linkedin": "auto",
+    "instagram": "auto",
+    "threads": "auto",
+    "whatsapp": "manual"
+  },
+  "dailyCaps": {
+    "linkedin": 25,
+    "instagram": 25,
+    "threads": 20,
+    "email": 40,
+    "whatsapp": 15
+  },
+  "cadenceDays": [
+    3,
+    7,
+    14
+  ],
   "cooldownDays": 21,
   "maxChannelsPerLead": 2,
-  "sendWindowLocal": [9, 18],
-  "channelPriority": {
-    "local":   ["email", "instagram", "whatsapp", "linkedin", "threads"],
-    "b2b":     ["linkedin", "email", "instagram", "threads", "whatsapp"],
-    "creator": ["instagram", "threads", "email", "linkedin", "whatsapp"]
-  },
-  "learnFromReplies": { "minSends": 20, "swapIfBetterBy": 0.05 },
-  "regions": [
-    { "name": "Dubai, UAE", "tz": "Asia/Dubai", "active": true },
-    { "name": "London, UK", "tz": "Europe/London", "active": true },
-    { "name": "Austin, USA", "tz": "America/Chicago", "active": true },
-    { "name": "Sydney, Australia", "tz": "Australia/Sydney", "active": false },
-    { "name": "Coimbatore, India", "tz": "Asia/Kolkata", "active": true }
+  "sendWindowLocal": [
+    9,
+    18
   ],
-  "mapsCategories": ["restaurants", "cafes", "dental clinics", "real estate agencies", "gyms", "salons", "boutiques", "clinics", "interior designers"]
+  "channelPriority": {
+    "local": [
+      "email",
+      "instagram",
+      "whatsapp",
+      "linkedin",
+      "threads"
+    ],
+    "b2b": [
+      "linkedin",
+      "email",
+      "instagram",
+      "threads",
+      "whatsapp"
+    ],
+    "creator": [
+      "instagram",
+      "threads",
+      "email",
+      "linkedin",
+      "whatsapp"
+    ]
+  },
+  "learnFromReplies": {
+    "minSends": 20,
+    "swapIfBetterBy": 0.05
+  },
+  "regions": [
+    {
+      "name": "New York, USA",
+      "tz": "America/New_York",
+      "active": true
+    },
+    {
+      "name": "Los Angeles, USA",
+      "tz": "America/Los_Angeles",
+      "active": true
+    },
+    {
+      "name": "Miami, USA",
+      "tz": "America/New_York",
+      "active": true
+    },
+    {
+      "name": "Austin, USA",
+      "tz": "America/Chicago",
+      "active": true
+    },
+    {
+      "name": "London, UK",
+      "tz": "Europe/London",
+      "active": true
+    },
+    {
+      "name": "Manchester, UK",
+      "tz": "Europe/London",
+      "active": true
+    },
+    {
+      "name": "Dubai, UAE",
+      "tz": "Asia/Dubai",
+      "active": true
+    },
+    {
+      "name": "Toronto, Canada",
+      "tz": "America/Toronto",
+      "active": true
+    },
+    {
+      "name": "Sydney, Australia",
+      "tz": "Australia/Sydney",
+      "active": true
+    },
+    {
+      "name": "Melbourne, Australia",
+      "tz": "Australia/Melbourne",
+      "active": true
+    },
+    {
+      "name": "Singapore",
+      "tz": "Asia/Singapore",
+      "active": true
+    },
+    {
+      "name": "Dublin, Ireland",
+      "tz": "Europe/Dublin",
+      "active": true
+    },
+    {
+      "name": "Auckland, New Zealand",
+      "tz": "Pacific/Auckland",
+      "active": true
+    },
+    {
+      "name": "Chennai, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    },
+    {
+      "name": "Bangalore, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    },
+    {
+      "name": "Mumbai, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    },
+    {
+      "name": "Delhi NCR, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    },
+    {
+      "name": "Hyderabad, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    },
+    {
+      "name": "Pune, India",
+      "tz": "Asia/Kolkata",
+      "active": true
+    }
+  ],
+  "mapsCategories": [
+    "marketing agency",
+    "digital marketing agency",
+    "creative agency",
+    "video production company",
+    "real estate agency",
+    "dental clinic",
+    "med spa",
+    "aesthetic clinic",
+    "boutique fitness studio",
+    "interior design studio",
+    "restaurant group",
+    "coaching business"
+  ],
+  "targets": {
+    "primary": [
+      "marketing & creative agencies (white-label editing, AI ads, automation)",
+      "content creators, coaches & podcasters",
+      "D2C / e-commerce brands"
+    ],
+    "secondary": [
+      "real estate agencies & developers",
+      "clinics, dental & med-spas",
+      "SaaS & tech startups",
+      "personal brands (doctors, consultants, founders)",
+      "premium restaurants, cafes & hospitality groups",
+      "fitness studios & gyms",
+      "education & course creators"
+    ]
+  },
+  "pricing": "Abu handles all pricing. Any question about price, quote, budget or timeline goes to Abu via handoff."
 }

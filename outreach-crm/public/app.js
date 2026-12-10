@@ -7,6 +7,7 @@ const P = {
   email: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
   threads: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-4-.9L3 20l1.1-4.2A8.4 8.4 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/><path d="M8 10h8M8 14h5"/>',
   overview: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   leads: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -26,7 +27,7 @@ const CH = { linkedin: ['LinkedIn', '--li'], instagram: ['Instagram', '--ig'], e
 const SV = { editing: ['Video editing', '--editing'], 'ai-ads': ['AI ads', '--ai-ads'], websites: ['Websites & apps', '--websites'], automation: ['AI agents & automation', '--automation'] };
 const ST = { new: ['New', '#8a8a98'], contacted: ['Contacted', '#4D8DFF'], replied: ['Replied', '#a78bfa'], interested: ['Interested', '#e0a63a'], call: ['Call booked', '#2fb5c9'], proposal: ['Proposal', '#f0812a'], won: ['Won', '#3fbf7f'], lost: ['Lost', '#e5534b'], no_response: ['No response', '#6c6c78'], nurture: ['Nurture', '#6c6c78'] };
 const AG = { 'crm-manager': ['overview', 'Owns the CRM: dedup, channel decisions, rotation, analysis and briefs.'], 'linkedin-outreach': ['linkedin', 'Finds decision-makers, connects, messages, follows up and handles first replies.'], 'maps-leads': ['pin', 'Mines Google Maps in your regions; enriches email, WhatsApp, Instagram from websites.'], 'maps-outreach': ['send', 'Contacts Maps leads by email, WhatsApp or Instagram, with follow-ups.'], 'social-outreach': ['instagram', 'Finds creators and brands on Instagram & Threads; DMs and follows up.'] };
-const NAV = [['overview', 'Overview'], ['inbox', 'Needs you'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['agents', 'Agents'], ['activity', 'Activity'], ['reports', 'Briefs']];
+const NAV = [['overview', 'Overview'], ['chat', 'Team chat'], ['inbox', 'Needs you'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['agents', 'Agents'], ['activity', 'Activity'], ['reports', 'Briefs']];
 const money = (n) => '$' + Number(n || 0).toLocaleString();
 const pct = (n) => Math.round(n * 100) + '%';
 const rel = (iso) => { if (!iso) return '—'; const s = (Date.now() - Date.parse(iso)) / 1e3; if (s < 0) return 'upcoming'; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
@@ -37,17 +38,19 @@ const pill = (s) => `<span class="pill" style="--c:${ST[s]?.[1]}">${ST[s]?.[0] |
 const chan = (c, label = true) => c ? `<span class="ch" style="--c:var(${CH[c][1]})">${I(c)}${label ? CH[c][0] : ''}</span>` : '<span class="dim">—</span>';
 const svc = (s) => `<span class="chip" style="--c:var(${SV[s]?.[1]})"><i></i>${SV[s]?.[0] || s}</span>`;
 
+let room = 'all', sending = false; const unreadN = () => (D?.chat || []).filter((m) => m.from !== 'abu' && !m.readBy.includes('abu')).length;
 let D = null, view = (location.hash.slice(1) || 'overview').split('/')[0], openId = null, F = { q: '', stage: '', service: '', channel: '', owner: '', sort: 'fit', dir: -1 }, inboxTab = 'drafts', actFilter = '';
 
-async function load() { const r = await fetch('/api/db'); D = await r.json(); D.byId = Object.fromEntries(D.leads.map((l) => [l.id, l])); D.live = D.leads.filter((l) => !l.mergedInto); render(); }
+async function load() { const r = await fetch('/api/db'); if (r.status === 401) return login(); D = await r.json(); D.byId = Object.fromEntries(D.leads.map((l) => [l.id, l])); D.live = D.leads.filter((l) => !l.mergedInto); render(); }
 async function op(o, msg) { const r = await fetch('/api/op', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then((x) => x.json()); if (!r.ok) return toast(r.error); if (msg) toast(msg); await load(); return r.result; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 
 function render() {
   const s = D.stats, needs = s.needsAbu + s.pendingDrafts;
   $('#side').innerHTML = `<div class="brand"><i></i><div>Outreach CRM<small>${esc(D.config.owner.name)} · 5 agents</small></div></div>` +
-    NAV.map(([k, t]) => `<a class="nav ${view === k ? 'on' : ''}" href="#${k}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}</a>`).join('') +
-    `<div class="foot"><b><span class="pulse"></span>Agents synced</b>${D.events.length ? 'Last update ' + rel(D.events.at(-1).at) : 'No activity yet'}<br>${s.dupBlocked} duplicate contacts prevented</div>`;
+    NAV.map(([k, t]) => `<a class="nav ${view === k ? 'on' : ''}" href="#${k}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}${k === 'chat' && unreadN() ? `<span class="badge">${unreadN()}</span>` : ''}</a>`).join('') +
+    `<div class="foot"><b><span class="pulse"></span>Agents synced</b>${D.events.length ? 'Last update ' + rel(D.events.at(-1).at) : 'No activity yet'}<br>${s.dupBlocked} duplicate contacts prevented${D.config && location.hostname !== 'localhost' ? '<br><a href="#" id="logout" class="dim">Sign out</a>' : ''}</div>`;
+  if ($('#logout')) $('#logout').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout'); location.reload(); };
   $('#title').textContent = NAV.find((n) => n[0] === view)?.[1] || 'Overview';
   $('#theme').innerHTML = I(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon');
   $('#sweep').innerHTML = I('refresh');
@@ -67,7 +70,8 @@ const V = {
     const chs = Object.entries(s.channels), svcs = Object.entries(s.byService).filter(([k]) => SV[k]), maxSv = Math.max(...svcs.map((x) => x[1]), 1);
     const regs = Object.entries(s.byRegion).sort((a, b) => b[1] - a[1]).slice(0, 6), maxR = Math.max(...regs.map((x) => x[1]), 1);
     const flagged = L.filter((l) => l.needsAbu), rep = D.reports.at(-1);
-    return `<div class="hello"><div><h2>${greet}, ${esc(D.config.owner.name)}</h2><p>${flagged.length ? `<b>${flagged.length} conversation${flagged.length > 1 ? 's' : ''}</b> need you and ` : ''}${s.pendingDrafts} draft${s.pendingDrafts === 1 ? '' : 's'} wait for approval.</p></div><a class="btn pri" href="#inbox">${I('inbox')}Open Needs you</a></div>
+    const demo = D.leads.filter((l) => l.demo).length;
+    return `${demo ? `<div class="callout">${I('flag')}<div style="flex:1"><b>You are looking at ${demo} fictional demo leads.</b> Agents never contact them. Clear them when you are ready for real data.</div><button class="btn sm" id="clearDemo">Clear demo data</button></div>` : ''}<div class="hello"><div><h2>${greet}, ${esc(D.config.owner.name)}</h2><p>${flagged.length ? `<b>${flagged.length} conversation${flagged.length > 1 ? 's' : ''}</b> need you and ` : ''}${s.pendingDrafts} draft${s.pendingDrafts === 1 ? '' : 's'} wait for approval.</p></div><a class="btn pri" href="#inbox">${I('inbox')}Open Needs you</a></div>
     <div class="grid g5">
       ${kpi('Active leads', L.filter((l) => !['won', 'lost'].includes(l.stage)).length, `${L.filter((l) => l.stage === 'new').length} not yet contacted`)}
       ${kpi('Reply rate', contacted ? pct(replied / contacted) : '—', `${replied} of ${contacted} contacted replied`)}
@@ -140,12 +144,41 @@ const V = {
     const E = D.events.filter((e) => !actFilter || (actFilter === 'conflict' ? ['dedup', 'deny', 'assign'].includes(e.kind) : e.kind === actFilter)).slice(-200).reverse();
     return `<div class="seg">${kinds.map(([k, t]) => `<button class="${actFilter === k ? 'on' : ''}" data-act="${k}">${t}</button>`).join('')}</div><div class="card feed"><div class="list">${E.map(evRow).join('') || '<div class="empty">No events</div>'}</div></div>`;
   },
+  chat() {
+    const rooms = [['all', 'Everyone', 'All five agents'], ...Object.keys(D.agents).map((k) => [k, D.agents[k].label, AG[k][1].split('.')[0]])];
+    const M = (D.chat || []).filter((m) => room === 'all' || m.from === room || m.to === room).slice(-150);
+    const last = (k) => (D.chat || []).filter((m) => k === 'all' || m.from === k || m.to === k).at(-1);
+    const head = room === 'all' ? ['Everyone', 'You + 5 agents · a message here is answered by all'] : [D.agents[room].label, 'Private thread · ' + AG[room][1]];
+    return `<div class="chatwrap card"><aside class="rooms">${rooms.map(([k, t, sub]) => { const l = last(k), un = (D.chat || []).filter((m) => m.from !== 'abu' && !m.readBy.includes('abu') && (k === 'all' || m.from === k)).length;
+      return `<button class="room ${room === k ? 'on' : ''}" data-room="${k}"><div class="rav ${k}">${I(k === 'all' ? 'chat' : AG[k][0])}</div><div class="grow"><b>${t}</b><span>${esc(l ? (l.from === 'abu' ? 'You: ' : '') + l.text : sub)}</span></div>${un ? `<span class="badge">${un}</span>` : ''}</button>`; }).join('')}</aside>
+    <section class="thread"><header><div class="rav ${room}">${I(room === 'all' ? 'chat' : AG[room][0])}</div><div><b>${head[0]}</b><div class="small dim">${esc(head[1])}</div></div></header>
+    <div class="msgs" id="msgs">${M.map(bubble).join('') || '<div class="empty">Say hi. Give instructions like “Focus on agencies in London this week” or “Mark Saffron Table as won, $900”.</div>'}${sending ? `<div class="bub them typing"><span></span><span></span><span></span></div>` : ''}</div>
+    <div class="chips">${(room === 'all' ? ['Status update, everyone?', 'Focus on marketing agencies in London and Dubai this week', 'Pause all outreach until Monday'] : room === 'crm-manager' ? ['Give me today’s summary', 'Which channel replies best?', 'Mark Saffron Table as won, $900'] : ['What’s in your queue today?', 'Use a more casual tone in first messages', 'Prioritise leads with fit above 80']).map((c) => `<button class="chipbtn" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <form class="composer" id="composer"><textarea id="msgIn" rows="1" placeholder="Message ${esc(head[0])}…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn pri" ${sending ? 'disabled' : ''}>${I('send')}Send</button></form></section></div>`;
+  },
   reports() { return D.reports.slice().reverse().map((r) => `<div class="card"><h3>${I('spark', 'var(--acc)')}${esc(r.title)}<span class="sub">${new Date(r.at).toLocaleString()}</span></h3><div class="md">${md(r.body)}</div></div>`).join('') || '<div class="card empty">No briefs yet. Run the CRM manager.</div>'; },
 };
 const kpi = (l, v, d) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val num">${v}</div><div class="delta">${d}</div></div>`;
 const EV = { dedup: ['shield', 'var(--acc)'], deny: ['ban', 'var(--bad)'], assign: ['lock', 'var(--websites)'], sent: ['send', 'var(--tx2)'], reply: ['whatsapp', 'var(--good)'], handoff: ['flag', 'var(--warn)'], stage: ['pipeline', 'var(--tx2)'], lead: ['leads', 'var(--tx2)'], draft: ['note', 'var(--tx2)'], claim: ['check', 'var(--tx2)'] };
 function evRow(e) { const l = D.byId[e.leadId], [ic, c] = EV[e.kind] || ['spark'];
   return `<div class="row" ${l ? `data-lead="${l.id}" style="cursor:pointer"` : ''}><div class="dot" style="--c:${c}">${I(ic)}</div><div class="grow"><div class="t" style="white-space:normal;font-weight:500">${l ? `<b>${esc(nm(l))}</b> · ` : ''}${esc(e.text)}</div><div class="s">${esc(D.agents[e.agent]?.label || e.agent)} · ${rel(e.at)}</div></div></div>`; }
+function bubble(m) {
+  const me = m.from === 'abu', a = D.agents[m.from], l = m.leadId && D.byId[m.leadId];
+  const to = m.to === 'all' ? 'Everyone' : m.to === 'abu' ? '' : D.agents[m.to]?.label;
+  return `<div class="bub ${me ? 'me' : 'them'} ${m.kind === 'alert' ? 'alert' : ''}">${me ? '' : `<div class="who"><span class="rav sm ${m.from}">${I(AG[m.from]?.[0] || 'spark')}</span>${esc(a?.label || m.from)}${m.kind === 'alert' ? ' <span class="flag">' + I('flag') + ' needs you</span>' : ''}</div>`}
+    ${me && to ? `<div class="to">to ${esc(to)}</div>` : ''}<div class="tx">${esc(m.text).replace(/\n/g, '<br>').replace(/\b(L\d{4})\b/g, '<a data-lead="$1">$1</a>')}</div>
+    ${l ? `<button class="btn sm" data-lead="${l.id}" style="margin-top:8px">Open ${esc(nm(l))}</button>` : ''}<div class="tm">${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${me ? ' ✓✓' : ''}</div></div>`;
+}
+async function sendChat(text) {
+  if (!text.trim() || sending) return; sending = true;
+  D.chat.push({ id: 'tmp', at: new Date().toISOString(), from: 'abu', to: room, text, kind: 'instruction', readBy: ['abu'] }); render();
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to: room, text }) }).then((x) => x.json()).catch(() => ({ error: 'network' }));
+  sending = false; if (r.error) toast(r.error); await load();
+}
+function login() {
+  document.body.innerHTML = `<div class="login"><form class="card" id="lf"><div class="brand"><i></i><div>Outreach CRM<small>Private workspace</small></div></div><input class="input" type="password" id="pw" placeholder="Password" autofocus><button class="btn pri" style="justify-content:center">Sign in</button><p class="small dim" id="lerr"></p></form></div>`;
+  $('#lf').onsubmit = async (e) => { e.preventDefault(); const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) }); if (r.ok) location.reload(); else $('#lerr').textContent = 'Wrong password'; };
+}
 function md(t) { return esc(t).split(/\n\n+/).map((b) => /^\s*- /m.test(b) ? '<ul>' + b.split('\n').filter((x) => x.trim()).map((x) => `<li>${x.replace(/^\s*- /, '')}</li>`).join('') + '</ul>' : /^#{1,3} /.test(b) ? `<h3>${b.replace(/^#+ /, '')}</h3>` : `<p>${b}</p>`).join('').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
 function link(l, c, text = '') {
   const i = l.ids, t = encodeURIComponent(text);
@@ -202,6 +235,14 @@ function bindCommon(root) {
 }
 function bind() {
   const pg = $('#page'); bindCommon(pg);
+  if ($('#clearDemo')) $('#clearDemo').onclick = () => confirm('Delete all demo leads, chats and briefs?') && op({ op: 'cleardemo' }, 'Demo data cleared');
+  $$('[data-room]').forEach((b) => (b.onclick = () => { room = b.dataset.room; render(); }));
+  $$('[data-chip]').forEach((b) => (b.onclick = () => sendChat(b.dataset.chip)));
+  if ($('#composer')) { const ta = $('#msgIn'); $('#composer').onsubmit = (e) => { e.preventDefault(); const t = ta.value; ta.value = ''; sendChat(t); };
+    ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#composer').requestSubmit(); } };
+    ta.oninput = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; };
+    const ms = $('#msgs'); ms.scrollTop = ms.scrollHeight; if (!sending) ta.focus();
+    if (unreadN() && view === 'chat') fetch('/api/op', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'read' }) }).then(() => { D.chat.forEach((m) => m.readBy.includes('abu') || m.readBy.push('abu')); }); }
   $$('[data-tip]', pg).forEach((el) => { el.onmousemove = (e) => { const t = $('#tip'); if (!el.dataset.tip) return; t.textContent = el.dataset.tip; t.style.opacity = 1; t.style.left = Math.min(e.clientX + 14, innerWidth - 250) + 'px'; t.style.top = e.clientY + 14 + 'px'; }; el.onmouseleave = () => ($('#tip').style.opacity = 0); });
   $$('[data-tab]').forEach((b) => (b.onclick = () => { inboxTab = b.dataset.tab; render(); }));
   $$('[data-act]').forEach((b) => (b.onclick = () => { actFilter = b.dataset.act; render(); }));
@@ -242,4 +283,4 @@ $('#theme').onclick = () => { const t = document.documentElement.dataset.theme =
 $('#sweep').onclick = () => op({ op: 'sweep' }).then((r) => r && toast(r.length ? r.length + ' leads updated by sweep' : 'Sweep: nothing to do'));
 addEventListener('hashchange', () => { view = location.hash.slice(1) || 'overview'; closeDrawer(); render(); scrollTo(0, 0); });
 load().catch(() => ($('#page').innerHTML = '<div class="card empty">Can’t reach the CRM server. Start it with <code>node server.mjs</code>.</div>'));
-setInterval(() => { if (!document.hidden && !$('#pal').classList.contains('on') && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT') load(); }, 15000);
+setInterval(() => { if (!document.hidden && !$('#pal').classList.contains('on') && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT' && !sending) load(); }, view === 'chat' ? 8000 : 15000);
