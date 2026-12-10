@@ -6,8 +6,7 @@
 <meta name="theme-color" content="#fbf7f1">
 <title>Dashboard — Hearth &amp; Fig</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1a16'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23f6d9a4'%3EH%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/admin.css">
 </head>
@@ -49,7 +48,7 @@
       </div>
       <div class="box">
         <div class="bh"><h2>Recent orders</h2><small id="openCount"></small></div>
-        <div class="tbl-wrap"><table class="tbl" id="orders"><thead><tr><th>Order</th><th>Table</th><th>Items</th><th>Placed</th><th>Status</th><th class="r">Total</th></tr></thead><tbody></tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl" id="orders"><thead><tr><th>Order</th><th>For</th><th>Items</th><th>Placed</th><th>Status</th><th class="r">Total</th></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
   </section>
@@ -63,7 +62,7 @@
 
   <!-- TABLES -->
   <section class="panel" id="p-tables" role="tabpanel" hidden>
-    <header class="ph"><div><h1>Tables &amp; QR codes</h1><p>Print these and stick one on each table. Each code opens the menu for that table.</p></div>
+    <header class="ph"><div><h1>Tables &amp; QR codes</h1><p>Print these: one on each table, plus the parcel code at the counter. Each table code opens the menu already set to that table.</p></div>
       <div class="ph-actions"><label class="num">Tables <input id="tableCount" type="number" min="1" max="60"></label><button class="btn" id="printBtn">Print all</button></div></header>
     <p class="notice" id="urlNote" hidden></p>
     <div class="qrs" id="qrs"></div>

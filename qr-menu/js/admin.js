@@ -45,10 +45,10 @@
     const open = orders.filter(o => o.status !== 'served').length;
     const timed = orders.filter(o => o.times.ready);
     const avgTicket = timed.length ? Math.round(timed.reduce((a, o) => a + (o.times.ready - o.created), 0) / timed.length / 60000) : null;
-    const tables = new Set(orders.map(o => o.table)).size;
+    const parcels = orders.filter(o => o.kind === 'takeaway').length;
     $('#kpis').innerHTML = [
-      ['Revenue', money(revenue), `incl. tax · ${tables} tables served`],
-      ['Orders', orders.length, `${open} open right now`],
+      ['Revenue', money(revenue), 'including tax'],
+      ['Orders', orders.length, `${orders.length - parcels} dine in · ${parcels} parcel`],
       ['Average order', money(revenue / orders.length), `${(orders.reduce((a, o) => a + o.lines.reduce((b, l) => b + l.qty, 0), 0) / orders.length).toFixed(1)} items per order`],
       ['Kitchen time', avgTicket != null ? avgTicket + ' min' : '—', 'from order to ready']
     ].map(([k, v, s]) => `<div class="kpi"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('');
@@ -70,7 +70,7 @@
     const recent = orders.slice().sort((a, b) => b.created - a.created).slice(0, 12);
     const LBL = { new: 'New', preparing: 'Preparing', ready: 'Ready', served: 'Served' };
     $('#orders tbody').innerHTML = recent.map(o => `<tr>
-      <td><b>#${o.no}</b></td><td>Table ${o.table}</td>
+      <td><b>#${o.no}</b></td><td><span class="kind ${o.kind}">${o.kind === 'takeaway' ? 'Parcel' : 'Table ' + o.table}</span>${o.kind === 'takeaway' && o.customer ? ' ' + esc(o.customer) : ''}</td>
       <td class="items" title="${esc(o.lines.map(l => l.qty + '× ' + l.name).join(', '))}">${esc(o.lines.map(l => l.qty + '× ' + l.name).join(', '))}</td>
       <td>${S.clock(o.created)}</td>
       <td><select class="st ${o.status}" data-order="${o.id}" aria-label="Status of order ${o.no}">${S.STATUSES.map(s => `<option value="${s}" ${s === o.status ? 'selected' : ''}>${LBL[s]}</option>`).join('')}</select></td>
@@ -191,7 +191,14 @@
     note.hidden = !local;
     if (local) note.textContent = `These codes point to ${base.href}, which only works on this computer. Once the app is hosted online (Vercel, Netlify, your own domain) they work on any phone — just reprint.`;
 
-    $('#qrs').innerHTML = Array.from({ length: st.tables }, (_, i) => {
+    const pq = qrcode(0, 'M');
+    pq.addData(base.href + '?mode=parcel');
+    pq.make();
+    const parcelCard = `<div class="qcard parcel"><div class="qn">Counter</div><h3>Parcel</h3>
+      <div class="qr">${pq.createSvgTag({ cellSize: 4, margin: 4, scalable: true, alt: 'QR code for parcel orders' })}</div>
+      <p>Scan to order a takeaway</p><small>Put this at the counter or entrance</small><br>
+      <a href="${esc(base.href + '?mode=parcel')}" target="_blank" rel="noopener">Open parcel menu ↗</a></div>`;
+    $('#qrs').innerHTML = parcelCard + Array.from({ length: st.tables }, (_, i) => {
       const n = i + 1;
       const url = base.href + '?t=' + n;
       const qr = qrcode(0, 'M');

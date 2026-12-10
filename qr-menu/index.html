@@ -3,84 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fbf7f1">
-<title>QR Menu &amp; Table Ordering — web app</title>
-<meta name="description" content="A QR code menu and table-ordering web app for restaurants: guest menu, live kitchen screen and owner dashboard.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d9542b'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0e0d0b">
+<title>Hearth &amp; Fig — QR ordering for restaurants</title>
+<meta name="description" content="A QR menu and ordering web app for restaurants: dine-in and parcel orders, a live kitchen screen and an owner dashboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0d0b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-style='italic' text-anchor='middle' fill='%23d6b67e'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hub.css">
 </head>
-<body>
+<body class="theme-dark">
 <header class="hnav"><div class="wrap">
-  <span class="hbrand"><span class="mark">H</span>Hearth &amp; Fig <em>QR ordering</em></span>
+  <span class="hbrand"><span class="mono">H</span>Hearth &amp; Fig</span>
   <a class="btn sm" href="menu.html?t=4">Try the menu</a>
 </div></header>
 
 <main>
   <section class="hhero wrap">
     <div class="hcopy">
-      <p class="eyebrow">Web app · for restaurants &amp; cafés</p>
-      <h1>Scan, order, eat.<br><span>No app. No waiting.</span></h1>
-      <p class="lead">Guests scan the QR code on their table, order from their phone and follow their food live. The kitchen gets tickets instantly, and the owner changes prices or marks dishes sold out in seconds.</p>
+      <p class="eyebrow">QR ordering · for restaurants &amp; cafés</p>
+      <h1>Scan. Order.<br><em>Savour.</em></h1>
+      <p class="lead">Guests scan the code on their table — or at the counter for a parcel — and order from their phone. The kitchen sees it instantly. No app, no waiting for a waiter.</p>
       <div class="hctas">
-        <a class="btn accent" href="menu.html?t=4">Open the guest menu</a>
-        <a class="btn ghost" href="kitchen.html">Kitchen screen</a>
-        <a class="btn ghost" href="admin.html">Owner dashboard</a>
+        <a class="btn" href="menu.html?t=4">Order as table 4</a>
+        <a class="btn ghost" href="menu.html?mode=parcel">Order a parcel</a>
       </div>
-      <p class="tryit"><b>Try it:</b> open the menu and the kitchen screen side by side, place an order, then tap “Start cooking” in the kitchen and watch the guest’s phone update.</p>
+      <div class="links">
+        <a href="kitchen.html">Kitchen screen <span>→</span></a>
+        <a href="admin.html">Owner dashboard <span>→</span></a>
+      </div>
+      <p class="pinnote">Staff screens use the demo PIN <b>1234</b>.</p>
     </div>
     <div class="hvisual">
       <div class="phone"><iframe src="menu.html?t=4" title="Guest menu preview" loading="lazy" tabindex="-1"></iframe></div>
-      <div class="scan" id="scan">
+      <div class="scan">
         <div class="qr" id="qr"></div>
-        <div><b>Scan with your phone</b><small id="scanNote">Opens table 4’s menu</small></div>
+        <div><b>Scan with your phone</b><small id="scanNote">Opens table 4</small></div>
       </div>
     </div>
   </section>
 
-  <section class="problems wrap">
-    <h2>The problems it solves</h2>
-    <div class="pgrid">
-      <article><b>Printed menus cost money</b><p>Change a price or add a dish once — every table sees it immediately. No reprints.</p></article>
-      <article><b>Orders get written down wrong</b><p>Guests choose their own options (“medium, no onions, sweet potato fries”) and the kitchen sees exactly that.</p></article>
-      <article><b>Busy nights mean long waits</b><p>Tables order the moment they’re ready instead of waiting to catch a waiter’s eye.</p></article>
-      <article><b>Running out of a dish</b><p>Mark it sold out from the dashboard and it disappears from ordering on every phone.</p></article>
-      <article><b>“Excuse me…”</b><p>Guests call a waiter, ask for water or the bill with one tap — it pops up on the kitchen screen.</p></article>
-      <article><b>No idea what sells</b><p>See revenue, busiest hours and best sellers for the day, live.</p></article>
-    </div>
+  <section class="flow wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>Three taps from <em>hungry</em> to ordered</h2>
+    <ol class="steps3">
+      <li><span>01</span><b>Scan &amp; confirm</b><p>The table number is set by the QR code and shown in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
+      <li><span>02</span><b>Choose dishes</b><p>A calm, photo-led menu. Options like doneness or sides are simple chips — the order can’t be sent until the kitchen has what it needs.</p></li>
+      <li><span>03</span><b>Follow it live</b><p>“Cooking”, “Ready”, “On its way” — or “Ready for pickup” for parcels. Call a waiter or ask for the bill with one tap.</p></li>
+    </ol>
   </section>
 
   <section class="screens wrap">
-    <h2>Three screens, one live system</h2>
-    <div class="sgrid">
-      <a class="scard" href="menu.html?t=4">
-        <span class="snum">1</span><h3>Guest menu</h3>
-        <p>Mobile-first menu with photos, search, dietary filters, dish options and add-ons, a cart, and live order tracking.</p>
-        <span class="go">Open as table 4 →</span>
-      </a>
-      <a class="scard dark" href="kitchen.html">
-        <span class="snum">2</span><h3>Kitchen display</h3>
-        <p>Tickets arrive with a chime. New → Preparing → Ready in one tap, with timers that turn red when an order runs late.</p>
-        <span class="go">Open kitchen →</span>
-      </a>
-      <a class="scard" href="admin.html">
-        <span class="snum">3</span><h3>Owner dashboard</h3>
-        <p>Today’s revenue and best sellers, live price and sold-out control, and printable QR codes for every table.</p>
-        <span class="go">Open dashboard →</span>
-      </a>
-    </div>
-    <div class="demo-row">
-      <button class="btn" id="seed">Fill with a sample day of orders</button>
-      <span>Adds realistic orders so the kitchen and dashboard aren’t empty. Staff PIN for the demo: <b>1234</b>.</span>
-    </div>
+    <a class="scard" href="menu.html?t=4"><span class="eyebrow">For guests</span><h3>The menu</h3><p>Dine in or parcel, a clear “ordering for” bar that’s always visible, and live tracking.</p><span class="go">Open →</span></a>
+    <a class="scard" href="kitchen.html"><span class="eyebrow">For the kitchen</span><h3>Kitchen display</h3><p>Tickets arrive with a chime. Parcels are marked clearly. Timers turn red when an order runs late.</p><span class="go">Open →</span></a>
+    <a class="scard" href="admin.html"><span class="eyebrow">For the owner</span><h3>Dashboard</h3><p>Today’s sales, best sellers, live prices and sold-out dishes, and printable QR codes.</p><span class="go">Open →</span></a>
+  </section>
+
+  <section class="demo wrap">
+    <button class="btn ghost" id="seed">Fill with a sample day of orders</button>
+    <span>Orders sync live between every phone, the kitchen screen and the dashboard.</span>
   </section>
 </main>
 
-<footer class="hfoot wrap">
-  <p>Demo restaurant and dishes are fictional. Orders sync live between every phone, the kitchen screen and the dashboard. Kitchen and dashboard use the demo staff PIN <b>1234</b>.</p>
-</footer>
+<footer class="hfoot wrap"><p>Hearth &amp; Fig is a fictional restaurant used to demonstrate the app.</p></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -93,9 +78,9 @@
 (() => {
   const url = new URL('menu.html?t=4', location.href).href;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 6, scalable: true, alt: 'QR code for the guest menu' });
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true, alt: 'QR code for the guest menu' });
   if (location.protocol === 'file:' || /^(localhost|127\.)/.test(location.hostname))
-    document.getElementById('scanNote').textContent = 'Works on phones once this is hosted online';
+    document.getElementById('scanNote').textContent = 'Works on phones once hosted online';
   const say = msg => {
     const t = document.getElementById('toast');
     t.textContent = msg;

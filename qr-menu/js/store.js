@@ -78,6 +78,8 @@
     return Math.floor(m / 60) + ' h ' + (m % 60) + ' min ago';
   }
   const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  /* "Table 4" or "Parcel · Ayesha" */
+  const where = o => o.kind === 'takeaway' ? 'Parcel' + (o.customer ? ' · ' + o.customer : '') : 'Table ' + o.table;
 
   /* Local, optimistic versions of every change (used directly in demo mode,
      and to make live mode feel instant before the server confirms) */
@@ -125,7 +127,10 @@
       if (idx >= 2) times.ready = times.preparing + 60000 * (6 + Math.random() * 8);
       if (idx >= 3) times.served = times.ready + 60000 * (1 + Math.random() * 3);
       Object.keys(times).forEach(k => { times[k] = Math.round(times[k]); });
-      return { table: 1 + Math.floor(Math.random() * state.settings.tables), lines, status, created: Math.round(created), times,
+      const parcel = Math.random() < 0.28;
+      return { kind: parcel ? 'takeaway' : 'dine', table: parcel ? null : 1 + Math.floor(Math.random() * state.settings.tables),
+        customer: parcel ? pick(['Ayesha', 'Omar', 'Daniel', 'Priya', 'Hassan', 'Sara', 'Leo', 'Fatima', 'Noah', 'Zara']) : '',
+        lines, status, created: Math.round(created), times,
         note: Math.random() < 0.15 ? pick(['No onions please', 'Nut allergy at this table', 'Birthday — candle on dessert?', 'Bring drinks first']) : '' };
     };
     const n = 28 + Math.floor(Math.random() * 10);
@@ -145,11 +150,14 @@
     return {
       ready: Promise.resolve(),
       requireStaff: () => Promise.resolve(),
-      placeOrder(table, lines, note) {
+      placeOrder(info, lines, note) {
         return Promise.resolve(update(st => {
           st.seq += 1;
           const now = Date.now();
-          const order = { id: uid(), no: st.seq, table: +table, lines, note: note || '', status: 'new', created: now, times: { new: now } };
+          const parcel = info.kind === 'takeaway';
+          const order = { id: uid(), no: st.seq, kind: parcel ? 'takeaway' : 'dine', table: parcel ? null : +info.table,
+            customer: parcel ? (info.name || '').trim() : '', phone: parcel ? (info.phone || '').trim() : '',
+            lines, note: note || '', status: 'new', created: now, times: { new: now } };
           order.total = totals(lines).total;
           st.orders.push(order);
           return order;
@@ -181,7 +189,8 @@
      ===================================================================== */
   function liveBackend() {
     const sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
-    const fromRow = r => ({ id: r.id, no: r.no, table: r.table_no, lines: r.lines, note: r.note, status: r.status,
+    const fromRow = r => ({ id: r.id, no: r.no, kind: r.kind || 'dine', table: r.table_no, customer: r.customer || '', phone: r.phone || '',
+      lines: r.lines, note: r.note, status: r.status,
       created: Date.parse(r.created), times: r.times || {}, total: +r.total });
 
     let pulling = null, again = false;
@@ -294,8 +303,12 @@
         }
         await askPin(false);
       },
-      async placeOrder(table, lines, note) {
-        const { data, error } = await sb.rpc('place_order', { p_table: +table, p_lines: lines, p_note: note || '' });
+      async placeOrder(info, lines, note) {
+        const parcel = info.kind === 'takeaway';
+        const { data, error } = await sb.rpc('place_order', {
+          p_kind: parcel ? 'takeaway' : 'dine', p_table: parcel ? null : +info.table,
+          p_name: parcel ? info.name : '', p_phone: parcel ? (info.phone || '') : '',
+          p_lines: lines, p_note: note || '' });
         if (error) throw new Error(error.message);
         const o = fromRow(data);
         if (!state.orders.some(x => x.id === o.id)) { state.orders.push(o); emit(); }
@@ -339,7 +352,7 @@
     on: fn => (subs.add(fn), () => subs.delete(fn)),
     ready: api.ready,
     requireStaff: api.requireStaff,
-    items, item, money, totals, eta, esc, ago, clock, STATUSES,
+    items, item, money, totals, eta, esc, ago, clock, where, STATUSES,
     placeOrder: api.placeOrder,
     call: api.call,
     setStatus: api.setStatus,

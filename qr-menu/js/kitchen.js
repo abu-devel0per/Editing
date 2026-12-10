@@ -70,13 +70,17 @@
 
   /* ---------- render ---------- */
   const ACTION = { new: 'Start cooking', preparing: 'Mark ready', ready: 'Served' };
+  const actionFor = o => o.kind === 'takeaway' && o.status === 'ready' ? 'Picked up' : o.kind === 'takeaway' && o.status === 'preparing' ? 'Packed & ready' : ACTION[o.status];
   const CALLS = { waiter: 'Calling a waiter', water: 'Water / cutlery', bill: 'Wants the bill' };
 
   function ticket(o) {
     const d = done[o.id] || [];
     const ts = timerState(o);
-    return `<article class="ticket ${o.status}${fresh.has(o.id) ? ' fresh' : ''}" data-id="${o.id}">
-      <div class="t-head"><span class="t-table">T${o.table}</span><span class="t-no">#${o.no} · ${S.clock(o.created)}</span>
+    const head = o.kind === 'takeaway'
+      ? `<span class="t-parcel">Parcel</span><span class="t-name">${esc(o.customer)}</span>`
+      : `<span class="t-table">T${o.table}</span>`;
+    return `<article class="ticket ${o.status} ${o.kind}${fresh.has(o.id) ? ' fresh' : ''}" data-id="${o.id}">
+      <div class="t-head">${head}<span class="t-no">#${o.no} · ${S.clock(o.created)}</span>
         <span class="t-time ${ts.cls}" title="${o.status === 'ready' ? 'Waiting to be served' : 'Since ordered'}">${mmss(ts.ms)}</span></div>
       <ul class="t-items">${o.lines.map((l, i) => `<li class="${d.includes(i) ? 'done' : ''}" data-i="${i}" title="Tap to tick off">
         <span class="q">${l.qty}×</span>
@@ -85,7 +89,7 @@
       ${o.note ? `<div class="t-note"><b>Note:</b> ${esc(o.note)}</div>` : ''}
       <div class="t-foot">
         ${o.status !== 'new' ? '<button class="t-back" data-back aria-label="Move back a step" title="Move back a step"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>' : ''}
-        <button class="t-go" data-go>${ACTION[o.status]}</button>
+        <button class="t-go" data-go>${actionFor(o)}</button>
       </div>
     </article>`;
   }
@@ -101,7 +105,7 @@
     if (known) {
       const arrived = live.filter(o => o.status === 'new' && !known.has(o.id));
       arrived.forEach(o => { fresh.add(o.id); setTimeout(() => fresh.delete(o.id), 4000); });
-      if (arrived.length) { beep(); toast(`New order · Table ${arrived[arrived.length - 1].table}`); }
+      if (arrived.length) { beep(); toast(`New order · ${S.where(arrived[arrived.length - 1])}`); }
     }
     known = new Set(st.orders.map(o => o.id));
 
@@ -130,7 +134,7 @@
 
     const served = today.filter(o => o.status === 'served').sort((a, b) => (b.times.served || 0) - (a.times.served || 0));
     $('#servedInfo').textContent = `${served.length} served today${served.length ? ' · recall:' : ''}`;
-    $('#recall').innerHTML = served.slice(0, 5).map(o => `<button data-recall="${o.id}" title="Bring back to Ready">#${o.no} · T${o.table}</button>`).join('');
+    $('#recall').innerHTML = served.slice(0, 5).map(o => `<button data-recall="${o.id}" title="Bring back to Ready">#${o.no} · ${o.kind === 'takeaway' ? esc(o.customer || 'Parcel') : 'T' + o.table}</button>`).join('');
   }
 
   /* ---------- actions ---------- */
@@ -167,7 +171,10 @@
       it.opts.filter(g => g.required).forEach(g => { const c = pick(g.choices); picks.push(c.name); unit += c.price || 0; });
       return { id: it.id, name: it.name, qty: Math.random() < .25 ? 2 : 1, unit, picks, note: Math.random() < .2 ? 'No onions' : '' };
     });
-    S.placeOrder(1 + Math.floor(Math.random() * S.get().settings.tables), lines, '').catch(fail);
+    const info = Math.random() < 0.3
+      ? { kind: 'takeaway', name: pick(['Ayesha', 'Omar', 'Daniel', 'Priya', 'Hassan', 'Sara']) }
+      : { kind: 'dine', table: 1 + Math.floor(Math.random() * S.get().settings.tables) };
+    S.placeOrder(info, lines, '').catch(fail);
   });
 
   const fail = () => toast('Couldn’t save that — check the connection');

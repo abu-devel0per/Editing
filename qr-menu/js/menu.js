@@ -1,31 +1,132 @@
-/* Guest menu: browse, customise, order and track — from the table QR code. */
+/* Guest menu: choose dine-in (table) or parcel, browse, order, follow it live. */
 (() => {
   const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const S = Store, esc = S.esc;
-  const MINE = 'hearthfig:mine';
+  const MODE_KEY = 'hearthfig:mode', CART_KEY = 'hearthfig:cart', MINE_KEY = 'hearthfig:mine';
+  const params = new URLSearchParams(location.search);
+  const qrTable = parseInt(params.get('t'), 10) || null;      // table printed on the QR card
+  const wantParcel = params.get('mode') === 'parcel';         // counter / takeaway QR
 
-  let table = parseInt(new URLSearchParams(location.search).get('t'), 10);
-  let cart = [];            // { key, id, sel: { groupId: [choiceId] }, qty, note }
-  let mine = [];            // ids of orders placed from this phone
+  const ICON = {
+    dine: '<svg viewBox="0 0 24 24"><path d="M4 10h16M6 10v9M18 10v9M7 6h10l3 4H4z"/></svg>',
+    takeaway: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>'
+  };
+
+  let mode = null;   // { kind: 'dine'|'takeaway', table, name, phone }
+  let cart = [];     // { key, id, sel: { group: [choice] }, qty, note }
+  let mine = [];     // ids of orders placed from this phone
   let query = '';
-  const diet = new Set();
   let menuSig = '';
   let lastStatus = {};
   let justPlaced = null;
 
-  /* ---------- persistence ---------- */
-  const cartKey = () => 'hearthfig:cart:' + table;
-  function loadCart() { try { cart = JSON.parse(sessionStorage.getItem(cartKey())) || []; } catch (e) { cart = []; } }
-  const saveCart = () => sessionStorage.setItem(cartKey(), JSON.stringify(cart));
-  try { mine = JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) { mine = []; }
-  const saveMine = () => localStorage.setItem(MINE, JSON.stringify(mine));
+  const read = (store, k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch (e) { return d; } };
+  mode = read(sessionStorage, MODE_KEY, null);
+  cart = read(sessionStorage, CART_KEY, []);
+  mine = read(localStorage, MINE_KEY, []);
+  const saveMode = () => sessionStorage.setItem(MODE_KEY, JSON.stringify(mode));
+  const saveCart = () => sessionStorage.setItem(CART_KEY, JSON.stringify(cart));
+  const saveMine = () => localStorage.setItem(MINE_KEY, JSON.stringify(mine.slice(-40)));
 
-  /* ---------- helpers ---------- */
   const money = n => S.money(n);
-  const tagHtml = (tags, only) => tags.filter(t => !only || only.includes(t))
-    .map(t => `<span class="tag ${TAGS[t].cls}">${TAGS[t].label}</span>`).join('');
+  const tables = () => S.get().settings.tables;
+  const validTable = n => n >= 1 && n <= tables();
 
-  /* Work out price + readable choices for a cart line from the live menu */
+  let toastT;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ============ start flow ============ */
+  let stack = [];          // previous steps, for Back
+  let changing = false;    // opened from the "Ordering for" bar
+
+  function step(name, push = true) {
+    const cur = $('.step.on');
+    if (push && cur) stack.push(cur.dataset.step);
+    $$('.step').forEach(s => s.classList.toggle('on', s.dataset.step === name));
+    $$('.step .back').forEach(b => { b.hidden = !stack.length && !changing; });
+    if (name === 'tables') renderTables($('#tables'), mode && mode.kind === 'dine' ? mode.table : qrTable);
+    if (name === 'parcel') {
+      $('#pName').value = (mode && mode.name) || '';
+      $('#pPhone').value = (mode && mode.phone) || '';
+      setTimeout(() => $('#pName').focus(), 350);
+    }
+    $('#start').scrollTop = 0;
+  }
+
+  function openStart(first) {
+    stack = [];
+    $('#start').classList.remove('gone');
+    document.body.style.overflow = 'hidden';
+    step(first, false);
+  }
+
+  function finish(next, msg) {
+    mode = next;
+    saveMode();
+    changing = false;
+    $('#start').classList.add('gone');
+    document.body.style.overflow = '';
+    renderFor();
+    renderAll(true);
+    if (msg) toast(msg);
+  }
+
+  function renderTables(el, current) {
+    el.innerHTML = Array.from({ length: tables() }, (_, i) =>
+      `<button type="button" data-t="${i + 1}" class="${i + 1 === current ? 'cur' : ''}" aria-label="Table ${i + 1}">${i + 1}</button>`).join('');
+  }
+
+  $('#start').addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    const t = e.target.closest('[data-t]');
+    if (t) return finish({ kind: 'dine', table: +t.dataset.t }, `Ordering for Table ${t.dataset.t}`);
+    if (!go) return;
+    const g = go.dataset.go;
+    if (g === 'back') {
+      if (stack.length) step(stack.pop(), false);
+      else if (changing) { changing = false; $('#start').classList.add('gone'); document.body.style.overflow = ''; }
+      return;
+    }
+    if (g === 'dine-confirm') return finish({ kind: 'dine', table: qrTable }, `Ordering for Table ${qrTable}`);
+    step(g);
+  });
+
+  $('#parcelForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#pName').value.trim();
+    if (!name) {
+      const f = $('#pName').closest('.field');
+      f.classList.add('bad');
+      $('#pName').focus();
+      return toast('Please add your name so we can call you');
+    }
+    finish({ kind: 'takeaway', name, phone: $('#pPhone').value.trim() }, `Parcel order for ${name}`);
+  });
+  $('#pName').addEventListener('input', e => e.target.closest('.field').classList.remove('bad'));
+
+  $('#forBar').addEventListener('click', () => {
+    changing = true;
+    openStart(qrTable && validTable(qrTable) ? 'qr' : 'how');
+  });
+
+  /* ============ "ordering for" bar ============ */
+  function renderFor() {
+    if (!mode) return;
+    const parcel = mode.kind === 'takeaway';
+    $('#forIc').innerHTML = ICON[mode.kind];
+    $('#forSmall').textContent = parcel ? 'Parcel · collect at counter' : 'Dine in · ordering for';
+    $('#forBig').textContent = parcel ? mode.name : `Table ${mode.table}`;
+    $('#helpBtn').hidden = parcel;
+  }
+
+  /* ============ menu ============ */
   function resolve(line) {
     const it = S.item(line.id);
     if (!it) return null;
@@ -37,21 +138,127 @@
       unit += c.price || 0;
       picks.push(g.type === 'many' ? '+ ' + c.name : c.name);
     }));
-    return { it, unit, picks, qty: line.qty };
+    return { it, unit, picks };
   }
   const missing = (it, sel) => it.opts.filter(g => g.required && !(sel[g.id] || []).length);
-  const sameSel = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const hasChoices = it => it.opts.length > 0;
+  function defaultSel(it) {
+    const sel = {};
+    it.opts.forEach(g => { if (g.type === 'one' && !g.required && g.choices.some(c => c.id === 'none')) sel[g.id] = ['none']; });
+    return sel;
+  }
+  const simpleLine = id => cart.find(l => l.id === id && !l.note && JSON.stringify(l.sel) === '{}');
+  const qtyOf = id => cart.filter(l => l.id === id).reduce((a, l) => a + l.qty, 0);
 
-  let toastT;
-  function toast(msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  function flag(it) {
+    if (it.tags.includes('chef')) return '<span class="flag sig">Signature</span>';
+    if (it.tags.includes('new')) return '<span class="flag sig">New</span>';
+    if (it.tags.includes('popular')) return '<span class="flag">Popular</span>';
+    if (it.tags.includes('spicy')) return '<span class="flag">Spicy</span>';
+    return '';
   }
 
-  /* ---------- sheets ---------- */
+  function addBtn(it) {
+    if (it.soldOut) return '<span class="add" aria-hidden="true">SOLD OUT</span>';
+    const n = qtyOf(it.id);
+    if (!n) return '<span class="add" aria-hidden="true">ADD</span>';
+    if (!hasChoices(it) && simpleLine(it.id)) {
+      return `<span class="add in"><span class="mini"><span data-d="-1" role="button" aria-label="One less ${esc(it.name)}">−</span><b>${n}</b><span data-d="1" role="button" aria-label="One more ${esc(it.name)}">+</span></span></span>`;
+    }
+    return `<span class="add in" aria-hidden="true">${n} ADDED</span>`;
+  }
+
+  function row(it) {
+    const price = it.price < it.basePrice ? `${money(it.price)}<s>${money(it.basePrice)}</s>` : money(it.price);
+    return `<div class="item${it.soldOut ? ' out' : ''}" data-id="${it.id}" role="button" tabindex="0" aria-label="${esc(it.name)}, ${money(it.price)}${it.soldOut ? ', sold out' : ''}">
+      <div>
+        <div class="nm">${it.tags.includes('veg') ? '<i class="veg" title="Vegetarian"></i>' : ''}${esc(it.name)}</div>
+        <div class="ds">${esc(it.desc)}</div>
+        <div class="meta"><span class="price">${price}</span>${flag(it)}</div>
+      </div>
+      <div class="pic"><img src="${it.img}" alt="" loading="lazy" width="120" height="120">${addBtn(it)}</div>
+    </div>`;
+  }
+
+  function renderMenu() {
+    const q = query.trim().toLowerCase();
+    const items = S.items();
+    let html = '';
+    const secs = [];
+    MENU.categories.forEach(c => {
+      const list = items.filter(i => i.cat === c.id && (!q || (i.name + ' ' + i.desc).toLowerCase().includes(q)))
+        .sort((a, b) => a.soldOut - b.soldOut);
+      if (!list.length) return;
+      secs.push(c);
+      html += `<section class="sec" id="sec-${c.id}"><div class="sec-h"><h2>${esc(c.name)}</h2></div>${list.map(row).join('')}</section>`;
+    });
+    $('#list').innerHTML = html;
+    $('#empty').hidden = secs.length > 0;
+    $('#cats').innerHTML = secs.map((c, i) => `<a class="cat${i ? '' : ' on'}" href="#sec-${c.id}" data-sec="${c.id}">${esc(c.name)}</a>`).join('');
+    spy();
+  }
+
+  /* refresh only the ADD buttons (keeps scroll and images steady) */
+  function renderAdds() {
+    $$('.item').forEach(el => {
+      const it = S.item(el.dataset.id);
+      const old = el.querySelector('.add');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = addBtn(it);
+      old.replaceWith(tmp.firstElementChild);
+    });
+  }
+
+  let io;
+  function spy() {
+    io && io.disconnect();
+    const cats = $$('.cat');
+    io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const id = en.target.id.slice(4);
+      cats.forEach(c => c.classList.toggle('on', c.dataset.sec === id));
+      const on = cats.find(c => c.dataset.sec === id);
+      if (on) $('#cats').scrollTo({ left: on.offsetLeft - 18, behavior: 'smooth' });
+    }), { rootMargin: '-220px 0px -60% 0px' });
+    $$('.sec').forEach(s => io.observe(s));
+  }
+
+  $('#searchBtn').addEventListener('click', () => {
+    $('#searchbar').hidden = false;
+    $('#q').focus();
+  });
+  $('#qClose').addEventListener('click', () => {
+    $('#searchbar').hidden = true;
+    $('#q').value = ''; query = ''; renderMenu();
+  });
+  $('#q').addEventListener('input', e => { query = e.target.value; renderMenu(); scrollTo({ top: 0 }); });
+  $('#brandLink').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  function onItem(e) {
+    const el = e.target.closest('.item');
+    if (!el) return;
+    const it = S.item(el.dataset.id);
+    if (it.soldOut) return toast(`Sorry — ${it.name} is sold out right now`);
+    const d = e.target.closest('[data-d]');
+    if (d) {
+      const l = simpleLine(it.id);
+      if (l) {
+        l.qty += +d.dataset.d;
+        if (l.qty <= 0) cart = cart.filter(x => x !== l);
+        cartChanged();
+      }
+      return;
+    }
+    if (e.target.closest('.add') && !hasChoices(it)) {
+      addLine({ id: it.id, sel: {}, qty: 1, note: '' });
+      return toast(`Added ${it.name}`);
+    }
+    openDish(it.id);
+  }
+  $('#list').addEventListener('click', onItem);
+  $('#list').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); onItem(e); } });
+
+  /* ============ sheets ============ */
   let openSheet = null, lastFocus = null;
   function open(id) {
     if (openSheet) close(true);
@@ -60,10 +267,7 @@
     openSheet.classList.add('on');
     $('#scrim').classList.add('on');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => {
-      const b = openSheet && openSheet.querySelector('[data-close], button');
-      b && b.focus({ preventScroll: true });
-    }, 50);
+    setTimeout(() => { const b = openSheet && openSheet.querySelector('[data-close]'); b && b.focus({ preventScroll: true }); }, 60);
   }
   function close(swap) {
     if (!openSheet) return;
@@ -79,415 +283,349 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-  /* ---------- menu ---------- */
-  function card(it) {
-    const price = it.price !== it.basePrice && it.price < it.basePrice
-      ? `${money(it.price)}<s>${money(it.basePrice)}</s>` : money(it.price);
-    return `<button class="card${it.soldOut ? ' out' : ''}" data-id="${it.id}" ${it.soldOut ? 'aria-disabled="true"' : ''}>
-      <span class="txt">
-        <span class="nm">${esc(it.name)}</span>
-        <span class="ds">${esc(it.desc)}</span>
-        <span class="row"><span class="price">${price}</span>${tagHtml(it.tags)}</span>
-      </span>
-      <span class="thumb">
-        <img src="${it.img}" alt="" loading="lazy" width="128" height="128">
-        ${it.soldOut ? '<span class="soldout">Sold out</span>' : ''}
-        <span class="incart" data-incart="${it.id}" hidden></span>
-        <span class="add" aria-hidden="true">+</span>
-      </span>
-    </button>`;
-  }
-  function pickCard(it) {
-    const t = it.tags.includes('chef') ? 'chef' : it.tags.includes('new') ? 'new' : 'popular';
-    return `<button class="pick" data-id="${it.id}">
-      <img src="${it.img}" alt="" loading="lazy" width="250" height="150">
-      ${tagHtml([t])}
-      <span class="add" aria-hidden="true">+</span>
-      <span class="pk"><span class="nm">${esc(it.name)}</span><span class="price">${money(it.price)}</span></span>
-    </button>`;
-  }
-
-  function renderMenu() {
-    const items = S.items();
-    const q = query.trim().toLowerCase();
-    const filtering = !!q || diet.size > 0;
-    const catName = id => MENU.categories.find(c => c.id === id).name;
-    const match = it => (!q || [it.name, it.desc, catName(it.cat), ...it.tags.map(t => TAGS[t].label)].join(' ').toLowerCase().includes(q))
-      && [...diet].every(d => it.tags.includes(d));
-
-    let html = '';
-    const secs = [];
-    if (!filtering) {
-      const picks = items.filter(i => !i.soldOut && (i.tags.includes('chef') || i.tags.includes('new'))).concat(
-        items.filter(i => !i.soldOut && i.tags.includes('popular') && !i.tags.includes('chef') && !i.tags.includes('new'))).slice(0, 8);
-      html += `<section class="sec" id="sec-picks"><h2>Chef’s picks</h2><div class="picks">${picks.map(pickCard).join('')}</div></section>`;
-      secs.push({ id: 'picks', name: 'Picks' });
-    }
-    MENU.categories.forEach(c => {
-      const list = items.filter(i => i.cat === c.id && match(i));
-      if (!list.length) return;
-      // available dishes first
-      list.sort((a, b) => a.soldOut - b.soldOut);
-      html += `<section class="sec" id="sec-${c.id}"><h2>${esc(c.name)} <small>${list.length}</small></h2><div class="grid">${list.map(card).join('')}</div></section>`;
-      secs.push(c);
-    });
-    $('#menu').innerHTML = html;
-    $('#empty').hidden = secs.some(s => s.id !== 'picks');
-    $('#chipsIn').innerHTML = secs.map(s => `<a class="chip" href="#sec-${s.id}" data-sec="${s.id}">${esc(s.name)}</a>`).join('');
-    spy();
-    renderInCart();
-  }
-
-  /* highlight the chip of the section being read */
-  let io;
-  function spy() {
-    io && io.disconnect();
-    const chips = [...document.querySelectorAll('.chip')];
-    if (!chips.length) return;
-    chips[0].classList.add('on');
-    io = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        const id = en.target.id.slice(4);
-        chips.forEach(c => c.classList.toggle('on', c.dataset.sec === id));
-        const on = chips.find(c => c.dataset.sec === id);
-        if (on) {
-          const row = $('#chipsIn');
-          row.scrollTo({ left: on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2, behavior: 'smooth' });
-        }
-      });
-    }, { rootMargin: '-130px 0px -65% 0px' });
-    document.querySelectorAll('.sec').forEach(s => io.observe(s));
-  }
-
-  $('#q').addEventListener('input', e => { query = e.target.value; renderMenu(); });
-  document.querySelectorAll('.dchip').forEach(b => b.addEventListener('click', () => {
-    const d = b.dataset.diet;
-    diet.has(d) ? diet.delete(d) : diet.add(d);
-    b.setAttribute('aria-pressed', diet.has(d));
-    renderMenu();
-  }));
-
-  $('#menu').addEventListener('click', e => {
-    const c = e.target.closest('[data-id]');
-    if (!c) return;
-    const it = S.item(c.dataset.id);
-    if (it.soldOut) return toast('Sorry — ' + it.name + ' is sold out right now');
-    // tap "+" on a dish with no required choices → add straight away
-    if (e.target.closest('.add') && !missing(it, {}).length) {
-      addLine({ id: it.id, sel: defaultSel(it), qty: 1, note: '' });
-      toast('Added ' + it.name);
-      return;
-    }
-    openItem(it.id);
-  });
-
-  /* ---------- item sheet ---------- */
+  /* ============ dish ============ */
   let cur = null;
-  function defaultSel(it) {
-    const sel = {};
-    it.opts.forEach(g => { if (g.type === 'one' && !g.required && g.choices.some(c => c.id === 'none')) sel[g.id] = ['none']; });
-    return sel;
-  }
-
-  function openItem(id, editKey) {
+  function openDish(id, editKey) {
     const it = S.item(id);
     const ex = editKey && cart.find(l => l.key === editKey);
     cur = { id, editKey, sel: ex ? JSON.parse(JSON.stringify(ex.sel)) : defaultSel(it), qty: ex ? ex.qty : 1, note: ex ? ex.note : '' };
-    $('#isImg').src = it.img;
-    $('#isName').textContent = it.name;
-    $('#isTags').innerHTML = tagHtml(it.tags);
-    $('#isDesc').textContent = it.desc;
-    $('#isNote').value = cur.note;
-    $('#isOpts').innerHTML = it.opts.map(g => {
+    $('#dImg').src = it.img;
+    $('#dName').textContent = it.name;
+    $('#dPrice').textContent = money(it.price);
+    $('#dDesc').textContent = it.desc;
+    $('#dNote').value = cur.note;
+    $('#dOpts').innerHTML = it.opts.map(g => {
       const chosen = cur.sel[g.id] || [];
-      const lbl = g.required ? 'Required' : g.max ? `Optional · up to ${g.max}` : 'Optional';
+      const lbl = g.required ? 'Choose one' : g.max ? `Up to ${g.max}` : 'Optional';
       return `<div class="og" data-g="${g.id}">
-        <div class="og-head"><b>${esc(g.name)}</b><small class="${g.required ? 'req' : ''}">${lbl}</small></div>
-        ${g.choices.map(c => `<label class="choice">
-          <input type="${g.type === 'one' ? 'radio' : 'checkbox'}" name="g-${g.id}" value="${c.id}" ${chosen.includes(c.id) ? 'checked' : ''}>
-          <span class="box"></span><span>${esc(c.name)}</span>
-          <span class="cp">${c.price ? '+' + money(c.price) : ''}</span></label>`).join('')}
+        <div class="og-h"><b>${esc(g.name)}</b><small class="${g.required ? 'req' : ''}">${lbl}</small></div>
+        <div class="chips">${g.choices.map(c => `<label class="chip"><input type="${g.type === 'one' ? 'radio' : 'checkbox'}" name="g-${g.id}" value="${c.id}" ${chosen.includes(c.id) ? 'checked' : ''}><span>${esc(c.name)}${c.price ? ` <em>+${money(c.price)}</em>` : ''}</span></label>`).join('')}</div>
       </div>`;
     }).join('');
-    $('#itemSheet .sheet-scroll').scrollTop = 0;
-    syncItem();
-    open('itemSheet');
+    $('#dishSheet .sheet-scroll').scrollTop = 0;
+    syncDish();
+    open('dishSheet');
   }
-
-  function syncItem() {
+  function syncDish() {
     const it = S.item(cur.id);
     it.opts.forEach(g => {
-      const box = document.querySelector(`.og[data-g="${g.id}"]`);
+      const box = $(`.og[data-g="${g.id}"]`);
       const n = (cur.sel[g.id] || []).length;
-      if (g.required) box.querySelector('small').classList.toggle('ok', n > 0);
+      if (g.required) { const s = box.querySelector('small'); s.classList.toggle('ok', n > 0); s.textContent = n ? 'Done' : 'Choose one'; }
       if (g.type === 'many' && g.max) box.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && n >= g.max; });
     });
     const r = resolve(cur);
-    $('#isQty').textContent = cur.qty;
-    $('#isMinus').disabled = cur.qty <= 1;
-    $('#isAdd').textContent = `${cur.editKey ? 'Update' : 'Add'} · ${money(r.unit * cur.qty)}`;
+    $('#dQty').textContent = cur.qty;
+    $('#dMinus').disabled = cur.qty <= 1;
+    $('#dAdd').textContent = `${cur.editKey ? 'Update' : 'Add to order'} · ${money(r.unit * cur.qty)}`;
   }
-
-  $('#isOpts').addEventListener('change', e => {
-    const g = e.target.closest('.og').dataset.g;
-    cur.sel[g] = [...document.querySelectorAll(`.og[data-g="${g}"] input:checked`)].map(i => i.value);
-    e.target.closest('.og').classList.remove('miss');
-    syncItem();
+  $('#dOpts').addEventListener('change', e => {
+    const og = e.target.closest('.og');
+    cur.sel[og.dataset.g] = $$(`.og[data-g="${og.dataset.g}"] input:checked`).map(i => i.value);
+    og.classList.remove('miss');
+    syncDish();
   });
-  $('#isMinus').addEventListener('click', () => { cur.qty = Math.max(1, cur.qty - 1); syncItem(); });
-  $('#isPlus').addEventListener('click', () => { cur.qty = Math.min(20, cur.qty + 1); syncItem(); });
-  $('#isNote').addEventListener('input', e => { cur.note = e.target.value.trim(); });
-
-  $('#isAdd').addEventListener('click', () => {
+  $('#dMinus').addEventListener('click', () => { cur.qty = Math.max(1, cur.qty - 1); syncDish(); });
+  $('#dPlus').addEventListener('click', () => { cur.qty = Math.min(20, cur.qty + 1); syncDish(); });
+  $('#dNote').addEventListener('input', e => { cur.note = e.target.value.trim(); });
+  $('#dAdd').addEventListener('click', () => {
     const it = S.item(cur.id);
     const miss = missing(it, cur.sel);
     if (miss.length) {
-      const box = document.querySelector(`.og[data-g="${miss[0].id}"]`);
+      const box = $(`.og[data-g="${miss[0].id}"]`);
       box.classList.remove('miss'); void box.offsetWidth; box.classList.add('miss');
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('Please choose: ' + miss[0].name.replace(/\?$/, ''));
-      return;
+      return toast('Please choose: ' + miss[0].name.replace(/\?$/, ''));
     }
     if (cur.editKey) {
-      const l = cart.find(x => x.key === cur.editKey);
-      Object.assign(l, { sel: cur.sel, qty: cur.qty, note: cur.note });
-      saveCart(); renderCart(); renderInCart();
-      open('cartSheet');
-      return;
+      Object.assign(cart.find(x => x.key === cur.editKey), { sel: cur.sel, qty: cur.qty, note: cur.note });
+      cartChanged();
+      renderOrder();
+      return open('orderSheet');
     }
     addLine({ id: cur.id, sel: cur.sel, qty: cur.qty, note: cur.note });
     close();
     toast(`Added ${cur.qty > 1 ? cur.qty + ' × ' : ''}${it.name}`);
   });
 
-  /* ---------- cart ---------- */
+  /* ============ cart ============ */
   function addLine(line) {
-    const same = cart.find(l => l.id === line.id && sameSel(l.sel, line.sel) && l.note === line.note);
+    const same = cart.find(l => l.id === line.id && JSON.stringify(l.sel) === JSON.stringify(line.sel) && l.note === line.note);
     if (same) same.qty = Math.min(20, same.qty + line.qty);
     else cart.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ...line });
-    saveCart();
-    renderCart();
-    renderInCart();
-    const bar = $('#cartbar');
+    cartChanged();
+    const bar = $('#bar');
     bar.classList.remove('bump'); void bar.offsetWidth; bar.classList.add('bump');
   }
+  function cartChanged() {
+    saveCart();
+    renderBar();
+    renderAdds();
+  }
+  function cartLines() { return cart.map(l => ({ l, r: resolve(l) })).filter(x => x.r); }
 
-  function renderInCart() {
-    const counts = {};
-    cart.forEach(l => { counts[l.id] = (counts[l.id] || 0) + l.qty; });
-    document.querySelectorAll('[data-incart]').forEach(el => {
-      const n = counts[el.dataset.incart];
-      el.hidden = !n;
-      el.textContent = n ? n + ' in order' : '';
-    });
+  function renderBar() {
+    const t = S.totals(cartLines().map(x => ({ unit: x.r.unit, qty: x.l.qty })));
+    $('#bar').hidden = !cart.length;
+    $('#barN').textContent = t.count;
+    $('#barT').textContent = money(t.sub);
   }
 
-  function renderCart() {
-    const rs = cart.map(l => ({ l, r: resolve(l) })).filter(x => x.r);
-    const t = S.totals(rs.map(x => ({ unit: x.r.unit, qty: x.l.qty })));
-    const bar = $('#cartbar');
-    bar.hidden = !cart.length;
-    $('#cartCount').textContent = t.count;
-    $('#cartTotal').textContent = money(t.sub);
+  /* checkout state: starts from the chosen mode, can be changed here */
+  let draft = null;
+  let pickingTable = false;
+  function openOrder() {
+    draft = { ...mode };
+    pickingTable = draft.kind === 'dine' && !validTable(draft.table);
+    renderOrder();
+    open('orderSheet');
+  }
 
-    $('#cartTitle').textContent = `Your order · Table ${table}`;
-    if (!cart.length) {
-      $('#cartLines').innerHTML = '<li class="hint">Your order is empty. Add something tasty from the menu.</li>';
+  function renderDest() {
+    const parcel = draft.kind === 'takeaway';
+    $$('.seg button').forEach(b => b.setAttribute('aria-checked', b.dataset.kind === draft.kind));
+    if (parcel) {
+      $('#dest').innerHTML = `<label class="field"><span>Name for the parcel</span><input id="oName" maxlength="40" autocomplete="given-name" value="${esc(draft.name || '')}" placeholder="e.g. Ayesha"></label>
+        <label class="field"><span>Phone <i>optional</i></span><input id="oPhone" type="tel" maxlength="20" autocomplete="tel" value="${esc(draft.phone || '')}" placeholder="We’ll text if there’s a delay"></label>`;
+    } else if (pickingTable) {
+      $('#dest').innerHTML = `<p class="dest-pick">Tap your table number — it’s on the card on your table.</p><div class="tables" id="oTables"></div>`;
+      renderTables($('#oTables'), draft.table);
     } else {
-      $('#cartLines').innerHTML = rs.map(({ l, r }) => `<li class="line${r.it.soldOut ? ' bad' : ''}" data-key="${l.key}">
-        <img src="${r.it.img}" alt="">
-        <div><b>${esc(r.it.name)}</b>
-          ${r.picks.length ? `<div class="picks-txt">${esc(r.picks.join(' · '))}</div>` : ''}
-          ${l.note ? `<div class="ln-note">“${esc(l.note)}”</div>` : ''}
-          ${r.it.soldOut ? '<div class="warn">Just sold out — please remove</div>' : `<button class="edit" data-edit>Edit</button>`}
-        </div>
-        <div class="right"><b>${money(r.unit * l.qty)}</b>
-          <div class="stepper"><button data-dec aria-label="One less">${l.qty === 1 ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>' : '−'}</button><output>${l.qty}</output><button data-inc aria-label="One more" ${r.it.soldOut ? 'disabled' : ''}>+</button></div>
-        </div></li>`).join('');
+      $('#dest').innerHTML = `<div class="dest-table"><span class="num">${draft.table}</span>
+        <span class="lbl"><small>Table ${draft.table}</small><b>We’ll bring your food here</b></span>
+        <button class="btn ghost sm" id="oChange">Change</button></div>`;
     }
+    $('#payNote').textContent = parcel ? 'Pay at the counter when you collect' : 'Pay at the end of your meal';
+  }
+
+  function renderOrder() {
+    renderDest();
+    const rs = cartLines();
+    $('#lines').innerHTML = rs.map(({ l, r }) => `<li class="line" data-key="${l.key}">
+      <div><div class="ln">${esc(r.it.name)}</div>
+        ${r.picks.length ? `<div class="lp">${esc(r.picks.join(' · '))}</div>` : ''}
+        ${l.note ? `<div class="lnote">“${esc(l.note)}”</div>` : ''}
+        ${r.it.soldOut ? '<div class="warn">Just sold out — please remove</div>' : hasChoices(r.it) || l.note ? '<button class="edit" data-edit>Edit</button>' : ''}</div>
+      <div class="lr"><b>${money(r.unit * l.qty)}</b>
+        <div class="stepper"><button data-dec aria-label="One less">${l.qty === 1 ? '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg>' : '−'}</button><output>${l.qty}</output><button data-inc aria-label="One more" ${r.it.soldOut ? 'disabled' : ''}>+</button></div></div>
+    </li>`).join('');
+    const t = S.totals(rs.map(x => ({ unit: x.r.unit, qty: x.l.qty })));
     const s = S.get().settings;
-    $('#cartSums').innerHTML = `<dt>Subtotal</dt><dd>${money(t.sub)}</dd>`
-      + (s.service ? `<dt>Service (${s.service}%)</dt><dd>${money(t.service)}</dd>` : '')
-      + (s.tax ? `<dt>Tax (${s.tax}%)</dt><dd>${money(t.tax)}</dd>` : '')
+    $('#sums').innerHTML = `<dt>Subtotal</dt><dd>${money(t.sub)}</dd>`
+      + (s.service ? `<dt>Service ${s.service}%</dt><dd>${money(t.service)}</dd>` : '')
+      + (s.tax ? `<dt>Tax ${s.tax}%</dt><dd>${money(t.tax)}</dd>` : '')
       + `<dt class="tot">Total</dt><dd class="tot">${money(t.total)}</dd>`;
     const blocked = rs.some(x => x.r.it.soldOut);
-    $('#placeBtn').disabled = !cart.length || blocked;
-    $('#placeBtn').textContent = cart.length ? `Send order to kitchen · ${money(t.total)}` : 'Send order to kitchen';
+    const btn = $('#placeBtn');
+    btn.disabled = !cart.length || blocked || (draft.kind === 'dine' && pickingTable);
+    btn.textContent = draft.kind === 'takeaway' ? `Place parcel order · ${money(t.total)}`
+      : pickingTable ? 'Choose your table first' : `Send to Table ${draft.table} · ${money(t.total)}`;
   }
 
-  $('#cartLines').addEventListener('click', e => {
+  $('#orderSheet').addEventListener('click', e => {
+    const seg = e.target.closest('.seg [data-kind]');
+    if (seg) {
+      draft.kind = seg.dataset.kind;
+      if (draft.kind === 'dine') {
+        if (!validTable(draft.table)) draft.table = qrTable && validTable(qrTable) ? qrTable : null;
+        pickingTable = !validTable(draft.table);
+      }
+      return renderOrder();
+    }
+    if (e.target.closest('#oChange')) { pickingTable = true; return renderOrder(); }
+    const t = e.target.closest('#oTables [data-t]');
+    if (t) { draft.table = +t.dataset.t; pickingTable = false; return renderOrder(); }
     const li = e.target.closest('.line');
     if (!li) return;
     const l = cart.find(x => x.key === li.dataset.key);
     if (e.target.closest('[data-inc]')) l.qty = Math.min(20, l.qty + 1);
     else if (e.target.closest('[data-dec]')) { l.qty -= 1; if (!l.qty) cart = cart.filter(x => x !== l); }
-    else if (e.target.closest('[data-edit]')) return openItem(l.id, l.key);
+    else if (e.target.closest('[data-edit]')) return openDish(l.id, l.key);
     else return;
-    saveCart(); renderCart(); renderInCart();
-    if (!cart.length) close();
+    cartChanged();
+    if (!cart.length) return close();
+    renderOrder();
   });
-
-  $('#cartOpen').addEventListener('click', () => { renderCart(); open('cartSheet'); });
+  $('#orderSheet').addEventListener('input', e => {
+    if (e.target.id === 'oName') { draft.name = e.target.value; e.target.closest('.field').classList.remove('bad'); }
+    if (e.target.id === 'oPhone') draft.phone = e.target.value;
+  });
+  $('#barBtn').addEventListener('click', openOrder);
 
   $('#placeBtn').addEventListener('click', async () => {
+    if (draft.kind === 'takeaway' && !(draft.name || '').trim()) {
+      $('#oName').closest('.field').classList.add('bad');
+      $('#oName').focus();
+      return toast('Please add a name for the parcel');
+    }
     const btn = $('#placeBtn');
-    const lines = cart.map(l => {
-      const r = resolve(l);
-      return { id: l.id, name: r.it.name, qty: l.qty, unit: r.unit, picks: r.picks, note: l.note };
-    });
+    const lines = cartLines().map(({ l, r }) => ({ id: l.id, name: r.it.name, qty: l.qty, unit: r.unit, picks: r.picks, note: l.note }));
+    const info = draft.kind === 'takeaway'
+      ? { kind: 'takeaway', name: draft.name.trim(), phone: (draft.phone || '').trim() }
+      : { kind: 'dine', table: draft.table };
     btn.disabled = true;
     btn.textContent = 'Sending…';
     let order;
     try {
-      order = await S.placeOrder(table, lines, $('#orderNote').value.trim());
+      order = await S.placeOrder(info, lines, $('#oNote').value.trim());
     } catch (e) {
       toast('Couldn’t send your order — check your connection and try again');
-      renderCart();
-      return;
+      return renderOrder();
     }
+    mode = info; saveMode(); renderFor();
     mine.push(order.id); saveMine();
     lastStatus[order.id] = 'new';
-    cart = []; saveCart(); $('#orderNote').value = '';
-    renderCart(); renderInCart();
+    cart = []; $('#oNote').value = '';
+    cartChanged();
     justPlaced = order.id;
     renderTrack();
     open('trackSheet');
   });
 
-  /* ---------- tracking ---------- */
-  const LABELS = { new: 'Sent', preparing: 'Cooking', ready: 'Ready', served: 'Served' };
-  function myOrders() {
-    return S.get().orders.filter(o => mine.includes(o.id) && o.table === table).sort((a, b) => b.created - a.created);
+  /* ============ tracking ============ */
+  const myOrders = () => S.get().orders.filter(o => mine.includes(o.id) && Date.now() - o.created < 864e5).sort((a, b) => b.created - a.created);
+  const LBL = {
+    dine: { new: 'Sent', preparing: 'Cooking', ready: 'Ready', served: 'Served' },
+    takeaway: { new: 'Sent', preparing: 'Packing', ready: 'Ready', served: 'Collected' }
+  };
+
+  function stateText(o) {
+    const eta = S.eta(o);
+    if (o.kind === 'takeaway') return {
+      new: ['Order received', `Usually ready in about ${eta} min`],
+      preparing: [`Ready in about ${eta} min`, 'Your parcel is being prepared'],
+      ready: ['Ready for pickup', `Show order #${o.no} at the counter`],
+      served: ['Collected', 'Thank you — enjoy your meal']
+    }[o.status];
+    return {
+      new: ['Sent to the kitchen', `Usually about ${eta} min`],
+      preparing: [`About ${eta} min`, 'The kitchen is preparing your food'],
+      ready: ['On its way', `A waiter is bringing it to Table ${o.table}`],
+      served: ['Served', 'Enjoy your meal']
+    }[o.status];
   }
 
   function renderTrack() {
     const orders = myOrders();
-    const body = $('#trackBody');
-    if (!orders.length) {
-      body.innerHTML = '<p class="hint">You haven’t ordered yet. Pick something from the menu and it will show up here.</p>';
-    } else {
-      body.innerHTML = (justPlaced ? `<div class="confirm"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h3>Order sent to the kitchen</h3><p>We’ll bring it to table ${table}. You can keep this page open to follow along.</p></div>` : '')
-        + orders.map(o => {
-          const i = S.STATUSES.indexOf(o.status);
-          const eta = S.eta(o);
-          const head = {
-            new: ['Waiting for the kitchen', `Usually about ${eta} min`],
-            preparing: [`About ${eta} min`, 'The kitchen is preparing your food'],
-            ready: ['Ready!', 'A waiter is bringing it to your table now'],
-            served: ['Enjoy your meal', 'Served at ' + S.clock(o.times.served || o.created)]
-          }[o.status];
-          return `<div class="tcard${o.id === justPlaced ? ' fresh' : ''}">
-            <div class="thead"><div><b>Order #${o.no}</b><small>Placed ${S.clock(o.created)} · ${S.ago(o.created)}</small></div><span class="st ${o.status}">${LABELS[o.status]}</span></div>
-            <p class="big-eta">${head[0]}<small>${head[1]}</small></p>
-            <div class="steps">${S.STATUSES.map((s, j) => `<i class="${j < i || o.status === 'served' ? 'done' : j === i ? (o.status === 'ready' ? 'done' : 'now') : ''}"></i>`).join('')}</div>
-            <div class="steps-lbl">${S.STATUSES.map((s, j) => `<span class="${j <= i ? 'on' : ''}">${LABELS[s]}</span>`).join('')}</div>
-            <ul class="titems">${o.lines.map(l => `<li><span>${l.qty} × ${esc(l.name)}${l.picks.length ? ' <small>(' + esc(l.picks.join(', ')) + ')</small>' : ''}</span><b>${money(l.unit * l.qty)}</b></li>`).join('')}</ul>
-          </div>`;
-        }).join('')
-        + `<div class="bill-total"><span>Running bill · table ${table}</span><span>${money(orders.reduce((a, o) => a + o.total, 0))}</span></div>`;
+    const fresh = orders.find(o => o.id === justPlaced);
+    let html = '';
+    if (fresh) {
+      html += `<div class="confirm"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h3>${fresh.kind === 'takeaway' ? 'Parcel order placed' : 'Order sent to the kitchen'}</h3>
+        <p>${fresh.kind === 'takeaway' ? `We’ll call <b>${esc(fresh.customer)}</b> when it’s ready at the counter.` : `We’ll bring it to <b>Table ${fresh.table}</b>.`} Keep this page open to follow along.</p></div>`;
     }
-    const billSent = S.get().calls.some(c => c.table === table && c.type === 'bill');
-    $('#billBtn').textContent = billSent ? 'Bill requested ✓' : 'Ask for the bill';
-    $('#billBtn').disabled = billSent || !orders.length;
+    if (!orders.length) html = '<p class="dest-pick">No orders yet. Pick something from the menu and it will show up here.</p>';
+    html += orders.map(o => {
+      const i = S.STATUSES.indexOf(o.status);
+      const [a, b] = stateText(o);
+      const lbl = LBL[o.kind];
+      return `<div class="tcard${o.id === justPlaced ? ' fresh' : ''}">
+        <div class="t-top"><span class="kind ${o.kind}">${o.kind === 'takeaway' ? 'Parcel' : 'Table ' + o.table}</span><span class="st ${o.status}">${lbl[o.status]}</span></div>
+        <div class="t-no"><b>#${o.no}</b><span>placed ${S.clock(o.created)}</span></div>
+        <p class="t-state">${a}<small>${b}</small></p>
+        <div class="steps">${S.STATUSES.map((s, j) => `<i class="${j < i || (j === i && (o.status === 'ready' || o.status === 'served')) ? 'done' : j === i ? 'now' : ''}"></i>`).join('')}</div>
+        <div class="steps-l">${S.STATUSES.map((s, j) => `<span class="${j <= i ? 'on' : ''}">${lbl[s]}</span>`).join('')}</div>
+        <ul class="t-items">${o.lines.map(l => `<li><span><b>${l.qty}×</b> ${esc(l.name)}</span><span>${money(l.unit * l.qty)}</span></li>`).join('')}</ul>
+      </div>`;
+    }).join('');
+    const dine = orders.filter(o => o.kind === 'dine' && mode && mode.kind === 'dine' && o.table === mode.table);
+    if (dine.length) html += `<div class="bill"><span>Table ${mode.table} running total</span><b>${money(dine.reduce((a, o) => a + o.total, 0))}</b></div>`;
+    $('#trackBody').innerHTML = html;
+
+    const showBill = !!dine.length;
+    $('#billBtn').hidden = !showBill;
+    if (showBill) {
+      const sent = S.get().calls.some(c => c.table === mode.table && c.type === 'bill');
+      $('#billBtn').textContent = sent ? 'Bill requested ✓' : 'Ask for the bill';
+      $('#billBtn').disabled = sent;
+    }
   }
 
   function renderOrdersBtn() {
     const orders = myOrders();
-    const active = orders.filter(o => o.status !== 'served');
     $('#ordersBtn').hidden = !orders.length;
-    const b = $('#ordersBadge');
-    b.textContent = active.length || '✓';
-    b.classList.toggle('ready', active.some(o => o.status === 'ready'));
+    const active = orders.filter(o => o.status !== 'served');
+    $('#ordersBadge').textContent = active.length || '✓';
+    $('#ordersBadge').classList.toggle('ready', active.some(o => o.status === 'ready'));
   }
 
-  $('#ordersBtn').addEventListener('click', () => { justPlaced = null; renderTrack(); open('trackSheet'); });
-  $('#moreBtn').addEventListener('click', () => { justPlaced = null; close(); });
-  $('#billBtn').addEventListener('click', () => {
-    S.call(table, 'bill').catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
-    toast('Bill requested — we’ll be right over');
-  });
-
-  /* notify when the kitchen moves an order along */
   function watchStatus() {
     myOrders().forEach(o => {
       const prev = lastStatus[o.id];
       if (prev && prev !== o.status) {
         if (o.status === 'preparing') toast(`The kitchen started order #${o.no}`);
-        if (o.status === 'ready') { toast(`Order #${o.no} is ready — coming to your table`); navigator.vibrate && navigator.vibrate([120, 60, 120]); }
+        if (o.status === 'ready') {
+          toast(o.kind === 'takeaway' ? `Order #${o.no} is ready — collect it at the counter` : `Order #${o.no} is ready — coming to your table`);
+          navigator.vibrate && navigator.vibrate([120, 60, 120]);
+        }
       }
       lastStatus[o.id] = o.status;
     });
   }
 
-  /* ---------- service ---------- */
-  const SVC_DONE = { waiter: 'A waiter is on the way', water: 'Coming right up', bill: 'We’ll bring the bill' };
-  function renderService() {
-    const calls = S.get().calls.filter(c => c.table === table);
-    document.querySelectorAll('[data-call]').forEach(b => {
-      const sent = calls.some(c => c.type === b.dataset.call);
-      b.classList.toggle('sent', sent);
-      const small = b.querySelector('small');
-      if (!small.dataset.orig) small.dataset.orig = small.innerHTML;
-      small.innerHTML = sent ? '✓ Sent · ' + SVC_DONE[b.dataset.call] : small.dataset.orig;
-    });
-  }
-  $('#serviceBtn').addEventListener('click', () => { renderService(); open('serviceSheet'); });
-  $('#svcList').addEventListener('click', e => {
-    const b = e.target.closest('[data-call]');
-    if (!b || b.classList.contains('sent')) return;
-    S.call(table, b.dataset.call).catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
-    toast(SVC_DONE[b.dataset.call]);
+  $('#ordersBtn').addEventListener('click', () => { justPlaced = null; renderTrack(); open('trackSheet'); });
+  $('#moreBtn').addEventListener('click', () => { justPlaced = null; close(); });
+  $('#billBtn').addEventListener('click', () => {
+    S.call(mode.table, 'bill').catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
+    toast('Bill requested — we’ll be right over');
   });
 
-  /* ---------- table ---------- */
-  function setTable(n) {
-    table = n;
-    const u = new URL(location.href);
-    u.searchParams.set('t', n);
-    history.replaceState(null, '', u);
-    $('#tNo').textContent = $('#tNo2').textContent = n;
-    document.querySelectorAll('.tn').forEach(el => { el.textContent = n; });
-    $('#picker').hidden = true;
-    loadCart();
-    lastStatus = {};
-    myOrders().forEach(o => { lastStatus[o.id] = o.status; });
-    renderAll();
+  /* ============ call staff ============ */
+  const DONE = { waiter: 'A waiter is on the way', water: 'Coming right up', bill: 'We’ll bring the bill' };
+  function renderHelp() {
+    const calls = S.get().calls.filter(c => mode && c.table === mode.table);
+    $$('#helpList [data-call]').forEach(b => {
+      const sent = calls.some(c => c.type === b.dataset.call);
+      const sm = b.querySelector('small');
+      if (!sm.dataset.orig) sm.dataset.orig = sm.textContent;
+      b.classList.toggle('sent', sent);
+      sm.textContent = sent ? '✓ Sent · ' + DONE[b.dataset.call] : sm.dataset.orig;
+    });
   }
-  function showPicker() {
-    const n = S.get().settings.tables;
-    $('#tables').innerHTML = Array.from({ length: n }, (_, i) => `<button class="${i + 1 === table ? 'cur' : ''}" data-t="${i + 1}">${i + 1}</button>`).join('');
-    $('#picker').hidden = false;
-  }
-  $('#tables').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) setTable(+b.dataset.t); });
-  $('#changeTable').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); showPicker(); });
-  $('#brandLink').addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#helpBtn').addEventListener('click', () => { renderHelp(); open('helpSheet'); });
+  $('#helpList').addEventListener('click', e => {
+    const b = e.target.closest('[data-call]');
+    if (!b || b.classList.contains('sent') || !mode || mode.kind !== 'dine') return;
+    S.call(mode.table, b.dataset.call).catch(() => toast('Couldn’t reach the staff — please wave to a waiter'));
+    toast(DONE[b.dataset.call]);
+  });
 
-  /* ---------- render ---------- */
-  function renderAll() {
+  /* ============ render ============ */
+  function renderAll(force) {
     const st = S.get();
-    $('#rName').textContent = st.settings.name;
+    $('#rName').textContent = $('#rName1').textContent = st.settings.name;
     document.title = 'Menu — ' + st.settings.name;
     const sig = JSON.stringify(st.overrides) + st.settings.currency;
-    if (sig !== menuSig) { menuSig = sig; renderMenu(); }
-    renderCart();
+    if (force || sig !== menuSig) { menuSig = sig; renderMenu(); }
+    renderBar();
     renderOrdersBtn();
     watchStatus();
     if (openSheet && openSheet.id === 'trackSheet') renderTrack();
-    if (openSheet && openSheet.id === 'serviceSheet') renderService();
+    if (openSheet && openSheet.id === 'helpSheet') renderHelp();
+    if (openSheet && openSheet.id === 'orderSheet') renderOrder();
   }
 
   const h = new Date().getHours();
   $('#hello').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 
-  S.on(renderAll);
-  setInterval(() => { if (openSheet && openSheet.id === 'trackSheet') renderTrack(); }, 20000);
-
-  function start() {
-    if (table >= 1 && table <= S.get().settings.tables) setTable(table);
-    else { table = NaN; renderAll(); showPicker(); }
+  function boot() {
+    $('#qrTable').textContent = qrTable;
+    S.on(() => renderAll());
+    myOrders().forEach(o => { lastStatus[o.id] = o.status; });
+    // came back to the page in this tab: keep going, unless a different table's QR was scanned
+    const valid = mode && (mode.kind === 'takeaway' ? !!mode.name : validTable(mode.table));
+    const sameQr = !qrTable || (mode && mode.kind === 'dine' && mode.table === qrTable) || (mode && mode.kind === 'takeaway');
+    if (valid && sameQr && !wantParcel) {
+      $('#start').classList.add('gone');
+      renderFor();
+      renderAll(true);
+      return;
+    }
+    mode = null;
+    renderAll(true);
+    if (wantParcel) { openStart('how'); step('parcel'); }
+    else openStart(qrTable && validTable(qrTable) ? 'qr' : 'how');
   }
-  // live mode: wait for the first sync so the table count and menu changes are known
-  if (S.live) S.ready.then(start, start); else start();
+  setInterval(() => { if (openSheet && openSheet.id === 'trackSheet') renderTrack(); }, 20000);
+  if (S.live) S.ready.then(boot, boot); else boot();
 })();
