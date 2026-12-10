@@ -30,7 +30,8 @@ Open `http://localhost:8000/menu.html?t=4` and `http://localhost:8000/kitchen.ht
 - Plain HTML, CSS and JavaScript: no build step and no framework.
 - `js/data.js` holds the menu (categories, dishes, option groups).
 - `js/store.js` holds all shared state. With `js/config.js` filled in, it uses Supabase: guests can only read; orders, status changes and settings go through database functions, and staff actions need a PIN (demo PIN: **1234**). Realtime pushes changes to every screen. Without a config it falls back to `localStorage` (demo mode).
-- Fonts: Cormorant Garamond and Manrope, bundled in `fonts/` (SIL Open Font License).
+- Type: Apple’s San Francisco (system font) on iPhone, iPad and Mac; Inter, bundled in `fonts/` (SIL Open Font License), everywhere else.
+- Light and dark themes: follows the phone’s setting, with a switch on every screen (`js/theme.js`). The choice is remembered.
 - QR codes are made in the browser by `js/vendor/qrcode.js` (MIT, Kazuhiko Arase).
 
 Photos: Unsplash.

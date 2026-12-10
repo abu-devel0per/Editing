@@ -159,13 +159,13 @@
   }
 
   function addBtn(it) {
-    if (it.soldOut) return '<span class="add" aria-hidden="true">SOLD OUT</span>';
+    if (it.soldOut) return '<span class="add" aria-hidden="true">Sold out</span>';
     const n = qtyOf(it.id);
-    if (!n) return '<span class="add" aria-hidden="true">ADD</span>';
+    if (!n) return '<span class="add" aria-hidden="true">Add</span>';
     if (!hasChoices(it) && simpleLine(it.id)) {
       return `<span class="add in"><span class="mini"><span data-d="-1" role="button" aria-label="One less ${esc(it.name)}">−</span><b>${n}</b><span data-d="1" role="button" aria-label="One more ${esc(it.name)}">+</span></span></span>`;
     }
-    return `<span class="add in" aria-hidden="true">${n} ADDED</span>`;
+    return `<span class="add in" aria-hidden="true">${n} added</span>`;
   }
 
   function row(it) {

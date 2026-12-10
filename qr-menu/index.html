@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e0d0b">
+<meta name="theme-color" content="#fbfbfd">
 <title>Hearth &amp; Fig — QR ordering for restaurants</title>
 <meta name="description" content="A QR menu and ordering web app for restaurants: dine-in and parcel orders, a live kitchen screen and an owner dashboard.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0d0b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-style='italic' text-anchor='middle' fill='%23d6b67e'%3EH%3C/text%3E%3C/svg%3E">
-<link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231d1d1f'/%3E%3Ctext x='32' y='43' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hub.css">
 </head>
-<body class="theme-dark">
+<body>
 <header class="hnav"><div class="wrap">
   <span class="hbrand"><span class="mono">H</span>Hearth &amp; Fig</span>
+  <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
   <a class="btn sm" href="menu.html?t=4">Try the menu</a>
 </div></header>
 
 <main>
   <section class="hhero wrap">
     <div class="hcopy">
-      <p class="eyebrow">QR ordering · for restaurants &amp; cafés</p>
-      <h1>Scan. Order.<br><em>Savour.</em></h1>
+      <p class="eyebrow">QR ordering for restaurants and cafés</p>
+      <h1>Scan. Order.<br><span class="grad">Savour.</span></h1>
       <p class="lead">Guests scan the code on their table — or at the counter for a parcel — and order from their phone. The kitchen sees it instantly. No app, no waiting for a waiter.</p>
       <div class="hctas">
         <a class="btn" href="menu.html?t=4">Order as table 4</a>
         <a class="btn ghost" href="menu.html?mode=parcel">Order a parcel</a>
       </div>
       <div class="links">
-        <a href="kitchen.html">Kitchen screen <span>→</span></a>
-        <a href="admin.html">Owner dashboard <span>→</span></a>
+        <a href="kitchen.html">Kitchen screen ›</a>
+        <a href="admin.html">Owner dashboard ›</a>
       </div>
       <p class="pinnote">Staff screens use the demo PIN <b>1234</b>.</p>
     </div>
@@ -45,18 +46,18 @@
 
   <section class="flow wrap">
     <p class="eyebrow">How it works</p>
-    <h2>Three taps from <em>hungry</em> to ordered</h2>
+    <h2>Three taps from hungry to ordered.</h2>
     <ol class="steps3">
-      <li><span>01</span><b>Scan &amp; confirm</b><p>The table number is set by the QR code and shown in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
-      <li><span>02</span><b>Choose dishes</b><p>A calm, photo-led menu. Options like doneness or sides are simple chips — the order can’t be sent until the kitchen has what it needs.</p></li>
-      <li><span>03</span><b>Follow it live</b><p>“Cooking”, “Ready”, “On its way” — or “Ready for pickup” for parcels. Call a waiter or ask for the bill with one tap.</p></li>
+      <li><span>1</span><b>Scan &amp; confirm</b><p>The table number is set by the QR code and shown in large type, so nobody orders for the wrong table. Parcel guests just add their name.</p></li>
+      <li><span>2</span><b>Choose dishes</b><p>A calm, photo-led menu. Options like doneness or sides are simple chips — the order can’t be sent until the kitchen has what it needs.</p></li>
+      <li><span>3</span><b>Follow it live</b><p>“Cooking”, “Ready”, “On its way” — or “Ready for pickup” for parcels. Call a waiter or ask for the bill with one tap.</p></li>
     </ol>
   </section>
 
   <section class="screens wrap">
-    <a class="scard" href="menu.html?t=4"><span class="eyebrow">For guests</span><h3>The menu</h3><p>Dine in or parcel, a clear “ordering for” bar that’s always visible, and live tracking.</p><span class="go">Open →</span></a>
-    <a class="scard" href="kitchen.html"><span class="eyebrow">For the kitchen</span><h3>Kitchen display</h3><p>Tickets arrive with a chime. Parcels are marked clearly. Timers turn red when an order runs late.</p><span class="go">Open →</span></a>
-    <a class="scard" href="admin.html"><span class="eyebrow">For the owner</span><h3>Dashboard</h3><p>Today’s sales, best sellers, live prices and sold-out dishes, and printable QR codes.</p><span class="go">Open →</span></a>
+    <a class="scard" href="menu.html?t=4"><span class="eyebrow">For guests</span><h3>The menu</h3><p>Dine in or parcel, a clear “ordering for” bar that’s always visible, and live tracking.</p><span class="go">Open ›</span></a>
+    <a class="scard" href="kitchen.html"><span class="eyebrow">For the kitchen</span><h3>Kitchen display</h3><p>Tickets arrive with a chime. Parcels are marked clearly. Timers turn red when an order runs late.</p><span class="go">Open ›</span></a>
+    <a class="scard" href="admin.html"><span class="eyebrow">For the owner</span><h3>Dashboard</h3><p>Today’s sales, best sellers, live prices and sold-out dishes, and printable QR codes.</p><span class="go">Open ›</span></a>
   </section>
 
   <section class="demo wrap">
