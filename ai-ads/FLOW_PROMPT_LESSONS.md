@@ -28,5 +28,5 @@ No text, no letters, no logos, no captions, no scene change.
 
 ## UGC-specific (LUMÉ)
 - Talking-head: start frame is the creator mid-sentence, phone at arm's length. Prompt "locked selfie framing, natural blinking, small head movements" and keep each line ≤ 4 s.
-- Lip sync from Flow is unreliable: generate silent B-roll-style talking motion, then add the voiceover and subtitles in the edit.
+- Lip sync is untested so far: put the exact spoken line in the prompt (she says: "…"), keep it under 4 s, and keep the Flow audio if it matches. If it doesn't, I replace it with an ElevenLabs voice and captions in the edit.
 - Product in hand: hold the jar still at chest height; no opening, twisting or squeezing (hands and packaging warp).
