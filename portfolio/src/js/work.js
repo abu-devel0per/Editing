@@ -1,8 +1,10 @@
 import '../css/main.css';
 import '../css/work.css';
+import '../css/agents.css';
 import { initCommon, setAccent, reduced, gsap } from './common.js';
 import { SERVICES } from './config.js';
 import { PAGES } from './projects.js';
+import { agentViz } from './agent-viz.js';
 
 const id = document.body.dataset.service;
 const page = PAGES[id];
@@ -26,7 +28,28 @@ const hues = { 'video-editing': ['#FF9A62,#C2410C', '#8B7CF6,#3B2C8F', '#2B2B30,
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const openIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const grid = document.querySelector('.grid');
-grid.innerHTML = page.projects.map((p, i) => {
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+if (!page.projects.length) {
+  fl.remove();
+  grid.outerHTML = '<div class="empty-state"><b>New work coming soon.</b>Fresh projects are on the way. Want yours to be one of them?</div>';
+} else if (page.layout === 'agents') {
+  grid.classList.add('agents');
+  if (page.flow) grid.insertAdjacentHTML('beforebegin', `<div class="flow" aria-label="How the agents work together">${page.flow.map((f, i) =>
+    `<div class="st${i === page.flow.length - 1 ? ' me' : ''}"><div class="k">0${i + 1} · ${f.k}</div><div class="ns">${f.n.map(n => `<span>${esc(n)}</span>`).join('')}</div></div>`).join('')}</div>
+    <p class="flow-note">Five agents, one shared CRM. Built for and running in my own freelance business.</p>`);
+  grid.innerHTML = page.projects.map(p => `<article class="agent" data-type="${p.type}">
+    <div class="viz-wrap"><span class="fmt">${p.format}</span>${agentViz(p.viz)}</div>
+    <div class="info">
+      <div class="meta"><span class="live">Live</span><span>${esc(p.cadence)}</span><span>${esc(p.type)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p class="role">${esc(p.role)}</p>
+      <p class="desc">${esc(p.desc)}</p>
+      <h4>Benefits</h4>
+      <ul class="ben">${p.benefits.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+      <h4>Tools connected</h4>
+      <div class="tools">${p.tools.map(([n, d]) => `<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join('')}</div>
+    </div></article>`).join('');
+} else grid.innerHTML = page.projects.map((p, i) => {
   // no thumb but a YouTube link? use YouTube's own thumbnail
   const ytId = typeof p.video === 'string' && (p.video.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || [])[1];
   const thumb = p.thumb || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '');
