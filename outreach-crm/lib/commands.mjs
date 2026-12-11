@@ -24,6 +24,7 @@ const H = {
   due    <agent>                     follow-ups due now
   tomessage <agent>                  LinkedIn leads who accepted and need their first DM
   accepted <id>                      mark a LinkedIn connection request as accepted
+  mapsdone [add "<category> | <region>"]   Maps search progress (used by scripts/maps-find.mjs next)
   claim  <id> <agent> [channel]      must pass before any first message
   lead   <id>                        lead card + last touches
   draft  <id> <agent> <channel> "<text>" [--kind first|followup|reply] [--variant v1] [--how connect|comment|message  (LinkedIn)]
@@ -49,6 +50,8 @@ const H = {
   queue: async () => { const q = lim(C.queue((await S.load()), pos[0])); out(q.length ? q.map(line).join('\n') : 'empty'); },
   accepted: async () => { const l = await S.tx((db) => C.accepted(db, pos[0], pos[1] || 'abu')); out(`OK ${l.id} connected`); },
   tomessage: async () => { const q = lim(C.toMessage(await S.load(), pos[0])); out(q.length ? q.map((l) => line(l) + ' | accepted, write first DM').join('\n') : 'none'); },
+  mapsdone: async () => { if (pos[0] === 'add') { await S.tx((db) => { const d = (db.mapsDone ||= []); if (!d.includes(pos[1])) d.push(pos[1]); if (d.length > 2000) d.splice(0, d.length - 2000); }); out('OK'); }
+    else { const d = (await S.load()).mapsDone || []; out(d.join('\n') || ''); } },
   due: async () => { const q = lim(C.due((await S.load()), pos[0])); out(q.length ? q.map((l) => line(l) + ` | touch#${l.touchCount + 1}`).join('\n') : 'none due'); },
   claim: async () => { const r = await S.tx((db) => C.claim(db, pos[0], pos[1], pos[2])); out(r.ok ? `OK ${r.lead.id} ${r.lead.channel}${r.note ? ' (' + r.note + ')' : ''}` : 'DENY ' + r.reason); },
   lead: async () => { const db = await S.load(); const l = C.getLead(db, pos[0]);

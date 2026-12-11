@@ -20,8 +20,7 @@ Already connected: the **Gmail connector** on your Claude account (abudigitalwor
 - **Recommended:** send cold email from a separate address on your own domain (for example `abu@yourstudio.com` on Google Workspace) and warm it up for 2 weeks. Cold email from your main Gmail can hurt its deliverability. Connect that account in Claude → Settings → Connectors → Gmail instead.
 
 ## 2. Google Maps: lead search (cloud)
-Already connected: **Firecrawl** (search, places data and website scraping). Nothing to do.
-Optional and better: a Google Maps Places API key (Google Cloud Console → enable "Places API (New)"). Give it to Claude when asked; it is stored as a network secret, never in the code.
+Already connected: **Firecrawl** (Google Maps search and website checks), nothing to do. The agent (`scripts/maps-find.mjs`) searches your regions × categories in turn (`config.json` → `regions`, `mapsCategories`), skips chains, weak and duplicate businesses, and checks the busiest ones' websites for email, WhatsApp, Instagram and gaps (no website, old or non-mobile site, no online booking). About 25 credits per 20 businesses. To focus on a city or category, just tell it in the CRM chat ("@maps only Dubai clinics this week").
 
 ## 3a. Instagram & Threads from your phone (free, works today)
 Meta has no free way for software to send cold DMs, and Instagram and Threads don't let any link pre-fill a message. So the agent **does everything except pressing send**:
