@@ -10,7 +10,13 @@ Five Claude Code agents find leads and contact them for Abu's four services (vid
                                              └→ Needs you (Abu) → back to the agent
 ```
 
-## Run it
+## Live CRM
+**https://abu-outreach-crm.vercel.app** (password-protected). It's hosted on Vercel with data in the Supabase project `outreach-crm`.
+- **Team chat:** a WhatsApp-style group with you and the 5 agents. "Everyone" gets a reply from all of them; a private thread gets a reply from that agent. The CRM Manager can update leads straight from chat ("mark Saffron Table won, $900"). Agents read your messages at the start of every shift and post alerts when they need you.
+- **Always-on:** the cloud shifts (CRM Manager every 4h, email outreach every 2h, Maps leads daily) run as Claude scheduled tasks. LinkedIn, Instagram and Threads run on your computer. See **ACCOUNT-ACCESS.md**.
+- Agents use the live CRM by setting `CRM_URL` and `CRM_AGENT_TOKEN`.
+
+## Run it locally
 
 ```bash
 cd outreach-crm
