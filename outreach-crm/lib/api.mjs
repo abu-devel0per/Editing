@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import * as C from './core.mjs';
 import * as S from './store.mjs';
+import * as M from './monitor.mjs';
 import { run } from './commands.mjs';
 import { buildDemo } from './seed.mjs';
 
@@ -32,10 +33,17 @@ const ROLE = {
 };
 const SERVICES = 'Abu sells: video editing, AI ads, websites & web apps, AI agents & automation. Targets: marketing agencies, creators and brands in the US, UK, UAE, other high-value English-speaking markets and Indian metros. Abu handles all pricing: any lead asking about price is handed to him.';
 
+const ctxMgr = (s, L, line) => `Totals: ${s.total} leads; stages ${JSON.stringify(s.byStage)}; channels ${JSON.stringify(Object.fromEntries(Object.entries(s.channels).map(([k, v]) => [k, `${v.replied}/${v.leads} replied`])))}; pipeline $${s.pipelineValue}; won $${s.wonValue}; ${s.dupBlocked} duplicates blocked; ${s.pendingDrafts} drafts pending.\nLeads (id|name|city|stage|channel|owner):\n${L.slice(-400).map(line).join('\n')}`;
 function context(db, agent) {
   const s = C.stats(db), L = db.leads.filter((l) => !l.mergedInto);
   const line = (l) => `${l.id}|${l.company || l.name}|${l.city}|${l.stage}|${l.channel || '-'}|${l.owner || '-'}${l.needsAbu ? '|NEEDS ABU: ' + l.needsAbu : ''}`;
-  if (agent === 'crm-manager') return `Totals: ${s.total} leads; stages ${JSON.stringify(s.byStage)}; channels ${JSON.stringify(Object.fromEntries(Object.entries(s.channels).map(([k, v]) => [k, `${v.replied}/${v.leads} replied`])))}; pipeline $${s.pipelineValue}; won $${s.wonValue}; ${s.dupBlocked} duplicates blocked; ${s.pendingDrafts} drafts pending.\nLeads (id|name|city|stage|channel|owner):\n${L.slice(-400).map(line).join('\n')}`;
+  if (agent === 'crm-manager') { const h = M.health(structuredClone(db)), a = M.analytics(db, 30);
+    const rates = (o) => Object.entries(o).slice(0, 6).map(([k, g]) => `${k} ${g.replyRate}% of ${g.contacted}`).join(', ') || 'no data';
+    const extra = `\nHEALTH ${h.score}/100. Agents: ${Object.entries(h.agents).map(([k, x]) => `${k} ${x.status} (last ${x.lastActiveAgo}, queue ${x.queue}, late follow-ups ${x.overdue}, sent 24h ${x.sent24}, found 24h ${x.found24})`).join('; ')}.
+Issues: ${h.issues.map((i) => `[${i.level}] ${i.text}`).join(' ') || 'none'}
+LAST 30 DAYS: funnel ${a.funnel.map(([k, v]) => k + ' ' + v).join(' > ')}; reply rate by channel: ${rates(a.byChannel)}; by service: ${rates(a.byService)}; by region: ${rates(a.byRegion)}; by message style: ${rates(a.byVariant)}; replies came after: ${JSON.stringify(a.replyAfter)}; median hours to reply ${a.medianHoursToReply ?? '-'}.
+Recommendations: ${a.recommendations.join(' ') || 'none'}`;
+    return ctxMgr(s, L, line) + extra; }
   const own = L.filter((l) => l.owner === agent || l.source === agent);
   const by = own.reduce((m, l) => ((m[l.stage] = (m[l.stage] || 0) + 1), m), {});
   const ev = db.events.filter((e) => e.agent === agent).slice(-6).map((e) => `${e.at.slice(0, 16)} ${e.text}`).join('\n');
@@ -68,6 +76,7 @@ DATA:\n${context(db, agent)}`;
   const history = (db.chat || []).slice(-14).map((m) => ({ role: m.from === agent ? 'assistant' : 'user', content: m.from === agent ? m.text : `${m.from === 'abu' ? 'Abu' : C.AGENTS[m.from]?.label || m.from}${m.to !== 'all' && m.to !== agent ? ' (to ' + m.to + ')' : ''}: ${m.text}` }));
   if (!history.length || history.at(-1).content.indexOf(msg.text) < 0) history.push({ role: 'user', content: 'Abu: ' + msg.text });
   let out = await ask(system, history);
+  if (out) out = out.replace(new RegExp('^\\s*(' + [agent, C.AGENTS[agent]?.label || agent].map((x) => x.replace(/\W+/g, '\\W*')).join('|') + ')\\s*:\\s*', 'i'), ''); // drop a leading "CRM Manager:"
   if (!out) return { text: isMgr ? 'Noted. I will apply this on my next run.' : 'Got it. I will follow this from my next run.', actions: [] };
   if (!isMgr) return { text: out, actions: [] };
   const j = parse(out); return j ? { text: j.reply || 'Done.', actions: Array.isArray(j.actions) ? j.actions : [] } : { text: out, actions: [] };
@@ -156,7 +165,7 @@ export async function handle(method, pathname, headers, body, query = '') {
       return json(200, { out: await run(body.argv || [], actor === 'abu' && !PASSWORD ? 'abu' : 'agent') });
     }
     if (actor !== 'abu') return json(401, { error: 'unauthorized' });
-    if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS }); }
+    if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS, health: M.health(structuredClone(db)), analytics: M.analytics(db, Number(new URLSearchParams(query || '').get('days')) || 30) }); }
     if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
     if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = await S.tx((db) => OPS[body.op](db, body));
       if (body.op === 'touch' && body.dir === 'in' && body.channel === 'linkedin') await S.tx((db) => C.accepted(db, body.id)); // a LinkedIn reply means they're connected

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import * as C from './core.mjs';
 import * as S from './store.mjs';
+import * as M from './monitor.mjs';
 
 export async function run(argv, actor) {
 const [cmd = 'help', ...rest] = argv; let OUT = [];
@@ -37,6 +38,8 @@ const H = {
   stage  <id> <stage> [--value 500] [--note "..."]     stages: ${C.STAGES.join(',')}
   note   <id> "<text>"   assign <id> <channel>   dnc <id> ["reason"]
   sweep                              close finished sequences, rotate cooled-down leads
+  health [--fix]                     agents running? backlog, sending and integrity problems (--fix repairs the safe ones)
+  analytics [--days 30]              funnel, reply rates by channel/service/region/message style, recommendations
   dedupe [--merge]                   full duplicate scan
   stats  [--days 30]   caps   report "<title>" --file report.md
   find   "<text>"                    search leads   list [--stage x] [--owner a] [--limit n]
@@ -89,6 +92,15 @@ const H = {
     out('stage ' + p(s.byStage)); out('service ' + p(s.byService)); out('source ' + p(s.bySource)); out('region ' + p(s.byRegion));
     Object.entries(s.channels).forEach(([c, v]) => out(`${c} leads ${v.leads} sent ${v.sent} replied ${v.replied} (${Math.round(v.rate * 100)}%) won ${v.won}`));
     const vs = Object.entries(s.variants); if (vs.length) out('variants ' + vs.map(([k, v]) => `${k}:${v.replied}/${v.sent}`).join(' ')); },
+  // CRM Manager: agent + CRM health. --fix applies the safe repairs (withdraw dead/duplicate drafts, fix owners, close stuck sequences).
+  health: async () => { const h = f.fix ? await S.tx((db) => M.health(db, { fix: true })) : M.health(await S.load());
+    const ag = Object.entries(h.agents).map(([a, x]) => `${x.status === 'ok' ? '✓' : '!'} ${a.padEnd(17)} ${x.status.padEnd(9)} last ${x.lastActiveAgo.padEnd(9)} queue ${x.queue} · late follow-ups ${x.overdue} · drafts waiting ${x.pending} · sent 24h ${x.sent24} · found 24h ${x.found24}`).join('\n');
+    out(`health score ${h.score}/100\n\nAGENTS\n${ag}\n\nISSUES\n${h.issues.map((i) => `${i.level.toUpperCase().padEnd(5)} [${i.area}] ${i.text}${i.ids.length ? ' → ' + i.ids.join(' ') : ''}`).join('\n') || 'none'}${h.fixed.length ? '\n\nFIXED\n' + h.fixed.join('\n') : ''}`); },
+  analytics: async () => { const a = M.analytics(await S.load(), Number(f.days || 30));
+    const tbl = (o, n = 8) => Object.entries(o).slice(0, n).map(([k, g]) => `  ${String(k).slice(0, 26).padEnd(26)} ${String(g.contacted).padStart(4)} contacted · ${String(g.replyRate).padStart(3)}% replied · ${g.positiveRate}% positive · ${g.won} won${g.value ? ' $' + g.value : ''}`).join('\n') || '  (no data yet)';
+    out(`LAST ${a.days} DAYS\nfunnel: ${a.funnel.map(([k, v]) => k + ' ' + v).join(' → ')}\nmedian time to reply: ${a.medianHoursToReply ?? '-'}h · replies came after: ${Object.entries(a.replyAfter).map(([k, v]) => k + ' ' + v).join(', ') || '-'}\nopen pipeline $${a.pipeline.open} · won $${a.pipeline.won}\n`
+      + `\nBY CHANNEL\n${tbl(a.byChannel)}\nBY SERVICE\n${tbl(a.byService)}\nBY REGION\n${tbl(a.byRegion)}\nBY MESSAGE STYLE\n${tbl(a.byVariant)}\nBY FINDER\n${tbl(a.bySource)}`
+      + `\n\nLAST 7 DAYS found/sent/replies: ${a.daily.slice(-7).map((d) => d.day.slice(5) + ' ' + d.found + '/' + d.sent + '/' + d.replies).join(' · ')}\n\nRECOMMENDATIONS\n${a.recommendations.map((r) => '- ' + r).join('\n') || '- none yet'}`); },
   caps: async () => { const db = await S.load(); const u = C.usage(db); out(C.CHANNELS.map((c) => `${c} ${u[c]}/${C.CONFIG.dailyCaps[c]}`).join(' | ')); },
   report: async () => { const r = await S.tx((db) => C.addReport(db, pos[0], f.file ? fs.readFileSync(f.file, 'utf8') : pos[1])); out('SAVED ' + r.id); },
   find: async () => { const q = pos.join(' ').toLowerCase(); const r = (await S.load()).leads.filter((l) => JSON.stringify([l.name, l.company, l.ids, l.city]).toLowerCase().includes(q)); out(r.length ? lim(r).map(line).join('\n') : 'no match'); },

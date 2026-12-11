@@ -288,7 +288,8 @@ export function assignChannel(db, id, ch, why = 'manual override') {
   assign(db, l, ch, why); if (l.stage === 'no_response') l.stage = 'new'; return l;
 }
 function suppress(db, l) { db.suppress = [...new Set([...(db.suppress || []), ...keysOf(l)])]; }
-export function dnc(db, id, reason = 'requested') { const l = getLead(db, id); l.dnc = true; l.stage = 'lost'; l.nextDue = null; suppress(db, l); event(db, 'dnc', l.id, 'crm-manager', reason); return l; }
+export function dnc(db, id, reason = 'requested') { const l = getLead(db, id); l.dnc = true; l.stage = 'lost'; l.nextDue = null; l.needsAbu = null; suppress(db, l);
+  db.drafts.filter((d) => d.leadId === l.id && ['pending', 'approved'].includes(d.status)).forEach((d) => { d.status = 'rejected'; d.decidedAt = now(); d.error = 'do not contact'; }); event(db, 'dnc', l.id, 'crm-manager', reason); return l; }
 export function note(db, id, text, agent = 'abu') { const l = getLead(db, id); l.notes = (l.notes ? l.notes + '\n' : '') + `[${agent}] ${text}`; l.updatedAt = now(); event(db, 'note', l.id, agent, text.slice(0, 90)); return l; }
 
 // Full-table duplicate scan (catches dupes that slipped in before identities were known)

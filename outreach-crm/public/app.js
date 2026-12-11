@@ -14,6 +14,7 @@ const P = {
   pipeline: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/>',
   agents: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>',
   activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  analytics: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/>',
   reports: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -28,7 +29,7 @@ const CH = { linkedin: ['LinkedIn', '--li'], instagram: ['Instagram', '--ig'], e
 const SV = { editing: ['Video editing', '--editing'], 'ai-ads': ['AI ads', '--ai-ads'], websites: ['Websites & apps', '--websites'], automation: ['AI agents & automation', '--automation'] };
 const ST = { new: ['New', '#8a8a98'], contacted: ['Contacted', '#4D8DFF'], replied: ['Replied', '#a78bfa'], interested: ['Interested', '#e0a63a'], call: ['Call booked', '#2fb5c9'], proposal: ['Proposal', '#f0812a'], won: ['Won', '#3fbf7f'], lost: ['Lost', '#e5534b'], no_response: ['No response', '#6c6c78'], nurture: ['Nurture', '#6c6c78'] };
 const AG = { 'crm-manager': ['overview', 'Owns the CRM: dedup, channel decisions, rotation, analysis and briefs.'], 'linkedin-outreach': ['linkedin', 'Finds decision-makers, connects, messages, follows up and handles first replies.'], 'maps-leads': ['pin', 'Mines Google Maps in your regions; enriches email, WhatsApp, Instagram from websites.'], 'maps-outreach': ['send', 'Contacts Maps leads by email, WhatsApp or Instagram, with follow-ups.'], 'social-outreach': ['instagram', 'Finds creators and brands on Instagram & Threads; DMs and follows up.'] };
-const NAV = [['overview', 'Overview'], ['chat', 'Team chat'], ['inbox', 'Needs you'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['agents', 'Agents'], ['activity', 'Activity'], ['reports', 'Briefs']];
+const NAV = [['overview', 'Overview'], ['chat', 'Team chat'], ['inbox', 'Needs you'], ['leads', 'Leads'], ['pipeline', 'Pipeline'], ['agents', 'Agents'], ['analytics', 'Analytics'], ['activity', 'Activity'], ['reports', 'Briefs']];
 const money = (n) => '$' + Number(n || 0).toLocaleString();
 const pct = (n) => Math.round(n * 100) + '%';
 const rel = (iso) => { if (!iso) return '—'; const s = (Date.now() - Date.parse(iso)) / 1e3; if (s < 0) return 'upcoming'; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago'; };
@@ -52,7 +53,7 @@ function render() {
     NAV.map(([k, t]) => `<a class="nav ${view === k ? 'on' : ''}" href="#${k}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}${k === 'chat' && unreadN() ? `<span class="badge">${unreadN()}</span>` : ''}</a>`).join('') +
     `<div class="foot"><b><span class="pulse"></span>Agents synced</b>${D.events.length ? 'Last update ' + rel(D.events.at(-1).at) : 'No activity yet'}<br>${s.dupBlocked} duplicate contacts prevented${D.config && location.hostname !== 'localhost' ? '<br><a href="#" id="logout" class="dim">Sign out</a>' : ''}</div>`;
   if ($('#logout')) $('#logout').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout'); location.reload(); };
-  const T = [['overview', 'Home'], ['chat', 'Chat'], ['inbox', 'Needs you'], ['leads', 'Leads']], more = ['pipeline', 'agents', 'activity', 'reports'], dark = document.documentElement.dataset.theme !== 'light';
+  const T = [['overview', 'Home'], ['chat', 'Chat'], ['inbox', 'Needs you'], ['leads', 'Leads']], more = ['pipeline', 'analytics', 'agents', 'activity', 'reports'], dark = document.documentElement.dataset.theme !== 'light';
   $('#tabbar').innerHTML = T.map(([k, t]) => `<a href="#${k}" class="${view === k ? 'on' : ''}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}${k === 'chat' && unreadN() ? `<span class="badge">${unreadN()}</span>` : ''}</a>`).join('') +
     `<button id="moreBtn" class="${more.includes(view) ? 'on' : ''}">${I('more')}<span>More</span></button>`;
   $('#sheet').innerHTML = '<div class="grab"></div>' + more.map((k) => `<a href="#${k}">${I(k)}${NAV.find((n) => n[0] === k)[1]}</a>`).join('') +
@@ -142,17 +143,46 @@ const V = {
   },
   agents() {
     const today = new Date().toISOString().slice(0, 10);
-    return `<div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Agents draft · email & LinkedIn send · you tap Send for Instagram & Threads</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
+    return `${healthCard()}<div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Agents draft · email sends itself · you tap Send for WhatsApp, Instagram, Threads & LinkedIn</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
     <div class="grid g3">${Object.entries(D.agents).map(([k, a]) => { const own = D.live.filter((l) => l.owner === k), found = D.live.filter((l) => l.source === k).length;
       const sent = D.touches.filter((t) => t.agent === k && t.dir === 'out').length, sentToday = D.touches.filter((t) => t.agent === k && t.dir === 'out' && t.at.startsWith(today)).length;
       const replies = own.filter((l) => l.repliedOn).length, last = D.events.filter((e) => e.agent === k).at(-1);
       const st = k === 'crm-manager' ? [[D.stats.dupBlocked, 'dupes blocked'], [D.events.filter((e) => e.kind === 'assign').length, 'channel calls'], [D.reports.length, 'briefs']]
         : k === 'maps-leads' ? [[found, 'leads found'], [D.live.filter((l) => l.source === k && l.ids.email).length, 'with email'], [D.live.filter((l) => l.source === k && l.ids.phone).length, 'with phone']]
         : [[own.length, 'leads owned'], [sent, `sent · ${sentToday} today`], [own.length ? pct(replies / Math.max(1, own.filter((l) => l.channelsTried.length).length)) : '—', 'reply rate']];
-      return `<div class="card agent"><div class="hd"><div class="ai">${I(AG[k][0])}</div><div><b>${a.label}</b><div class="small dim"><span class="pulse"></span>${last ? 'Active ' + rel(last.at) : 'Idle'}</div></div></div><p>${AG[k][1]}</p>
+      return `<div class="card agent"><div class="hd"><div class="ai">${I(AG[k][0])}</div><div><b>${a.label}</b><div class="small dim">${agentStatus(k)}</div></div></div><p>${AG[k][1]}</p>
         <div class="stats">${st.map(([v, t]) => `<div><b class="num">${v}</b><span>${t}</span></div>`).join('')}</div>
         <div class="f" style="display:flex;gap:10px;flex-wrap:wrap">${a.channels.length ? a.channels.map((c) => chan(c)).join('') : '<span class="small dim">Finds leads only, never messages</span>'}</div>
         <div class="small dim">${last ? esc(last.text) : ''}</div></div>`; }).join('')}</div>`;
+  },
+  analytics() {
+    const A = D.analytics, H = D.health, f0 = A.funnel[0][1] || 1;
+    const rows = (o, color) => { const e = Object.entries(o).filter(([k]) => k !== 'unknown').slice(0, 8);
+      return e.length ? `<div class="bars rates">${e.map(([k, g]) => barRow(color === 'ch' ? chan(k) : color === 'sv' && SV[k] ? svc(k) : esc(k), g.replyRate, 100, `${g.replyRate}% <span class="dim">· ${g.contacted}</span>`, color === 'ch' && CH[k] ? `var(${CH[k][1]})` : color === 'sv' && SV[k] ? `var(${SV[k][1]})` : 'var(--acc)',
+        `${k}: ${g.replied} replied of ${g.contacted} contacted · ${g.positiveRate}% positive · ${g.won} won${g.value ? ' · ' + money(g.value) : ''}`)).join('')}</div>` : '<div class="dim small">No messages sent in this period yet.</div>'; };
+    const mx = Math.max(1, ...A.daily.map((d) => Math.max(d.found, d.sent)));
+    return `<div class="grid g5">
+      ${kpi('Contacted', A.funnel[1][1], `of ${A.funnel[0][1]} leads found (${A.days}d)`)}
+      ${kpi('Reply rate', A.funnel[1][1] ? pct(A.funnel[2][1] / A.funnel[1][1]) : '—', `${A.funnel[2][1]} replied`)}
+      ${kpi('Positive', A.funnel[1][1] ? pct(A.funnel[3][1] / A.funnel[1][1]) : '—', 'interested or further')}
+      ${kpi('Time to reply', A.medianHoursToReply == null ? '—' : A.medianHoursToReply < 48 ? A.medianHoursToReply + 'h' : Math.round(A.medianHoursToReply / 24) + 'd', 'median, after first message')}
+      ${kpi('Won', money(A.pipeline.won), `open pipeline ${money(A.pipeline.open)}`)}
+    </div>
+    ${A.recommendations.length ? `<div class="card"><h3>${I('spark', 'var(--acc)')}What the data says</h3><ul class="small" style="margin:0;padding-left:18px;line-height:1.7">${A.recommendations.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
+    <div class="grid g2">
+      <div class="card"><h3>Funnel<span class="sub">Leads found in the last ${A.days} days</span></h3><div class="bars funnel">${A.funnel.map(([n, v], i) => barRow(n[0].toUpperCase() + n.slice(1), v, f0, v + (i ? ` <span class="dim">${pct(v / f0)}</span>` : ''), null, `${n}: ${v}`)).join('')}</div></div>
+      <div class="card"><h3>Last 14 days<span class="sub">found · sent · replies</span></h3><div class="spark14">${A.daily.map((d) => `<div class="d" data-tip="${d.day}: ${d.found} found, ${d.sent} sent, ${d.replies} replies"><i style="height:${(d.found / mx) * 100}%;background:var(--tx3)"></i><i style="height:${(d.sent / mx) * 100}%;background:var(--acc)"></i><i style="height:${(d.replies / mx) * 100}%;background:var(--good)"></i></div>`).join('')}</div>
+        <div class="small dim" style="margin-top:10px">Replies came after: ${Object.entries(A.replyAfter).map(([k, v]) => `${k} <b>${v}</b>`).join(' · ') || '—'}</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Reply rate by channel<span class="sub">first message in the period</span></h3>${rows(A.byChannel, 'ch')}</div>
+      <div class="card"><h3>Reply rate by service</h3>${rows(A.byService, 'sv')}</div>
+      <div class="card"><h3>Reply rate by region</h3>${rows(A.byRegion)}</div>
+      <div class="card"><h3>Reply rate by message style</h3>${rows(A.byVariant)}</div>
+      <div class="card"><h3>Reply rate by lead finder</h3>${rows(Object.fromEntries(Object.entries(A.bySource).map(([k, g]) => [D.agents[k]?.label || k, g])))}</div>
+      <div class="card"><h3>CRM health<span class="sub"><a href="#agents">Agents</a></span></h3><div class="num" style="font-size:34px;font-weight:700;letter-spacing:-.03em">${H.score}<span class="dim" style="font-size:16px">/100</span></div><div class="small muted">${H.issues.filter((i) => i.level !== 'info').length} problem(s) · checked ${rel(H.at)}</div></div>
+    </div>
+    <p class="small dim">Rates are per lead: replied ÷ leads whose first message went out in the period. Trust a rate once it has about ${D.config.learnFromReplies?.minSends || 20} leads behind it.</p>`;
   },
   activity() {
     const kinds = [['', 'All'], ['conflict', 'Conflicts & dedup'], ['sent', 'Sent'], ['reply', 'Replies'], ['stage', 'Stage changes'], ['handoff', 'Handoffs']];
@@ -204,6 +234,13 @@ function link(l, c, text = '', how) {
   return { email: i.email && `mailto:${i.email}?subject=${encodeURIComponent('Quick idea for ' + nm(l))}&body=${t}`, whatsapp: i.phone && `https://wa.me/${i.phone.replace(/\D/g, '')}${t ? '?text=' + t : ''}`,
     instagram: igH(i.instagram) && `https://ig.me/m/${igH(i.instagram)}`, threads: igH(i.threads || i.instagram) && `https://www.threads.com/@${igH(i.threads || i.instagram)}`, linkedin: i.linkedin, website: i.website && (i.website.startsWith('http') ? i.website : 'https://' + i.website) }[c];
 }
+function agentStatus(k) { const h = D.health.agents[k]; if (!h) return '';
+  const c = h.status === 'ok' ? 'var(--good)' : h.status === 'late' ? 'var(--warn)' : 'var(--bad)';
+  return `<span class="pill" style="--c:${c}">${h.status === 'ok' ? 'Running' : h.status === 'late' ? 'Late' : 'Not running'}</span> last active ${h.lastActiveAgo} · every ${h.everyHours}h`; }
+function healthCard() { const H = D.health, col = { error: 'var(--bad)', warn: 'var(--warn)', info: 'var(--tx3)' };
+  return `<div class="card"><h3>${I('agents')}System health<span class="sub">checked ${rel(H.at)}</span></h3>
+  <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><span class="num" style="font-size:34px;font-weight:700;letter-spacing:-.03em;color:${H.score >= 85 ? 'var(--good)' : H.score >= 60 ? 'var(--warn)' : 'var(--bad)'}">${H.score}</span><span class="dim">/100</span></div>
+  ${H.issues.length ? `<div class="list">${H.issues.map((i) => `<div class="row" style="align-items:flex-start"><span style="width:8px;height:8px;border-radius:50%;background:${col[i.level]};margin-top:7px;flex:none"></span><div class="grow small">${esc(i.text)}${i.ids.length ? `<div class="dim" style="margin-top:3px">${i.ids.map((id) => D.byId[id] ? `<a data-lead="${id}" style="cursor:pointer">${esc(nm(D.byId[id]))}</a>` : id).join(', ')}</div>` : ''}</div></div>`).join('')}</div>` : '<div class="small muted">Everything looks right: agents running, nothing stuck, nothing double-booked.</div>'}</div>`; }
 function draftCard(d) { const l = D.byId[d.leadId];
   return `<div class="card dcard" data-draft="${d.id}"><div class="hd">${av(l)}<div class="grow" style="flex:1"><b data-lead="${l.id}" style="cursor:pointer">${esc(nm(l))}</b><div class="small dim">${esc(D.agents[d.agent]?.label)} · ${d.kind} message${d.variant ? ' · ' + esc(d.variant) : ''}</div></div>${chan(d.channel)}</div>
   ${l.insight ? `<div class="small muted">${I('spark', 'var(--acc)').replace('<svg', '<svg width="13" height="13"')} ${esc(l.insight)}</div>` : ''}
