@@ -295,13 +295,14 @@ $('#openPal').onclick = palOpen;
 $('#palIn').oninput = () => { palIdx = 0; palRender(); };
 $('#pal').onclick = (e) => e.target.id === 'pal' && $('#pal').classList.remove('on');
 addEventListener('keydown', (e) => {
+  if (!$('#pal')) return;
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); palOpen(); }
   if (e.key === 'Escape') { $('#pal').classList.remove('on'); closeDrawer(); }
-  if ($('#pal').classList.contains('on')) { if (e.key === 'ArrowDown') { palIdx++; palRender(); } if (e.key === 'ArrowUp') { palIdx = Math.max(0, palIdx - 1); palRender(); } if (e.key === 'Enter') palGo(palIdx); }
+  if ($('#pal')?.classList.contains('on')) { if (e.key === 'ArrowDown') { palIdx++; palRender(); } if (e.key === 'ArrowUp') { palIdx = Math.max(0, palIdx - 1); palRender(); } if (e.key === 'Enter') palGo(palIdx); }
 });
 $('#scrim').onclick = () => { closeSheet(); closeDrawer(); };
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('crm-theme', t); render(); };
 $('#sweep').onclick = () => op({ op: 'sweep' }).then((r) => r && toast(r.length ? r.length + ' leads updated by sweep' : 'Sweep: nothing to do'));
 addEventListener('hashchange', () => { view = location.hash.slice(1) || 'overview'; closeDrawer(); render(); scrollTo(0, 0); });
 load().catch(() => ($('#page').innerHTML = '<div class="card empty">Can’t reach the CRM server. Start it with <code>node server.mjs</code>.</div>'));
-setInterval(() => { if (!document.hidden && !$('#pal').classList.contains('on') && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT' && !sending) load(); }, view === 'chat' ? 8000 : 15000);
+setInterval(() => { if (!document.hidden && $('#pal') && !$('#pal').classList.contains('on') && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT' && !sending) load(); }, view === 'chat' ? 8000 : 15000);
