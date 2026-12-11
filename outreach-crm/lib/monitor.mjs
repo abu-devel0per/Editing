@@ -5,7 +5,8 @@ import { CONFIG, AGENTS, CHANNELS, usage } from './core.mjs';
 const H = 3600e3, DAY = 24 * H;
 const now = () => new Date().toISOString();
 // How often each agent is meant to run (hours). An agent is "late" after 2× this without a run summary.
-export const CADENCE = { 'crm-manager': 3, 'maps-leads': 24, 'maps-outreach': 1, 'social-outreach': 1, 'linkedin-outreach': 1 };
+// Hours between scheduled runs. LinkedIn and Instagram & Threads run 5 times in Abu's day (8:00–20:00 IST), so up to a 12h night gap: counted as 7h, late after 14h.
+export const CADENCE = { 'crm-manager': 3, 'maps-leads': 24, 'maps-outreach': 2, 'social-outreach': 7, 'linkedin-outreach': 7 };
 const ownerOf = (ch, l) => ch === 'linkedin' ? 'linkedin-outreach' : ch === 'email' || ch === 'whatsapp' ? 'maps-outreach' : l.source === 'maps-leads' ? 'maps-outreach' : 'social-outreach';
 const ago = (iso) => { if (!iso) return 'never'; const m = Math.round((Date.now() - Date.parse(iso)) / 60e3); return m < 60 ? `${m}m ago` : m < 2880 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
