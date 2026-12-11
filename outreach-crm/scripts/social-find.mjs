@@ -49,7 +49,7 @@ function emit(c) {
   const ids = { ig: c.handle, threads: c.platform === 'threads' ? c.handle : undefined };
   const st = crmCheck(ids); const status = st.split(' ')[0];
   console.log(`${status.padEnd(10)} @${c.handle} · ${c.platform}${c.ageDays != null ? ` · ${c.ageDays}d` : ''}${c.likes != null ? ` · ♥${c.likes}` : ''}${c.extra ? ' · ' + c.extra : ''} · "${clip(c.text)}" · ${c.url}${status === 'DUP' ? '  [' + st.slice(4, 60) + ']' : ''}`);
-  if (status === 'NEW') found.push({ type: 'creator', name: c.name || c.handle, services: c.service ? [c.service] : [], ids: { instagram: c.handle, ...(c.platform === 'threads' ? { threads: c.handle } : {}) }, ...(c.platform === 'threads' ? { channel: 'threads' } : {}),
+  if (status === 'NEW') found.push({ type: 'creator', name: c.name || c.handle, services: c.service ? [c.service] : [], ids: { instagram: c.handle, ...(c.platform === 'threads' ? { threads: c.handle } : {}) },
     insight: c.insight || `${c.platform === 'threads' ? 'Posted on Threads' : 'Instagram post'} ${c.ageDays ?? '?'}d ago: "${clip(c.text, 160)}"`, signal: c.url });
 }
 function owner(o) { const u = o?.owner || o?.user || o?.node?.owner || {}; return { handle: u.username, name: u.full_name || u.fullName }; }

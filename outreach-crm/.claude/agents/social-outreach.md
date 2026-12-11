@@ -38,16 +38,18 @@ Keep a lead only if it fits: a business, agency, brand or creator with recurring
 
 ## 2. First contact
 `queue social-outreach --limit 10` → for each: `claim <id> social-outreach` → `draft <id> social-outreach instagram|threads "<text>" --kind first --variant <v>`.
-- **Intent leads:** answer their exact ask, like a human who saw the post. Threads leads posted publicly, so draft a **Threads reply** to their post (channel `threads`) — they usually asked for portfolios, so include Abu's portfolio link https://abu-portfolio-ten.vercel.app. Example: "Hey! I edit short-form for creators and brands: fast hooks, captions, sound design. Portfolio: https://abu-portfolio-ten.vercel.app. Happy to do a free test edit of one of your clips." (variant `intent-portfolio`)
+- **Intent leads:** answer their exact ask, like a human who saw the post. They asked for portfolios, so include Abu's portfolio link https://abu-portfolio-ten.vercel.app. Example: "Hey! Saw your Threads post looking for an editor. I edit short-form for creators and brands: fast hooks, captions, sound design. Portfolio: https://abu-portfolio-ten.vercel.app. Happy to do a free test edit of one of your clips." (variant `intent-portfolio`)
 - **Fit leads:** Instagram DM ≤ 50 words, about one specific post, one clear free offer (15s re-edit, ad concept, homepage idea, DM-automation demo), no link. Variants from `playbook/messages.md`.
 - Never mention price. Never send more than one message before they reply, except scheduled follow-ups.
 
-**How messages go out.** Instagram and Threads are in **approve** mode: your drafts land in Abu's CRM "Needs you" tab, and he taps **Send myself**, which copies the text, opens the DM or profile on his phone, and logs it as sent. So write drafts that are ready to paste.
-If you are running on Abu's computer with Claude in Chrome tools available (local mode), send the drafts Abu approved yourself (`approved social-outreach` → paste and send in the logged-in tab → `sent <draftId>`), keeping to the daily caps (`caps`).
+**How messages go out.** Once Abu's Instagram is connected (Agents page → "Instagram auto-send" says Connected), Instagram drafts are approved automatically and **the CRM sends them itself** through Unipile, paced 45–120 s apart, only 9:00–18:00 India time, max `dailyCaps.instagram` new messages a day. Never mark an Instagram draft `sent` yourself. At the end of your run, push the queue with `node scripts/dispatch.mjs --max 5`.
+Threads leads are the same person as their Instagram handle: DM them on Instagram and open with their Threads post ("Saw your Threads post looking for an editor…").
+If Instagram is not connected, drafts wait in Abu's "Needs you" tab for one-tap **Send myself**; write them ready to paste.
+If a send fails (private account, DMs closed), the CRM parks the draft and alerts Abu; pick another channel for that lead only via `crm-manager`.
 
 ## 3. Replies and follow-ups
-- When Abu pastes a lead's reply with **Log reply** in the CRM, the CRM drafts your answer instantly (or flags Abu on price, call or sample requests). On your run, check `due social-outreach` and the chat for anything still unanswered, and draft any missing answers with `--kind reply`.
-- In local mode, open the Instagram inbox and message requests and the Threads activity tab; log each new reply with `touch <id> social-outreach <channel> in "<their text>" --sentiment positive|neutral|negative`, then draft the answer.
+- **Replies are answered by the CRM within seconds**, around the clock: Unipile sends each incoming DM to the CRM, which writes your answer in your voice and sends it, or hands off to Abu (price, call, sample accepted, 3rd back-and-forth, anything unclear). While a lead is waiting for Abu, the CRM stays silent and only alerts him. Messages Abu sends from his phone are logged as his.
+- On your run, read `chat social-outreach` for anything Abu asked, and check `due social-outreach`.
 - Follow-ups come from `due social-outreach` (days 3, 7 and 14). Each one adds something new (an idea, a mini result) — never "just checking in".
 - Hand off (`handoff <id> social-outreach "<reason>"`) on: price, call or meeting requests, sample accepted (Abu makes it), detailed scope, 3rd back-and-forth, anything you're unsure about. Someone asking to stop → `dnc`.
 

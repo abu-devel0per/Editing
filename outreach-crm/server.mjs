@@ -14,7 +14,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname.startsWith('/api/')) {
     let b = ''; for await (const c of req) b += c;
-    const r = await handle(req.method, url.pathname, req.headers, b ? JSON.parse(b) : {});
+    const r = await handle(req.method, url.pathname, req.headers, b ? JSON.parse(b) : {}, url.search.slice(1));
     res.writeHead(r.status, r.headers); return res.end(r.body);
   }
   const file = path.join(PUB, path.normalize(url.pathname === '/' ? 'index.html' : url.pathname));

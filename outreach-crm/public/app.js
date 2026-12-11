@@ -140,7 +140,8 @@ const V = {
   },
   agents() {
     const today = new Date().toISOString().slice(0, 10);
-    return `<div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Outreach agents draft & send</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
+    return `<div class="card conn"><div class="hd"><div class="ai">${I('instagram')}</div><div style="flex:1"><b>Instagram auto-send</b><div class="small dim" id="connBody">${igState || 'Tap Check to test the connection.'}</div></div><button class="btn sm" id="connBtn">Check</button></div></div>
+    <div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Outreach agents draft & send</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
     <div class="grid g3">${Object.entries(D.agents).map(([k, a]) => { const own = D.live.filter((l) => l.owner === k), found = D.live.filter((l) => l.source === k).length;
       const sent = D.touches.filter((t) => t.agent === k && t.dir === 'out').length, sentToday = D.touches.filter((t) => t.agent === k && t.dir === 'out' && t.at.startsWith(today)).length;
       const replies = own.filter((l) => l.repliedOn).length, last = D.events.filter((e) => e.agent === k).at(-1);
@@ -245,6 +246,12 @@ function drawer(id, keepScroll) {
   $('#dncBtn').onclick = () => confirm(`Never contact ${nm(l)} again, on any platform?`) && op({ op: 'dnc', id }, 'Suppressed on every channel');
   bindCommon(el);
 }
+let igState = '';
+document.addEventListener('click', async (e) => { if (!e.target.closest('#connBtn')) return; $('#connBody').textContent = 'Checking…';
+  const r = await fetch('/api/op', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'instagram' }) }).then((x) => x.json()).catch(() => ({}));
+  const x = r.result || {}; igState = !r.ok ? 'Error: ' + (r.error || 'no response') : !x.connected ? (x.help || 'Unipile is set up, but no Instagram account is connected yet. Connect it in the Unipile dashboard.')
+    : `Connected as ${x.account.name}${x.account.status ? ' (' + x.account.status + ')' : ''}. Replies arrive instantly; first messages go out paced, inside your send window.`;
+  $('#connBody').textContent = igState; });
 function closeSheet() { $('#sheet').classList.remove('on'); if (!openId) $('#scrim').classList.remove('on'); }
 function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 

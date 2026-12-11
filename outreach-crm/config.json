@@ -8,13 +8,13 @@
   "sendMode": {
     "email": "auto",
     "linkedin": "auto",
-    "instagram": "approve",
+    "instagram": "auto",
     "threads": "approve",
     "whatsapp": "manual"
   },
   "dailyCaps": {
     "linkedin": 25,
-    "instagram": 25,
+    "instagram": 15,
     "threads": 20,
     "email": 40,
     "whatsapp": 15

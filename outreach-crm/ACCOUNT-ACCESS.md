@@ -30,7 +30,17 @@ Meta has no API for cold DMs, so the cloud agent **finds leads and writes the me
 
 About 5 seconds per message, and your account only ever sends what you chose to send.
 
-## 3b. LinkedIn, Instagram and Threads on autopilot (your computer)
+## 3b. Instagram on full autopilot from your phone (Unipile)
+No computer needed. The agent sends first messages and follow-ups, and the CRM answers replies within seconds.
+1. Sign up at **unipile.com** (7-day free trial, then about $55/month for up to 10 accounts, so LinkedIn and WhatsApp can be added on the same plan later).
+2. In the Unipile dashboard: **Accounts → Connect account → Instagram**, and log in with your Instagram (approve the login on your phone if Instagram asks).
+3. In the dashboard, copy your **DSN** (looks like `api8.unipile.com:13851`) and create an **API key** (Access tokens).
+4. In **Vercel → abu-outreach-crm → Settings → Environment Variables**, add `UNIPILE_DSN` and `UNIPILE_API_KEY` (Production). Tell Claude, which redeploys.
+5. Open the CRM → **Agents** → **Instagram auto-send** → **Check**. It should say "Connected", which also switches on instant replies.
+
+Safety: Instagram doesn't officially allow automated DMs, so the CRM sends like a careful human: max 15 new messages a day (raise by 5 a week if all is well), 45–120 seconds apart, only 9:00–18:00 your time, personalised text, and never to anyone already contacted on another platform. If Instagram ever shows a warning, set `dailyCaps.instagram` lower and tell Claude.
+
+## 3c. LinkedIn, Instagram and Threads with your own browser (Mac/Windows only)
 LinkedIn and Meta offer **no API for sending cold messages**. Agents act through your own logged-in browser at human speed, which is the safest legitimate option.
 
 1. Install the **Claude desktop app** (Mac/Windows) and sign in with this Claude account.

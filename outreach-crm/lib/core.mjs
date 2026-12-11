@@ -198,11 +198,14 @@ export function sweep(db) {
 }
 
 // ---------- drafts (approval queue) ----------
+// Instagram can only send by itself once Abu's account is connected through Unipile; until then drafts wait for approval.
+export const isLive = (ch) => ch !== 'instagram' || !!(process.env.UNIPILE_DSN && process.env.UNIPILE_API_KEY);
+export const sendModeOf = (ch) => { const m = CONFIG.sendMode[ch] || 'approve'; return m === 'auto' && !isLive(ch) ? 'approve' : m; };
 export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
   const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
   if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
   if (l.channel && ch !== l.channel && agent !== 'seed') throw new Error(`${l.id} is locked to ${l.channel}; draft there, or ask crm-manager to reassign`);
-  const mode = CONFIG.sendMode[ch] || 'approve';
+  const mode = sendModeOf(ch);
   const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
   db.drafts.push(d);
   event(db, 'draft', l.id, agent, `${kind} draft for ${ch} (${d.status})`);
