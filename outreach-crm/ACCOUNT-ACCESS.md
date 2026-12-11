@@ -1,13 +1,14 @@
 # Giving the agents access to your accounts and keeping them always on
 
-There are two kinds of agents, and they run in different places:
+All agents run in the cloud on a schedule; no computer needed. Email goes out by itself. For Instagram, Threads, LinkedIn and WhatsApp the agents do everything except press send: you tap **Send** in the CRM on your phone, paste, done.
 
-| Runs in the cloud on a schedule (no computer needed) | Runs on your computer (needs your logged-in browser) |
-|---|---|
-| **CRM Manager**: every 3 hours | **LinkedIn Outreach**: hourly, 9:00–21:00 |
-| **Google Maps Leads**: daily | **Instagram & Threads, sending and inbox** (optional, see 3b) |
-| **Instagram & Threads, finding leads and drafting** | |
-| **Maps Outreach (email part)**: hourly: sends, follows up and **answers email replies** | **Maps Outreach (Instagram/WhatsApp part)**: with the social agent |
+| Agent | Runs | Who presses send |
+|---|---|---|
+| **CRM Manager** | every 3 hours | nothing to send |
+| **Google Maps Leads** | daily | nothing to send |
+| **Maps Outreach** | hourly | email: automatic · Instagram/WhatsApp: you |
+| **Instagram & Threads** | hourly | you (one tap + paste) |
+| **LinkedIn** | hourly | you (one tap + paste) |
 
 The team chat in the CRM is always online. Agents reply there instantly, and the CRM Manager can change leads from the chat. The outreach work itself happens in the scheduled shifts, so a lead's reply is answered within about an hour.
 
@@ -25,30 +26,20 @@ Optional and better: a Google Maps Places API key (Google Cloud Console → enab
 ## 3a. Instagram & Threads from your phone (free, works today)
 Meta has no free way for software to send cold DMs, and Instagram and Threads don't let any link pre-fill a message. So the agent **does everything except pressing send**:
 1. The agent searches Threads and Instagram with Firecrawl (`scripts/social-find.mjs`, key saved as a network secret for `api.firecrawl.dev`). It looks first for people publicly asking for editing, ads, websites or automation, studies their work, and writes a personal message.
-2. The message appears in the CRM under **Needs you → Ready to send**. Tap **Send on Instagram** or **Send on Threads**: the message is copied and that person's chat opens in the app. Long-press the message box, **Paste**, **Send**. The CRM logs it and schedules the follow-ups.
-3. When someone replies, open their lead in the CRM, paste their message, and tap **Log reply**. The agent writes your answer within seconds and it appears in Ready to send, the same way. If they ask about price, a call or a free sample, it flags you instead.
+2. The message appears in the CRM under **Needs you → To send**. Tap **Send on Instagram** or **Send on Threads**: the message is copied and that person's chat opens in the app. Long-press the message box, **Paste**, **Send**. The CRM logs it and schedules the follow-ups.
+3. When someone replies, open their lead in the CRM, paste their message, and tap **Log reply**. The agent writes your answer within seconds and it appears in To send, the same way. If they ask about price, a call or a free sample, it flags you instead.
 
 About 5 seconds per message, costs nothing, and your account only ever sends what you chose to send, so it carries no ban risk.
 
-## 3b. LinkedIn, Instagram and Threads with your own browser (Mac/Windows only)
-LinkedIn and Meta offer **no API for sending cold messages**. Agents act through your own logged-in browser at human speed, which is the safest legitimate option.
+## 3b. LinkedIn from your phone (free, works today)
+LinkedIn has no free API for messages, and you can only message people you're connected to. So the agent works in steps and you tap each one:
+1. The agent finds people posting on LinkedIn that they need an editor, ads, a website or automation (`scripts/linkedin-find.mjs`, Firecrawl, about 1 credit per search) and studies their post and company.
+2. **Connect:** in **Needs you → To send**, tap **Connect on LinkedIn**. The note is copied and their profile opens. Tap **Connect → Add a note → paste → Send**. (Free accounts get only a few notes a month; when LinkedIn doesn't offer a note, just tap Send.)
+3. For very fresh posts there is also **Comment on their post**: tap, paste, post. A helpful public answer gets noticed.
+4. **They accepted:** when LinkedIn tells you, open **Needs you → Requests** and tap **They accepted**. The agent writes the first message straight away; tap **Message on LinkedIn**, paste, send. Follow-ups come 3, 7 and 14 days later the same way.
+5. **Replies:** open the lead, paste their reply, tap **Log reply**. The answer is drafted within seconds, or you're flagged for price, calls and samples.
 
-1. Install the **Claude desktop app** (Mac/Windows) and sign in with this Claude account.
-2. Install the **Claude in Chrome** extension. In Chrome, log in to LinkedIn, Instagram and Threads, and leave those tabs logged in.
-3. Install Node 22+ and get the code: `git clone https://github.com/abu-devel0per/Editing && cd Editing/outreach-crm`
-4. Create `outreach-crm/.env.local` (never commit it) with:
-   ```
-   CRM_URL=https://abu-outreach-crm-themessmate.vercel.app
-   CRM_AGENT_TOKEN=<the agent token from Vercel → abu-outreach-crm → Settings → Environment Variables>
-   ```
-   and load it before runs (`set -a; . ./.env.local; set +a`), or add both to your shell profile.
-5. In the Claude desktop app, open **Claude Code** with the `outreach-crm` folder and create **scheduled tasks**:
-   - "Every hour 9:00–21:00: `/agent-shift linkedin-outreach`"
-   - "Every hour 9:00–21:00: `/agent-shift social-outreach`"
-   - "Every 2 hours 9:00–21:00: `/agent-shift maps-outreach`" (for its Instagram and WhatsApp leads)
-   Keep the computer awake and Chrome open while they run.
-
-Safety limits are already set in `config.json` (`dailyCaps`): LinkedIn 25/day, Instagram 25, Threads 20, email 40, WhatsApp 15. Raise them slowly, about +5 a week, only if the accounts look healthy.
+Keep it to about 20 connection requests a day (`dailyCaps.linkedin`), well under LinkedIn's weekly limit. Your account only does what you tap, so there's no automation risk.
 
 ## 4. WhatsApp
 - **Default (safe):** agents write the WhatsApp message and you tap **Send myself** in *Needs you*, which opens WhatsApp with the message ready. Cold messages to numbers taken from Maps break WhatsApp's rules if automated and get numbers banned.

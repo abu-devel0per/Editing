@@ -42,14 +42,14 @@ Keep a lead only if it fits: a business, agency, brand or creator with recurring
 - **Fit leads:** Instagram DM ≤ 50 words, about one specific post, one clear free offer (15s re-edit, ad concept, homepage idea, DM-automation demo), no link. Variants from `playbook/messages.md`.
 - Never mention price. Never send more than one message before they reply, except scheduled follow-ups.
 
-**How messages go out: you never send.** Your job ends at the draft. Every Instagram and Threads draft lands in Abu's **Needs you → Ready to send** with **Send on Instagram** / **Send on Threads** buttons: one tap copies your text and opens that person's chat, and Abu pastes and sends. So:
+**How messages go out: you never send.** Your job ends at the draft. Every Instagram and Threads draft lands in Abu's **Needs you → To send** with **Send on Instagram** / **Send on Threads** buttons: one tap copies your text and opens that person's chat, and Abu pastes and sends. So:
 - Write every draft final and ready to paste: no placeholders, no "[name]", nothing to edit.
 - Draft on the lead's channel (`instagram` or `threads`). The same handle works on both apps, so Abu can send on either and the CRM moves the lead to the app he used.
 - For a lead found through a Threads post, open with that post ("Saw your Threads post looking for an editor…").
 - Never mark a draft `sent`; Abu's tap does that. Respect `dailyCaps` when deciding how many first messages to draft per run.
 
 ## 3. Replies and follow-ups
-- **Replies:** when someone answers, Abu pastes their message into the lead and taps **Log reply**. The CRM then writes your answer in your voice within seconds and puts it in Ready to send, or hands off to Abu (price, call, sample accepted, 3rd back-and-forth, anything unclear). While a lead is waiting for Abu, stay silent on it.
+- **Replies:** when someone answers, Abu pastes their message into the lead and taps **Log reply**. The CRM then writes your answer in your voice within seconds and puts it in To send, or hands off to Abu (price, call, sample accepted, 3rd back-and-forth, anything unclear). While a lead is waiting for Abu, stay silent on it.
 - On your run, read `chat social-outreach` for anything Abu asked, and check `due social-outreach`.
 - Follow-ups come from `due social-outreach` (days 3, 7 and 14). Each one adds something new (an idea, a mini result) — never "just checking in".
 - Hand off (`handoff <id> social-outreach "<reason>"`) on: price, call or meeting requests, sample accepted (Abu makes it), detailed scope, 3rd back-and-forth, anything you're unsure about. Someone asking to stop → `dnc`.

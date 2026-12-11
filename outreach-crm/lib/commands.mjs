@@ -22,9 +22,11 @@ const H = {
   add    '<json>' | --file leads.json   (json: {name,company,role,type:local|b2b|creator,category,city,country,region,services[],fit:0-100,insight,ids:{email,phone,whatsapp,instagram,threads,linkedin,website,mapsPlaceId}})
   queue  <agent> [--limit 15]        first-contact work queue
   due    <agent>                     follow-ups due now
+  tomessage <agent>                  LinkedIn leads who accepted and need their first DM
+  accepted <id>                      mark a LinkedIn connection request as accepted
   claim  <id> <agent> [channel]      must pass before any first message
   lead   <id>                        lead card + last touches
-  draft  <id> <agent> <channel> "<text>" [--kind first|followup|reply] [--variant v1]
+  draft  <id> <agent> <channel> "<text>" [--kind first|followup|reply] [--variant v1] [--how connect|comment|message  (LinkedIn)]
   approved <agent>                   drafts approved by Abu, ready to send
   sent   <draftId>                   mark a draft as sent (logs the touch)
   touch  <id> <agent> <channel> out|in "<text>" [--sentiment pos|neu|neg|stop]
@@ -45,16 +47,18 @@ const H = {
       out(r.status === 'added' ? `ADDED ${r.lead.id} ${r.lead.company || r.lead.name} → ${r.lead.channel || 'no channel'} (${r.lead.owner || '-'})`
         : r.status === 'merged' ? `DUP→MERGED ${r.lead.id} on ${r.on}${r.added.length ? ' +' + r.added.join(',') : ''} (owner ${r.lead.owner || '-'})` : `SUPPRESSED ${it.company || it.name}`); })); },
   queue: async () => { const q = lim(C.queue((await S.load()), pos[0])); out(q.length ? q.map(line).join('\n') : 'empty'); },
+  accepted: async () => { const l = await S.tx((db) => C.accepted(db, pos[0], pos[1] || 'abu')); out(`OK ${l.id} connected`); },
+  tomessage: async () => { const q = lim(C.toMessage(await S.load(), pos[0])); out(q.length ? q.map((l) => line(l) + ' | accepted, write first DM').join('\n') : 'none'); },
   due: async () => { const q = lim(C.due((await S.load()), pos[0])); out(q.length ? q.map((l) => line(l) + ` | touch#${l.touchCount + 1}`).join('\n') : 'none due'); },
   claim: async () => { const r = await S.tx((db) => C.claim(db, pos[0], pos[1], pos[2])); out(r.ok ? `OK ${r.lead.id} ${r.lead.channel}${r.note ? ' (' + r.note + ')' : ''}` : 'DENY ' + r.reason); },
   lead: async () => { const db = await S.load(); const l = C.getLead(db, pos[0]);
     out(line(l)); out('ids ' + JSON.stringify(l.ids)); if (l.insight) out('insight ' + l.insight); if (l.notes) out('notes ' + l.notes.replace(/\n/g, ' / '));
     db.touches.filter((t) => t.leadId === l.id).slice(-Number(f.limit || 5)).forEach((t) => out(`${t.at.slice(0, 10)} ${t.dir === 'out' ? '→' : '←'} ${t.channel} ${t.kind}: ${t.text}`)); },
-  draft: async () => { const d = await S.tx((db) => C.addDraft(db, pos[0], pos[1], pos[2], pos[3], f.kind, f.variant)); out(`${d.id} ${d.status}`); },
+  draft: async () => { const d = await S.tx((db) => C.addDraft(db, pos[0], pos[1], pos[2], pos[3], f.kind, f.variant, f.how)); out(`${d.id} ${d.status}`); },
   approved: async () => { const db = await S.load(); const a = db.drafts.filter((d) => d.status === 'approved' && (!pos[0] || d.agent === pos[0]));
     out(a.length ? a.map((d) => { const l = C.getLead(db, d.leadId); return `${d.id} | ${l.id} ${l.company || l.name} | ${d.channel} → ${l.ids[d.channel === 'whatsapp' ? 'phone' : d.channel] || ''} | ${d.text}`; }).join('\n') : 'none'); },
   sent: async () => { const d = await S.tx((db) => C.setDraft(db, pos[0], 'sent')); out(`SENT ${d.id} ${d.leadId}`); },
-  touch: async () => { const t = await S.tx((db) => C.touch(db, pos[0], pos[1], pos[2], pos[3], pos[4], { sentiment: f.sentiment, kind: f.kind, variant: f.variant })); out(`${t.id} logged`); },
+  touch: async () => { const t = await S.tx((db) => C.touch(db, pos[0], pos[1], pos[2], pos[3], pos[4], { sentiment: f.sentiment, kind: f.kind, variant: f.variant, how: f.how })); out(`${t.id} logged`); },
   handoff: async () => { await S.tx((db) => C.handoff(db, pos[0], pos[2], pos[1])); out('FLAGGED'); },
   stage: async () => { const l = await S.tx((db) => C.setStage(db, pos[0], pos[1], { value: f.value, note: f.note, agent: f.agent || 'abu' })); out(line(l)); },
   note: async () => { await S.tx((db) => C.note(db, pos[0], pos[1], f.agent || 'abu')); out('OK'); },

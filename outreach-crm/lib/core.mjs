@@ -148,20 +148,36 @@ export function claim(db, id, agent, ch) {
 }
 
 // ---------- touches & cadence ----------
+// LinkedIn steps. connect: request with a note (free accounts: max 200 characters). comment: public comment on their post.
+// message: a DM, only possible once they accepted. Only messages count toward the follow-up cadence.
+export const LI_HOW = ['connect', 'comment', 'message'], PRE_CONNECT = ['connect', 'comment'];
+export function accepted(db, id, agent = 'abu') {
+  const l = getLead(db, id); if (l.liConnectedAt) return l;
+  l.liConnectedAt = now(); l.sequenceEndsAt = null; l.updatedAt = l.liConnectedAt;
+  event(db, 'accepted', l.id, agent, 'accepted the LinkedIn connection request'); return l;
+}
+// Connected on LinkedIn but no message sent or drafted yet: the agent writes the first DM.
+export const toMessage = (db, agent) => db.leads.filter((l) => l.owner === agent && l.liConnectedAt && !l.dnc && !l.needsAbu && !l.mergedInto
+  && !db.touches.some((t) => t.leadId === l.id && t.dir === 'out' && t.channel === 'linkedin' && t.how === 'message' && t.at >= l.liConnectedAt)
+  && !db.drafts.some((d) => d.leadId === l.id && d.channel === 'linkedin' && d.how === 'message' && ['pending', 'approved'].includes(d.status)));
 export function touch(db, id, agent, ch, dir, text, extra = {}) {
   const l = getLead(db, id);
   if (dir === 'out' && l.owner && l.owner !== agent && agent !== 'abu') throw new Error(`${l.id} is owned by ${l.owner}`);
-  const t = { id: nextId(db, 'T'), leadId: l.id, agent, channel: ch, dir, kind: extra.kind || (dir === 'in' ? 'reply' : l.touchCount ? 'followup' : 'first'), text, variant: extra.variant || null, sentiment: extra.sentiment || null, at: now() };
+  const t = { id: nextId(db, 'T'), leadId: l.id, agent, channel: ch, dir, kind: extra.kind || (dir === 'in' ? 'reply' : l.touchCount ? 'followup' : 'first'), text, variant: extra.variant || null, sentiment: extra.sentiment || null, how: extra.how || null, at: now() };
   db.touches.push(t);
   l.lastTouchAt = t.at; l.updatedAt = t.at;
   if (dir === 'out') {
     if (!l.channelsTried.includes(ch)) l.channelsTried.push(ch);
-    const outs = db.touches.filter((x) => x.leadId === l.id && x.dir === 'out' && x.channel === ch).length;
-    l.touchCount = outs;
     if (l.stage === 'new' || l.stage === 'no_response' || l.stage === 'nurture') l.stage = 'contacted';
-    const gap = CONFIG.cadenceDays[outs - 1];
-    l.nextDue = l.stage === 'contacted' && gap ? new Date(Date.now() + gap * DAY).toISOString() : null;
-    if (l.stage === 'contacted' && !gap) l.sequenceEndsAt = new Date(Date.now() + 4 * DAY).toISOString();
+    if (PRE_CONNECT.includes(t.how)) { // LinkedIn: can't message until they accept, so no follow-ups yet; give up after 14 days
+      l.liRequestedAt ||= t.at; l.nextDue = null; if (!l.liConnectedAt) l.sequenceEndsAt = new Date(Date.now() + 14 * DAY).toISOString();
+    } else {
+      const outs = db.touches.filter((x) => x.leadId === l.id && x.dir === 'out' && x.channel === ch && !PRE_CONNECT.includes(x.how)).length;
+      l.touchCount = outs; l.sequenceEndsAt = null;
+      const gap = CONFIG.cadenceDays[outs - 1];
+      l.nextDue = l.stage === 'contacted' && gap ? new Date(Date.now() + gap * DAY).toISOString() : null;
+      if (l.stage === 'contacted' && !gap) l.sequenceEndsAt = new Date(Date.now() + 4 * DAY).toISOString();
+    }
   } else {
     l.repliedOn = ch; l.nextDue = null; l.sequenceEndsAt = null;
     if (['new', 'contacted', 'no_response', 'nurture'].includes(l.stage)) l.stage = 'replied';
@@ -200,12 +216,18 @@ export function sweep(db) {
 // ---------- drafts (approval queue) ----------
 // Instagram and Threads are 'manual': the agent drafts, Abu taps Send in the CRM (copies the text and opens the chat).
 export const sendModeOf = (ch) => CONFIG.sendMode[ch] || 'approve';
-export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
+export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null, how = null) {
   const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
   if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
   if (l.channel && ch !== l.channel && agent !== 'seed') throw new Error(`${l.id} is locked to ${l.channel}; draft there, or ask crm-manager to reassign`);
+  if (ch === 'linkedin') {
+    how ||= l.liConnectedAt ? 'message' : 'connect';
+    if (!LI_HOW.includes(how)) throw new Error('--how must be connect, comment or message');
+    if (how === 'connect' && text.length > 200) throw new Error(`connection note is ${text.length} characters; LinkedIn allows 200 on free accounts`);
+    if (how === 'comment' && !/linkedin\.com\/(posts|feed)\//.test(l.signal || '')) throw new Error('comment needs the lead\'s LinkedIn post URL in signal');
+  } else how = null;
   const mode = sendModeOf(ch);
-  const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
+  const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, how, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
   db.drafts.push(d);
   event(db, 'draft', l.id, agent, `${kind} draft for ${ch} (${d.status})`);
   return d;
@@ -213,11 +235,12 @@ export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null
 // via: Abu may send an Instagram draft on Threads or the reverse (same handle); the lead then stays on that app.
 export function setDraft(db, did, status, text, via) {
   const d = db.drafts.find((x) => x.id === did.toUpperCase()); if (!d) throw new Error('no draft ' + did);
+  if (d.status === 'sent' && status === 'sent') throw new Error(`${d.id} was already sent`);
   if (text) d.text = text;
   const social = ['instagram', 'threads'];
   if (status === 'sent' && via && via !== d.channel && social.includes(via) && social.includes(d.channel)) { const l = getLead(db, d.leadId); d.channel = via; l.channel = via; if (via === 'threads' && !l.ids.threads) l.ids.threads = l.ids.instagram; }
   d.status = status; d.decidedAt = now();
-  if (status === 'sent') { touch(db, d.leadId, d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant }); }
+  if (status === 'sent') { touch(db, d.leadId, d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant, how: d.how }); }
   return d;
 }
 

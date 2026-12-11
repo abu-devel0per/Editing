@@ -43,7 +43,7 @@ let room = 'all', sending = false; const unreadN = () => (D?.chat || []).filter(
 let D = null, view = (location.hash.slice(1) || 'overview').split('/')[0], openId = null, F = { q: '', stage: '', service: '', channel: '', owner: '', sort: 'fit', dir: -1 }, inboxTab = 'drafts', actFilter = '';
 
 async function load() { const r = await fetch('/api/db'); if (r.status === 401) return login(); D = await r.json(); D.byId = Object.fromEntries(D.leads.map((l) => [l.id, l])); D.live = D.leads.filter((l) => !l.mergedInto); render(); }
-async function op(o, msg) { const r = await fetch('/api/op', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then((x) => x.json()); if (!r.ok) return toast(r.error); const n = r.next; if (n && !n.action) msg = 'Reply logged'; if (n?.action) msg = n.action === 'stop' ? 'They asked to stop · suppressed everywhere' : n.action === 'handoff' ? 'Needs you: ' + (n.reason || 'reply') + (n.draft ? ' · holding reply drafted' : '') : 'Answer drafted · check Needs you'; if (msg) toast(msg); await load(); return r.result; }
+async function op(o, msg) { const r = await fetch('/api/op', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then((x) => x.json()); if (!r.ok) return toast(r.error); const n = r.next; if (n && !n.action) msg = 'Reply logged'; if (n?.action) msg = n.action === 'stop' ? 'They asked to stop · suppressed everywhere' : n.action === 'handoff' ? 'Needs you: ' + (n.reason || 'reply') + (n.draft ? ' · holding reply drafted' : '') : o.op === 'accepted' ? 'First message ready in Needs you' : 'Answer drafted · check Needs you'; if (msg) toast(msg); await load(); return r.result; }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 
 function render() {
@@ -109,9 +109,11 @@ const V = {
   },
   inbox() {
     const drafts = D.drafts.filter((d) => d.status === 'pending' || d.status === 'approved'), flagged = D.live.filter((l) => l.needsAbu);
+    const waiting = D.live.filter((l) => l.channel === 'linkedin' && l.liRequestedAt && !l.liConnectedAt && !l.dnc && l.stage === 'contacted');
     const tab = (k, t, n) => `<button class="${inboxTab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
-    return `<div class="tabs">${tab('drafts', 'Ready to send', D.drafts.filter((d) => d.status === 'pending').length)}${tab('handoffs', 'Conversations for you', flagged.length)}</div>` +
-      (inboxTab === 'drafts' ? `<p class="muted small">Tap <b>Send</b>: the message is copied and the chat opens. Long-press the message box, paste, send. Instagram and Threads don't let any link fill the text in for you, so it's one paste.</p><div class="grid g2">${drafts.map(draftCard).join('') || '<div class="card empty">No messages waiting. Agents put each one they write here, ready to send.</div>'}</div>`
+    return `<div class="tabs">${tab('drafts', 'To send', D.drafts.filter((d) => d.status === 'pending').length)}${tab('handoffs', 'For you', flagged.length)}${waiting.length ? tab('linkedin', 'Requests', 0) : ''}</div>` +
+      (inboxTab === 'linkedin' ? `<p class="muted small">Requests you sent that haven't been accepted yet. When LinkedIn tells you someone accepted, tap <b>They accepted</b>: the agent writes the first message straight away. Requests nobody accepts close by themselves after 14 days.</p><div class="grid g2">${waiting.map(waitCard).join('') || '<div class="card empty">No open requests.</div>'}</div>`
+      : inboxTab === 'drafts' ? `<p class="muted small">Tap <b>Send</b>: the message is copied and the chat opens. Long-press the message box, paste, send. Instagram, Threads and LinkedIn don't let any link fill the text in for you, so it's one paste.</p><div class="grid g2">${drafts.map(draftCard).join('') || '<div class="card empty">No messages waiting. Agents put each one they write here, ready to send.</div>'}</div>`
         : `<div class="grid g2">${flagged.map(handCard).join('') || '<div class="card empty">Nothing needs you right now.</div>'}</div>`);
   },
   leads() {
@@ -196,18 +198,30 @@ function md(t) { return esc(t).split(/\n\n+/).map((b) => /^\s*- /m.test(b) ? '<u
 // Handle from "@name", "name" or a profile URL on instagram.com / threads.com.
 const igH = (v) => (v || '').trim().replace(/^https?:\/\/(www\.)?(instagram|threads)\.(com|net)\/@?/i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
 const SOCIAL = ['instagram', 'threads'];
-function link(l, c, text = '') {
+function link(l, c, text = '', how) {
   const i = l.ids, t = encodeURIComponent(text);
+  if (c === 'linkedin' && how === 'comment' && /linkedin\.com\//.test(l.signal || '')) return l.signal;
   return { email: i.email && `mailto:${i.email}?subject=${encodeURIComponent('Quick idea for ' + nm(l))}&body=${t}`, whatsapp: i.phone && `https://wa.me/${i.phone.replace(/\D/g, '')}${t ? '?text=' + t : ''}`,
     instagram: igH(i.instagram) && `https://ig.me/m/${igH(i.instagram)}`, threads: igH(i.threads || i.instagram) && `https://www.threads.com/@${igH(i.threads || i.instagram)}`, linkedin: i.linkedin, website: i.website && (i.website.startsWith('http') ? i.website : 'https://' + i.website) }[c];
 }
 function draftCard(d) { const l = D.byId[d.leadId];
   return `<div class="card dcard" data-draft="${d.id}"><div class="hd">${av(l)}<div class="grow" style="flex:1"><b data-lead="${l.id}" style="cursor:pointer">${esc(nm(l))}</b><div class="small dim">${esc(D.agents[d.agent]?.label)} · ${d.kind} message${d.variant ? ' · ' + esc(d.variant) : ''}</div></div>${chan(d.channel)}</div>
   ${l.insight ? `<div class="small muted">${I('spark', 'var(--acc)').replace('<svg', '<svg width="13" height="13"')} ${esc(l.insight)}</div>` : ''}
-  <textarea>${esc(d.text)}</textarea><div class="acts">${SOCIAL.includes(d.channel)
+  ${d.channel === 'linkedin' ? `<div class="small muted">${LI_TIP[d.how || 'message']}</div>` : ''}
+  <textarea rows="${Math.min(9, Math.ceil(d.text.length / 34) + 1)}"${d.how === 'connect' ? ' maxlength="200"' : ''}>${esc(d.text)}</textarea><div class="acts">${d.channel === 'linkedin'
+    ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button><button class="btn pri sm" data-d="self">${I('linkedin')}${LI_BTN[d.how || 'message']}</button>`
+    : SOCIAL.includes(d.channel)
     ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button>${SOCIAL.map((c) => link(l, c) ? `<button class="btn ${c === d.channel ? 'pri' : ''} sm" data-d="self" data-via="${c}">${I(c)}Send on ${c === 'instagram' ? 'Instagram' : 'Threads'}</button>` : '').join('')}`
     : `${d.status === 'approved' ? '<span class="pill" style="--c:var(--good);margin-right:auto">Approved · agent will send</span>' : `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Reject</button>`}
   <button class="btn sm" data-d="self">${I('send')}Send myself</button>${d.status === 'pending' ? `<button class="btn pri sm" data-d="approved">${I('check')}Approve</button>` : ''}`}</div></div>`; }
+const LI_BTN = { connect: 'Connect on LinkedIn', comment: 'Comment on their post', message: 'Message on LinkedIn' };
+const LI_TIP = { connect: 'Step 1 · connection request. Tap below, then <b>Connect → Add a note → paste → Send</b>. If LinkedIn offers no note, just tap Send. (Max 200 characters.)',
+  comment: 'Public comment on their post. Tap below, then tap <b>Comment</b>, paste, post.',
+  message: 'Tap below, then <b>Message</b> on their profile, paste, send.' };
+function waitCard(l) { const sent = Math.max(0, Math.round((Date.now() - Date.parse(l.liRequestedAt)) / 864e5));
+  return `<div class="card dcard"><div class="hd">${av(l)}<div style="flex:1"><b data-lead="${l.id}" style="cursor:pointer">${esc(nm(l))}</b><div class="small dim">${esc(l.role || l.insight || '')}</div></div>${chan('linkedin', false)}</div>
+  <div class="small muted">Request sent ${sent ? sent + ' day' + (sent > 1 ? 's' : '') + ' ago' : 'today'}</div>
+  <div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="${esc(link(l, 'linkedin') || '#')}">Open profile</a><button class="btn pri sm" data-accepted="${l.id}">${I('check')}They accepted</button></div></div>`; }
 function copy(t) { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(t).catch(() => copyOld(t)); copyOld(t); }
 function copyOld(t) { const x = document.createElement('textarea'); x.value = t; x.style.cssText = 'position:fixed;opacity:0'; document.body.append(x); x.select(); try { document.execCommand('copy'); } catch {} x.remove(); }
 function handCard(l) { const last = D.touches.filter((t) => t.leadId === l.id && t.dir === 'in').at(-1);
@@ -232,7 +246,7 @@ function drawer(id, keepScroll) {
       <div class="idl">${ids.map((c) => `<a href="${esc(link(l, c) || '#')}" target="_blank" rel="noopener" class="${l.channel === c ? 'lock' : ''}" style="--c:var(${(CH[c] || ['', '--tx2'])[1]})">${I(c)}<span>${esc(c === 'whatsapp' ? l.ids.phone : l.ids[c])}</span><span class="dim">${l.channel === c ? 'Active channel' : CH[c] ? `<button class="btn sm ghost" data-assign="${c}">Switch here</button>` : ''}</span></a>`).join('')}</div></div>
     <div class="sec"><h4>About</h4><dl class="kv">${[['Insight', l.insight], ['Source post', /^https:\/\//.test(l.signal || '') && `<a href="${esc(l.signal)}" target="_blank" rel="noopener">Open post ↗</a>`], ['Fit score', l.fit], ['Type', l.type], ['Found by', (l.sources || [l.source]).map((s) => D.agents[s]?.label || s).join(', ')], ['Rating', l.rating && `${l.rating} ★ (${l.reviews} reviews)`], ['Followers', l.followers?.toLocaleString()], ['Next follow-up', l.nextDue && new Date(l.nextDue).toLocaleDateString()], ['Added', new Date(l.createdAt).toLocaleDateString()]].filter((r) => r[1] != null && r[1] !== '' && r[1] !== false).map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Source post' ? v : esc(v)}</dd>`).join('')}</dl></div>
     <div class="sec"><h4>Notes</h4>${l.notes ? `<div class="small muted" style="white-space:pre-wrap;margin-bottom:10px">${esc(l.notes)}</div>` : ''}<textarea id="noteIn" placeholder="Tell the agents something: “Budget is $800, wants Reels only, call Friday”"></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="addNote">${I('note')}Add note</button><button class="btn sm" id="logIn">Log their reply</button>${l.needsAbu ? '' : `<button class="btn sm" id="flagMe">${I('flag')}Flag for me</button>`}<button class="btn sm ghost danger" id="dncBtn" style="margin-left:auto">${I('ban')}Do not contact</button></div></div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" id="addNote">${I('note')}Add note</button><button class="btn sm" id="logIn">Log their reply</button>${l.channel === 'linkedin' && l.liRequestedAt && !l.liConnectedAt ? `<button class="btn sm" data-accepted="${l.id}">${I('check')}They accepted</button>` : ''}${l.needsAbu ? '' : `<button class="btn sm" id="flagMe">${I('flag')}Flag for me</button>`}<button class="btn sm ghost danger" id="dncBtn" style="margin-left:auto">${I('ban')}Do not contact</button></div></div>
     <div class="sec"><h4>Timeline</h4><div class="tl">${[...T, ...E].sort((a, b) => b.at.localeCompare(a.at)).map((x) => x.html).join('') || '<div class="dim small">Nothing yet</div>'}</div></div>
   </div>`;
   el.classList.add('on'); $('#scrim').classList.add('on'); if (top) $('.bd', el).scrollTop = top;
@@ -259,6 +273,7 @@ function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('
 function bindCommon(root) {
   $$('[data-lead]', root).forEach((r) => (r.onclick = (e) => { if (e.target.closest('a,button:not([data-lead])')) return; drawer(r.dataset.lead); }));
   $$('[data-resolve]', root).forEach((b) => (b.onclick = () => op({ op: 'resolve', id: b.dataset.resolve }, 'Handed back to the agent')));
+  $$('[data-accepted]', root).forEach((b) => (b.onclick = () => { b.disabled = true; b.textContent = 'Writing first message…'; op({ op: 'accepted', id: b.dataset.accepted }, 'Marked as connected'); }));
 }
 function bind() {
   const pg = $('#page'); bindCommon(pg);
@@ -280,8 +295,8 @@ function bind() {
   if ($('#addLead')) $('#addLead').onclick = () => { const co = prompt('Business or person name'); if (!co) return; const h = prompt('Email, @instagram, phone or LinkedIn URL'); const k = !h ? {} : h.includes('@') && h.includes('.') && !h.startsWith('@') ? { email: h } : h.startsWith('@') ? { instagram: h } : h.includes('linkedin') ? { linkedin: h } : { phone: h };
     op({ op: 'add', lead: { company: co, ids: k, type: k.linkedin ? 'b2b' : 'local' } }).then((r) => r && toast(r.status === 'merged' ? `Already in CRM as ${r.lead.id} — not added twice` : 'Lead added')); };
   $$('[data-draft]').forEach((c) => $$('[data-d]', c).forEach((b) => (b.onclick = () => { const id = c.dataset.draft, text = $('textarea', c).value, a = b.dataset.d, d = D.drafts.find((x) => x.id === id), l = D.byId[d.leadId];
-    if (a === 'self') { const via = b.dataset.via || d.channel; copy(text); const u = link(l, via, text); if (u) open(u, '_blank');
-      op({ op: 'draft', id, status: 'sent', text, via }, SOCIAL.includes(via) ? `Copied. Paste it in the ${via === 'instagram' ? 'Instagram' : 'Threads'} chat and send` : 'Message copied · logged as sent'); }
+    if (a === 'self') { const via = b.dataset.via || d.channel; copy(text); const u = link(l, via, text, d.how); if (u) open(u, '_blank');
+      op({ op: 'draft', id, status: 'sent', text, via }, SOCIAL.includes(via) || via === 'linkedin' ? `Copied. Paste it in ${CH[via][0]} and send` : 'Message copied · logged as sent'); }
     else op({ op: 'draft', id, status: a, text }, a === 'approved' ? 'Approved — agent will send it' : 'Draft rejected'); })));
   // kanban drag & drop
   $$('.kc').forEach((k) => { k.ondragstart = (e) => { e.dataTransfer.setData('text', k.dataset.lead); k.classList.add('drag'); }; k.ondragend = () => k.classList.remove('drag'); });

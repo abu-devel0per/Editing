@@ -7,13 +7,13 @@
   },
   "sendMode": {
     "email": "auto",
-    "linkedin": "auto",
+    "linkedin": "manual",
     "instagram": "manual",
     "threads": "manual",
     "whatsapp": "manual"
   },
   "dailyCaps": {
-    "linkedin": 25,
+    "linkedin": 20,
     "instagram": 15,
     "threads": 20,
     "email": 40,

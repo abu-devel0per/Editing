@@ -103,7 +103,8 @@ async function chat({ to = 'all', text, leadId }) {
 
 // ---------- routes ----------
 // When Abu logs a lead's reply, the owning agent drafts the answer at once (or hands off on price/call/scope).
-async function suggest(id) {
+// opts.accepted: they just accepted Abu's LinkedIn request, so write the first DM.
+async function suggest(id, opts = {}) {
   const db = await S.load(), l = C.getLead(db, id), agent = l.owner;
   if (!agent || agent === 'crm-manager' || !l.channel) return { skipped: 'no owning outreach agent' };
   const thread = db.touches.filter((t) => t.leadId === l.id).slice(-8).map((t) => `${t.dir === 'in' ? 'THEM' : 'US'}: ${t.text}`).join('\n');
@@ -111,12 +112,13 @@ async function suggest(id) {
 Hand off instead of replying when they: ask about price/rates/budget/quote, want a call or meeting, describe detailed project scope, accept a free sample/audit/demo (Abu must make it: confirm warmly, say it will arrive within 48 hours, and hand off), are angry or ask to stop (then action "stop"), or this is the 3rd+ back-and-forth. Never repeat the pitch they already answered.
 For a price question, still give a short holding reply: thank them, say it depends on scope, ask one scoping question, and say Abu will send options.
 Return JSON only: {"action":"reply"|"handoff"|"stop","text":"<message to send, empty for stop>","reason":"<why, for Abu, max 15 words>","sentiment":"positive"|"neutral"|"negative"}`;
-  const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\nConversation:\n${thread}` }]) || '');
+  const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\n${opts.accepted ? `They just ACCEPTED Abu's LinkedIn connection request. Write the first LinkedIn message (action "reply"): thank them briefly for connecting, one specific line from the insight or their post, one clear free offer (sample edit, ad concept, homepage idea or automation demo for their business), max 60 words, Abu's portfolio link https://abu-portfolio-ten.vercel.app is fine here.\n` : ''}Conversation:\n${thread || '(nothing yet)'}` }]) || '');
   if (!out) return { skipped: 'model unavailable' };
+  if (opts.accepted && out.text) out.action = 'reply';
   const res = await S.tx((db) => {
     if (out.action === 'stop') { C.dnc(db, l.id, 'asked to stop: ' + (out.reason || '')); return { action: 'stop' }; }
     let d = null;
-    if (out.text) { d = C.addDraft(db, l.id, agent, l.channel, out.text, 'reply'); if (d.mode !== 'auto') d.status = 'pending'; }
+    if (out.text) { d = C.addDraft(db, l.id, agent, l.channel, out.text, opts.accepted ? 'first' : 'reply', opts.accepted ? 'accepted' : null, l.channel === 'linkedin' ? 'message' : null); if (d.mode !== 'auto') d.status = 'pending'; }
     if (out.action === 'handoff') C.handoff(db, l.id, out.reason || 'needs Abu', agent);
     else C.say(db, agent, 'abu', d?.status === 'approved' ? `${l.company || l.name} replied; I answered: "${out.text}"` : `${l.company || l.name} replied. My answer is ready in Needs you: tap Send to open the chat with it${out.reason ? ' (' + out.reason + ')' : ''}.`, { leadId: l.id });
     return { action: out.action, draft: d?.id, auto: d?.status === 'approved', reason: out.reason };
@@ -132,6 +134,7 @@ const OPS = {
   add: (db, a) => C.addLead(db, a.lead, 'manual'), sweep: (db) => C.sweep(db), dedupe: (db, a) => C.dedupeScan(db, !!a.merge),
   cleardemo: (db) => C.clearDemo(db),
   seeddemo: (db) => { if (db.leads.length) throw new Error('CRM already has leads'); buildDemo(db); return true; },
+  accepted: (db, a) => C.accepted(db, a.id),
   read: (db) => { (db.chat || []).forEach((m) => m.readBy.includes('abu') || m.readBy.push('abu')); return true; },
 };
 
@@ -156,7 +159,9 @@ export async function handle(method, pathname, headers, body, query = '') {
     if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS }); }
     if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
     if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = await S.tx((db) => OPS[body.op](db, body));
-      const next = body.op === 'touch' && body.dir === 'in' ? await suggest(body.id).catch((e) => ({ error: e.message })) : undefined;
+      if (body.op === 'touch' && body.dir === 'in' && body.channel === 'linkedin') await S.tx((db) => C.accepted(db, body.id)); // a LinkedIn reply means they're connected
+      const next = body.op === 'touch' && body.dir === 'in' ? await suggest(body.id).catch((e) => ({ error: e.message }))
+        : body.op === 'accepted' ? await suggest(body.id, { accepted: true }).catch((e) => ({ error: e.message })) : undefined;
       return json(200, { ok: true, result, next }); }
     return json(404, { error: 'not found' });
   } catch (e) { return json(400, { ok: false, error: e.message }); }
