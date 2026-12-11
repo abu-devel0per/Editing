@@ -82,11 +82,12 @@ export function health(db, { fix = false } = {}) {
 }
 
 // ---------- analytics ----------
-const STAGE_RANK = { new: 0, contacted: 1, no_response: 1, nurture: 1, replied: 2, interested: 3, call: 4, proposal: 5, won: 6, lost: 1 };
+const STAGE_RANK = { new: 0, contacted: 1, no_response: 1, nurture: 1, replied: 2, interested: 3, call: 4, proposal: 5, won: 6, lost: 0 }; // lost counts as contacted only through its touches
 export function analytics(db, days = 30) {
   const t = Date.now(), since = t - days * DAY, L = db.leads.filter((l) => !l.mergedInto && !l.demo);
   const firstOut = {}, firstIn = {};
   for (const x of db.touches) { if (x.dir === 'out' && !firstOut[x.leadId] && !['connect', 'comment'].includes(x.how)) firstOut[x.leadId] = x; if (x.dir === 'in' && !firstIn[x.leadId]) firstIn[x.leadId] = x; }
+  const posLead = new Set(db.touches.filter((x) => x.dir === 'in' && x.sentiment === 'pos').map((x) => x.leadId));
   const rank = (l) => Math.max(STAGE_RANK[l.stage] ?? 0, l.repliedOn ? 2 : 0, l.touchCount || l.channelsTried?.length ? 1 : 0, l.value && l.stage !== 'lost' ? 3 : 0);
   const cohort = L.filter((l) => Date.parse(l.createdAt) >= since);
   const funnel = ['found', 'contacted', 'replied', 'interested', 'call', 'proposal', 'won'].map((name, i) => [name, cohort.filter((l) => rank(l) >= i).length]);
@@ -95,7 +96,7 @@ export function analytics(db, days = 30) {
     const m = {};
     for (const l of L) { const fo = firstOut[l.id]; if (!fo || Date.parse(fo.at) < since) continue;
       for (const k of [].concat(keyOf(l, fo) || 'unknown')) { const g = (m[k] ||= { contacted: 0, replied: 0, positive: 0, won: 0, value: 0 }); g.contacted++;
-        if (firstIn[l.id]) g.replied++; if (rank(l) >= 3) g.positive++; if (l.stage === 'won') { g.won++; g.value += l.value || 0; } } }
+        if (firstIn[l.id]) g.replied++; if (rank(l) >= 3 || posLead.has(l.id)) g.positive++; if (l.stage === 'won') { g.won++; g.value += l.value || 0; } } }
     return Object.fromEntries(Object.entries(m).map(([k, g]) => [k, { ...g, replyRate: pct(g.replied, g.contacted), positiveRate: pct(g.positive, g.contacted) }]).sort((a, b) => b[1].contacted - a[1].contacted));
   };
   const byChannel = group((l, fo) => fo.channel), byService = group((l) => l.services), bySource = group((l) => l.source), byRegion = group((l) => l.region || l.country || l.city),

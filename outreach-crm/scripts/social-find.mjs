@@ -21,6 +21,8 @@ const pos = [], f = {};
 for (let i = 0; i < rest.length; i++) rest[i].startsWith('--') ? (f[rest[i].slice(2)] = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[++i] : true) : pos.push(rest[i]);
 const KEY = process.env.FIRECRAWL_API_KEY || 'proxy-injected';
 let credits = 0;
+// Service from the post's own words when --service is left out.
+const guessService = (q = '') => [[/edit|reel|video|podcast|youtube|shorts/i, 'editing'], [/\bads?\b|ugc|creative/i, 'ai-ads'], [/web|site|shopify|wordpress|landing|developer/i, 'websites'], [/automat|chatbot|n8n|zapier|make\.com|ai agent|crm/i, 'automation']].filter(([r]) => r.test(q || '')).map(([, s]) => s).slice(0, 1);
 
 async function call(provider, capability, options) {
   const r = await fetch('https://api.firecrawl.dev/v2/scrape', { method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
@@ -49,7 +51,7 @@ function emit(c) {
   const ids = { ig: c.handle, threads: c.platform === 'threads' ? c.handle : undefined };
   const st = crmCheck(ids); const status = st.split(' ')[0];
   console.log(`${status.padEnd(10)} @${c.handle} · ${c.platform}${c.ageDays != null ? ` · ${c.ageDays}d` : ''}${c.likes != null ? ` · ♥${c.likes}` : ''}${c.extra ? ' · ' + c.extra : ''} · "${clip(c.text)}" · ${c.url}${status === 'DUP' ? '  [' + st.slice(4, 60) + ']' : ''}`);
-  if (status === 'NEW') found.push({ type: 'creator', name: c.name || c.handle, services: c.service ? [c.service] : [], ids: { instagram: c.handle, ...(c.platform === 'threads' ? { threads: c.handle } : {}) },
+  if (status === 'NEW') found.push({ type: 'creator', name: c.name || c.handle, services: c.service ? [c.service] : guessService(c.text), ids: { instagram: c.handle, ...(c.platform === 'threads' ? { threads: c.handle } : {}) },
     insight: c.insight || `${c.platform === 'threads' ? 'Posted on Threads' : 'Instagram post'} ${c.ageDays ?? '?'}d ago: "${clip(c.text, 160)}"`, signal: c.url });
 }
 function owner(o) { const u = o?.owner || o?.user || o?.node?.owner || {}; return { handle: u.username, name: u.full_name || u.fullName }; }

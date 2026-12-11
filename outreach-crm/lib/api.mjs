@@ -40,7 +40,7 @@ function context(db, agent) {
   if (agent === 'crm-manager') { const h = M.health(structuredClone(db)), a = M.analytics(db, 30);
     const rates = (o) => Object.entries(o).slice(0, 6).map(([k, g]) => `${k} ${g.replyRate}% of ${g.contacted}`).join(', ') || 'no data';
     const extra = `\nHEALTH ${h.score}/100. Agents: ${Object.entries(h.agents).map(([k, x]) => `${k} ${x.status} (last ${x.lastActiveAgo}, queue ${x.queue}, late follow-ups ${x.overdue}, sent 24h ${x.sent24}, found 24h ${x.found24})`).join('; ')}.
-Issues: ${h.issues.map((i) => `[${i.level}] ${i.text}`).join(' ') || 'none'}
+Issues: ${h.issues.map((i) => `[${i.level}] ${i.text}${i.ids?.length ? ' (' + i.ids.slice(0, 8).map((id) => { const x = db.leads.find((l) => l.id === id); return id + ' ' + (x?.company || x?.name || ''); }).join(', ') + ')' : ''}`).join(' ') || 'none'}
 LAST 30 DAYS: funnel ${a.funnel.map(([k, v]) => k + ' ' + v).join(' > ')}; reply rate by channel: ${rates(a.byChannel)}; by service: ${rates(a.byService)}; by region: ${rates(a.byRegion)}; by message style: ${rates(a.byVariant)}; replies came after: ${JSON.stringify(a.replyAfter)}; median hours to reply ${a.medianHoursToReply ?? '-'}.
 Recommendations: ${a.recommendations.join(' ') || 'none'}`;
     return ctxMgr(s, L, line) + extra; }
@@ -71,7 +71,8 @@ Abu's messages are standing instructions: confirm what you will do differently. 
 Use only the data below; never invent numbers or leads. Today is ${new Date().toDateString()}.
 ${isMgr ? `You CAN update the CRM right now. Answer ONLY with JSON: {"reply":"...","actions":[...]} where each action is one of
 {"op":"stage","id":"L0001","stage":"new|contacted|replied|interested|call|proposal|won|lost|no_response|nurture","value":900,"note":"..."} · {"op":"note","id":"L0001","text":"..."} · {"op":"assign","id":"L0001","channel":"linkedin|instagram|email|whatsapp|threads"} · {"op":"dnc","id":"L0001"} · {"op":"resolve","id":"L0001"}.
-Only act when Abu clearly asks; if a name matches several leads, ask which one and send no actions.` : ''}
+Only act when Abu clearly asks; if a name matches several leads, ask which one and send no actions.
+When Abu asks what needs him or how things are going: start with any ERROR from HEALTH (say what and who), then group the rest by kind with counts and names (replies to send, price questions, samples to make). Up to 4 short sentences. Don't promise follow-up actions you can't take.` : ''}
 DATA:\n${context(db, agent)}`;
   const history = (db.chat || []).slice(-14).map((m) => ({ role: m.from === agent ? 'assistant' : 'user', content: m.from === agent ? m.text : `${m.from === 'abu' ? 'Abu' : C.AGENTS[m.from]?.label || m.from}${m.to !== 'all' && m.to !== agent ? ' (to ' + m.to + ')' : ''}: ${m.text}` }));
   if (!history.length || history.at(-1).content.indexOf(msg.text) < 0) history.push({ role: 'user', content: 'Abu: ' + msg.text });
@@ -117,14 +118,16 @@ async function suggest(id, opts = {}) {
   const db = await S.load(), l = C.getLead(db, id), agent = l.owner;
   if (!agent || agent === 'crm-manager' || !l.channel) return { skipped: 'no owning outreach agent' };
   const thread = db.touches.filter((t) => t.leadId === l.id).slice(-8).map((t) => `${t.dir === 'in' ? 'THEM' : 'US'}: ${t.text}`).join('\n');
-  const sys = `You are ${ROLE[agent]} ${SERVICES} You write as Abu (first person, friendly, concise, plain English, max 60 words, no links unless they asked, no prices ever).
-Hand off instead of replying when they: ask about price/rates/budget/quote, want a call or meeting, describe detailed project scope, accept a free sample/audit/demo (Abu must make it: confirm warmly, say it will arrive within 48 hours, and hand off), are angry or ask to stop (then action "stop"), or this is the 3rd+ back-and-forth. Never repeat the pitch they already answered.
-For a price question, still give a short holding reply: thank them, say it depends on scope, ask one scoping question, and say Abu will send options.
+  const sys = `You are ${ROLE[agent]} ${SERVICES} The lead thinks they are talking to Abu himself, so the message never contains the word "Abu": write as him in the first person ("I'll send options"), friendly, concise, plain English, max 60 words, no prices ever. No links, except: when they ask for examples, samples of past work or a portfolio, answer and share https://abu-portfolio-ten.vercel.app.
+Hand off instead of replying when they: ask about price/rates/budget/quote, want a call or meeting, describe detailed project scope, clearly accept the free sample/audit/demo or send material for it (Abu must make it: confirm warmly, say it will arrive within 48 hours, and hand off; a question like "what do you do? any examples?" is NOT acceptance: just answer it), are angry or ask to stop (then action "stop"), or this is the 3rd+ back-and-forth. Never repeat the pitch they already answered.
+For a price question, still give a short holding reply: thank them, say it depends on scope, ask one scoping question, and say you'll send a few options.
 Return JSON only: {"action":"reply"|"handoff"|"stop","text":"<message to send, empty for stop>","reason":"<why, for Abu, max 15 words>","sentiment":"positive"|"neutral"|"negative"}`;
   const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\n${opts.accepted ? `They just ACCEPTED Abu's LinkedIn connection request. Write the first LinkedIn message (action "reply"): thank them briefly for connecting, one specific line from the insight or their post, one clear free offer (sample edit, ad concept, homepage idea or automation demo for their business), max 60 words, Abu's portfolio link https://abu-portfolio-ten.vercel.app is fine here.\n` : ''}Conversation:\n${thread || '(nothing yet)'}` }]) || '');
   if (!out) return { skipped: 'model unavailable' };
   if (opts.accepted && out.text) out.action = 'reply';
   const res = await S.tx((db) => {
+    const lastIn = db.touches.findLast((t) => t.leadId === l.id && t.dir === 'in'); // keep the model's read of their tone for analytics
+    if (lastIn && !lastIn.sentiment && !opts.accepted) lastIn.sentiment = { positive: 'pos', negative: 'neg', neutral: 'neu' }[out.sentiment] || null;
     if (out.action === 'stop') { C.dnc(db, l.id, 'asked to stop: ' + (out.reason || '')); return { action: 'stop' }; }
     let d = null;
     if (out.text) { d = C.addDraft(db, l.id, agent, l.channel, out.text, opts.accepted ? 'first' : 'reply', opts.accepted ? 'accepted' : null, l.channel === 'linkedin' ? 'message' : null); if (d.mode !== 'auto') d.status = 'pending'; }

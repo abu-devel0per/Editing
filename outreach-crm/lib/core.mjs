@@ -89,7 +89,7 @@ function assign(db, lead, ch, why) {
 
 // ---------- leads ----------
 // Drops empty values and email addresses that can't be real (page-code junk, placeholders, image names).
-const BAD_EMAIL = /(mhtml|blink|sentry|wixpress|example\.|yourname|noreply|no-reply|\.(png|jpe?g|gif|svg|webp)$)/i;
+const BAD_EMAIL = /(mhtml|blink|sentry|wixpress|example\.|yourname|@mysite\.|@yoursite|@yourdomain|@domain\.com|@company\.com|@website\.com|noreply|no-reply|\.(png|jpe?g|gif|svg|webp)$)/i;
 const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => v !== '' && v != null
   && !(k === 'email' && (typeof v !== 'string' || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) || BAD_EMAIL.test(v)))));
 export function addLead(db, input, agent = 'manual') {
@@ -245,6 +245,8 @@ export const sendModeOf = (ch) => CONFIG.sendMode[ch] || 'approve';
 export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null, how = null) {
   const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
   if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
+  const meta = ['instagram', 'threads']; // one handle, one account family: drafting on either is fine
+  if (l.channel && ch !== l.channel && meta.includes(ch) && meta.includes(l.channel) && l.ids?.[ch]) l.channel = ch;
   if (l.channel && ch !== l.channel && agent !== 'seed') throw new Error(`${l.id} is locked to ${l.channel}; draft there, or ask crm-manager to reassign`);
   if (ch === 'linkedin') {
     how ||= l.liConnectedAt ? 'message' : 'connect';

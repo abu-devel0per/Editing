@@ -23,8 +23,9 @@ const KEY = process.env.FIRECRAWL_API_KEY || 'proxy-injected';
 let credits = 0;
 
 async function fc(body) {
-  const r = await fetch('https://api.firecrawl.dev/v2/scrape', { method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch('https://api.firecrawl.dev/v2/scrape', { method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' }, body: JSON.stringify({ ...body, _try: undefined }) });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 429 && (body._try || 0) < 3) { await new Promise((ok) => setTimeout(ok, 20000 * ((body._try || 0) + 1))); return fc({ ...body, _try: (body._try || 0) + 1 }); } // rate limit: wait, retry
   if (r.status === 401) throw new Error('HTTP 401: Firecrawl key missing');
   if (!r.ok || j.success === false) throw new Error(`HTTP ${r.status} ${JSON.stringify(j.error || j).slice(0, 160)}`);
   credits += j.data?.creditsCost ?? j.data?.metadata?.creditsUsed ?? 0;
@@ -39,9 +40,9 @@ async function mapsSearch(query, country, cursor) {
 // ---------- website check ----------
 const BOOKING = /(calendly|acuityscheduling|setmore|simplybook|booksy|fresha|vagaro|mindbody|zocdoc|opentable|resy\.com|sevenrooms|tablecheck|square\.site\/book|squareup\.com\/appointments|janeapp|cliniko|practo|bookings?\.|\/book(ing)?(-|\/|$|\?)|appointment|schedule-?online|book-?now|book an appointment)/i;
 const BUILDER = [['Wix', /wix\.com|wixstatic|_wixCssImports/i], ['GoDaddy', /godaddy|img1\.wsimg\.com/i], ['Squarespace', /squarespace/i], ['Weebly', /weebly/i], ['Jimdo', /jimdo/i], ['Blogger', /blogger\.com|blogspot/i], ['Webflow', /webflow/i], ['Shopify', /cdn\.shopify|shopify\.com/i], ['Duda', /dudaone|multiscreensite/i]];
-const BADMAIL = /(example|sentry|wixpress|domain\.com|email\.com|yourname|test@|@\dx|\.(png|jpe?g|gif|svg|webp)$|godaddy|squarespace|cloudflare|mhtml|blink|frame-|noreply|no-reply|wordpress|@sentry)/i;
+const BADMAIL = /(example|sentry|wixpress|domain\.com|email\.com|@mysite\.|@yoursite|@yourdomain|@company\.com|@website\.com|yourname|test@|@\dx|\.(png|jpe?g|gif|svg|webp)$|godaddy|squarespace|cloudflare|mhtml|blink|frame-|noreply|no-reply|wordpress|@sentry)/i;
 // Big hotel and retail brands: marketing is done at head office, not reachable here.
-const CHAIN = /\b(sofitel|hilton|marriott|hyatt|sheraton|westin|ritz|four seasons|jumeirah|atlantis|accor|novotel|ibis|radisson|intercontinental|holiday inn|crowne plaza|taj|oberoi|itc|w hotel|fairmont|kempinski|shangri|mandarin oriental|st\.? regis|anantara|starbucks|mcdonald|kfc|subway|domino|pizza hut|costa coffee|nando|equinox|anytime fitness|gold'?s gym|planet fitness|f45|orangetheory|cult\.?fit|aspen dental|bupa|apollo|fortis|max healthcare|kaya|vlcc|re\/max|keller williams|coldwell|century 21|sotheby|savills|knight frank|foxtons)\b/i;
+const CHAIN = /\b(sofitel|hilton|marriott|hyatt|sheraton|westin|ritz|four seasons|jumeirah|atlantis|accor|novotel|ibis|radisson|intercontinental|holiday inn|crowne plaza|taj|oberoi|itc|w hotel|fairmont|kempinski|shangri|mandarin oriental|st\.? regis|anantara|starbucks|mcdonald|kfc|subway|domino|pizza hut|costa coffee|nando|equinox|anytime fitness|gold'?s gym|planet fitness|f45|orangetheory|cult\.?fit|aspen dental|bupa|apollo|fortis|max healthcare|kaya|vlcc|re\/max|keller williams|coldwell|century 21|sotheby|savills|knight frank|foxtons|mccann|ogilvy|publicis|saatchi|leo burnett|bbdo|ddb|tbwa|grey group|havas|dentsu|wpp|wunderman|vml|r\/ga|accenture song|deloitte digital)\b/i;
 const YEAR = new Date().getFullYear();
 const social = (u) => /instagram\.com|facebook\.com|fb\.com|linktr\.ee|tiktok\.com/i.test(u || '');
 
@@ -78,28 +79,30 @@ async function checkSite(url, contact) {
 
 // ---------- scoring ----------
 const VISUAL = /(agency|studio|production|fitness|gym|yoga|pilates|spa|aesthetic|salon|restaurant|cafe|bar|hotel|real estate|realtor|interior|boutique|clinic|dental|coach|brand)/i;
+const bookable = (c) => BOOKABLE.test(c) && !/agency|marketing|advertis/i.test(c);
 const BOOKABLE = /(clinic|dental|dentist|spa|aesthetic|salon|fitness|gym|yoga|pilates|studio|restaurant|physio|chiropract|vet|coach|consult)/i;
 function judge(p, s) {
   const sig = [], svc = new Set(); let fit = 50; const cat = (p.categories || []).join(' ') + ' ' + p.name;
   if (!p.website || social(p.website)) { sig.push(p.website ? 'website is only a social page' : 'no website'); svc.add('websites'); fit += 20; }
+  else if (s && s.error) sig.push('site not checked (did not load)');
   else if (s) {
-    if (s.error) sig.push('site did not load');
     if (!s.mobile) { sig.push('not mobile-friendly'); svc.add('websites'); fit += 12; }
     if (s.year && s.year < YEAR - 2) { sig.push(`site last updated ${s.year}`); svc.add('websites'); fit += 10; }
     if (!s.https) { sig.push('no https'); svc.add('websites'); fit += 5; }
     if (s.builder && /Wix|GoDaddy|Weebly|Jimdo|Blogger/.test(s.builder)) { sig.push(`${s.builder} template`); svc.add('websites'); fit += 6; }
-    if (!s.booking && BOOKABLE.test(cat)) { sig.push('no online booking'); svc.add('automation'); fit += 10; }
+    if (!s.booking && bookable(cat)) { sig.push('no online booking'); svc.add('automation'); fit += 10; }
   }
-  if ((p.review_count || 0) >= 300) { sig.push('busy (lots of reviews)'); fit += 8; if (BOOKABLE.test(cat)) svc.add('automation'); }
+  if ((p.review_count || 0) >= 300) { sig.push('busy (lots of reviews)'); fit += 8; if (bookable(cat)) svc.add('automation'); }
   if (s?.instagram || VISUAL.test(cat)) { if (s?.instagram) sig.push('on Instagram'); if (VISUAL.test(cat)) { svc.add('editing'); svc.add('ai-ads'); } }
-  if (s && !s.emails.length && !s.whatsapp && !s.instagram && !p.phone_e164) fit -= 20;
+  if (s && !s.error && !s.emails.length && !s.whatsapp && !s.instagram && !p.phone_e164) fit -= 20;
   if ((p.rating || 0) >= 4.6) fit += 4;
   return { sig, services: [...svc].slice(0, 2), fit: Math.max(10, Math.min(98, fit)) };
 }
 // Mobile vs landline where it's clear (WhatsApp works on mobiles). Unknown → leave undefined.
 function waGuess(e164) {
   if (!e164) return undefined;
-  if (/^\+9180/.test(e164)) return undefined; // Bangalore landlines and some mobiles share +91 80
+  if (/^\+9180/.test(e164)) return undefined;
+  if (/^\+1\d{10}$/.test(e164)) return false; // US/Canada: mobile and landline look the same and businesses rarely use WhatsApp // Bangalore landlines and some mobiles share +91 80
   if (/^\+9715\d{8}$|^\+91[6-9]\d{9}$|^\+447\d{9}$|^\+614\d{8}$|^\+3538[3-9]\d{7}$|^\+65[89]\d{7}$|^\+642\d{7,9}$/.test(e164)) return true;
   if (/^\+971[2-49]\d{7}$|^\+91[1-5]\d{9}$|^\+44[12]\d{8,9}$|^\+9718\d+$|^\+44(800|808|3)\d+$/.test(e164)) return false;
   return undefined;
@@ -137,13 +140,16 @@ const CMDS = {
       keep.push({ p, s: null });
     }
     // Check websites for the most promising first: busy businesses with a real site.
-    const order = keep.filter((k) => k.p.website && !social(k.p.website)).sort((a, b) => (b.p.review_count || 0) - (a.p.review_count || 0)).slice(0, nCheck);
+    // Then any other site whose business has no direct contact yet (only a phone that isn't a known WhatsApp mobile): 1 credit each, up to --max-extra (default 12).
+    const withSite = keep.filter((k) => k.p.website && !social(k.p.website)).sort((a, b) => (b.p.review_count || 0) - (a.p.review_count || 0));
+    const order = withSite.slice(0, nCheck);
+    order.push(...withSite.filter((k) => !order.includes(k) && waGuess(k.p.phone_e164) !== true).slice(0, Number(f['max-extra'] ?? 12)));
     for (const k of order) k.s = await checkSite(k.p.website, false);
     const leads = [];
     for (const { p, s } of keep) {
       const j = judge(p, s), wa = s?.whatsapp ? true : waGuess(p.phone_e164);
       const ids = { phone: p.phone_e164 || undefined, whatsapp: wa, website: p.website && !social(p.website) ? p.website.split('?')[0] : undefined, mapsPlaceId: p.place_id || p.feature_id,
-        email: s?.emails[0], instagram: s?.instagram || (/instagram\.com\/([\w.]+)/i.exec(p.website || '') || [])[1] };
+        email: (s?.emails || []).find((e) => !/^(jobs?|careers?|hr|recruit\w*|privacy|legal|billing|accounts?|abuse|webmaster|postmaster|dmca|press)@/i.test(e)), instagram: s?.instagram || (/instagram\.com\/([\w.]+)/i.exec(p.website || '') || [])[1] };
       const contact = [ids.email && '✉ ' + ids.email, ids.instagram && '@' + ids.instagram, ids.phone && (wa === true ? 'WA ' : wa === false ? '☎ ' : '📱? ') + ids.phone].filter(Boolean).join(' · ');
       console.log(`NEW  fit ${String(j.fit).padStart(2)}  ${p.name} · ★${p.rating ?? '?'} (${p.review_count ?? 0}) · ${contact || 'no contact found'}${s ? '' : p.website && !social(p.website) ? ' · site not checked' : ''} · ${j.sig.join(', ') || 'no obvious gap'} → ${j.services.join('+') || '?'}`);
       leads.push({ company: p.name, category: (p.categories || [cat])[0], type: 'local', city, country: ctry, region, services: j.services, fit: j.fit,

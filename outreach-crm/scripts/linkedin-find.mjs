@@ -38,7 +38,9 @@ const clip = (s, n = 130) => (s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const ageDays = (iso) => iso ? Math.round((Date.now() - Date.parse(iso)) / 864e5) : null;
 const profileUrl = (u) => { const m = String(u || '').match(/linkedin\.com\/(in|company)\/([^/?#]+)/i); return m ? `https://www.linkedin.com/${m[1].toLowerCase()}/${m[2]}` : null; };
 // Filters. Job boards and recruiters repost the same openings; interns and salaried roles are not freelance clients.
-const JOBBOARD = /(#job(s|news|alert|search|opening)|job ?alert|apply (now|here|via|at)|opportunity deserves|link in (the )?comments? to apply|referral|we are hiring for (our|a) client|careers?\b.*\bremote|hiring (now|alert)|#remotejobs|#jobsearch)/i;
+// Service from the search words when --service is left out.
+const guessService = (q = '') => [[/edit|reel|video|podcast|youtube|shorts/i, 'editing'], [/\bads?\b|ugc|creative/i, 'ai-ads'], [/web|site|shopify|wordpress|landing|developer/i, 'websites'], [/automat|chatbot|n8n|zapier|make\.com|ai agent|crm/i, 'automation']].filter(([r]) => r.test(q)).map(([, s]) => s).slice(0, 1);
+const JOBBOARD = /(#job(s|news|alert|search|opening)|job ?alert|apply (now|here|via|at)|opportunity deserves|link in (the )?comments? to apply|referral|we are hiring for (our|a) client|careers?\b.*\bremote|hiring (now|alert)|#remotejobs|#jobsearch|^(a|our) client (is|needs)|for (a|our) client\b)/i;
 const INTERN = /\b(intern(ship)?|fresher|trainee|0\s*[-–to]+\s*1\s*years?|stipend)\b/i;
 const SALARIED = /\b(salary|lpa|ctc|per month|\/month|\/mo\b|full[- ]?time|in[- ]?office|on[- ]?site|wfo)\b/i;
 const SELLER = /\b(i('| a)?m an? (video )?editor|i edit|i offer|my services|starting (at|from)|hire me|available for (work|projects|hire|freelance)|open (to|for) (work|freelance|projects)|we (offer|provide|build|design|help)|i (help|build|design|create)|our (services|clients)|for a living|my clients|book a (free )?call|dm me for|free (audit|consultation)|#(webdesign|webdevelopment|seo|digitalmarketing)\b)\b/i;
@@ -75,7 +77,7 @@ async function run(mode) {
       if (mode === 'intent' && !ask && !f.all) { skip('no clear ask'); continue; }
       const st = crmCheck(url), status = st.split(' ')[0];
       console.log(`${status.padEnd(10)} ${a.name || '?'}${a.followers ? ` · ${a.followers.toLocaleString()} followers` : ''}${age != null ? ` · ${age}d` : ''}${job ? ' · salaried role' : ''} · "${clip(text)}" · ${post.url}${status === 'DUP' ? '  [' + st.slice(4, 60) + ']' : ''}`);
-      if (status === 'NEW') found.push({ type: 'b2b', name: a.name, services: f.service ? [f.service] : [], ids: { linkedin: url }, followers: a.followers || undefined,
+      if (status === 'NEW') found.push({ type: 'b2b', name: a.name, services: f.service ? [f.service] : guessService(q), ids: { linkedin: url }, followers: a.followers || undefined,
         fit: job ? 55 : mode === 'intent' ? 75 : 60,
         insight: `${mode === 'intent' ? 'Asked on LinkedIn' : 'Posted on LinkedIn'} ${age ?? '?'}d ago${job ? ' (salaried role, pitch freelance/overflow help)' : ''}: "${clip(text, 160)}"`, signal: post.url });
     }

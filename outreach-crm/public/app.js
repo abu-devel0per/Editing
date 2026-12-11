@@ -249,7 +249,7 @@ function draftCard(d) { const l = D.byId[d.leadId];
     ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button><button class="btn pri sm" data-d="self">${I('linkedin')}${LI_BTN[d.how || 'message']}</button>`
     : d.channel === 'whatsapp' ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button><button class="btn pri sm" data-d="self">${I('whatsapp')}Send on WhatsApp</button>`
     : SOCIAL.includes(d.channel)
-    ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button>${SOCIAL.map((c) => link(l, c) ? `<button class="btn ${c === d.channel ? 'pri' : ''} sm" data-d="self" data-via="${c}">${I(c)}Send on ${c === 'instagram' ? 'Instagram' : 'Threads'}</button>` : '').join('')}`
+    ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button>${[d.channel, ...SOCIAL.filter((x) => x !== d.channel)].map((c) => link(l, c) ? `<button class="btn ${c === d.channel ? 'pri' : ''} sm" data-d="self" data-via="${c}">${I(c)}Send on ${c === 'instagram' ? 'Instagram' : 'Threads'}</button>` : '').join('')}`
     : `${d.status === 'approved' ? '<span class="pill" style="--c:var(--good);margin-right:auto">Approved · agent will send</span>' : `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Reject</button>`}
   <button class="btn sm" data-d="self">${I('send')}Send myself</button>${d.status === 'pending' ? `<button class="btn pri sm" data-d="approved">${I('check')}Approve</button>` : ''}`}</div></div>`; }
 const LI_BTN = { connect: 'Connect on LinkedIn', comment: 'Comment on their post', message: 'Message on LinkedIn' };
