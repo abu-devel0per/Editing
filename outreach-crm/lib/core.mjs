@@ -88,7 +88,10 @@ function assign(db, lead, ch, why) {
 }
 
 // ---------- leads ----------
-const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== '' && v != null));
+// Drops empty values and email addresses that can't be real (page-code junk, placeholders, image names).
+const BAD_EMAIL = /(mhtml|blink|sentry|wixpress|example\.|yourname|noreply|no-reply|\.(png|jpe?g|gif|svg|webp)$)/i;
+const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => v !== '' && v != null
+  && !(k === 'email' && (typeof v !== 'string' || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) || BAD_EMAIL.test(v)))));
 export function addLead(db, input, agent = 'manual') {
   const cand = { ...input, ids: clean(input.ids) };
   const m = findMatch(db, cand);
@@ -211,6 +214,29 @@ export function sweep(db) {
     }
   }
   return out;
+}
+
+// ---------- email helpers (Maps Outreach) ----------
+const COUNTRY_TZ = { usa: 'America/New_York', uk: 'Europe/London', uae: 'Asia/Dubai', canada: 'America/Toronto', australia: 'Australia/Sydney', singapore: 'Asia/Singapore', ireland: 'Europe/Dublin', 'new zealand': 'Pacific/Auckland', india: 'Asia/Kolkata' };
+// The lead's own time zone, from its region in config.json (or its country).
+export function leadTz(l) {
+  const r = CONFIG.regions.find((x) => x.name === l.region) || CONFIG.regions.find((x) => l.city && x.name.toLowerCase().startsWith(String(l.city).toLowerCase()));
+  return r?.tz || COUNTRY_TZ[String(l.country || '').toLowerCase()] || CONFIG.owner.timezone || 'UTC';
+}
+export function leadClock(l) {
+  const tz = leadTz(l), d = new Date(), fmt = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...o }).format(d);
+  const h = Number(fmt({ hour: 'numeric', hourCycle: 'h23' })), wd = fmt({ weekday: 'short' }), [a, b] = CONFIG.sendWindowLocal;
+  return { tz, time: fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), ok: h >= a && h < b && !['Sat', 'Sun'].includes(wd) };
+}
+// A bounced address: drop it, remember it, and move the lead to its next reachable channel.
+export function bounce(db, id, agent = 'maps-outreach') {
+  const l = getLead(db, id); if (!l.ids.email) return l;
+  l.ids.emailBounced = l.ids.email; delete l.ids.email;
+  db.drafts.filter((d) => d.leadId === l.id && d.channel === 'email' && ['pending', 'approved'].includes(d.status)).forEach((d) => { d.status = 'rejected'; d.decidedAt = now(); });
+  event(db, 'bounce', l.id, agent, `email bounced: ${l.ids.emailBounced}`);
+  const next = suggestChannel(db, l);
+  if (l.channel === 'email') { assign(db, l, next, 'email bounced'); l.nextDue = null; if (next && l.stage === 'contacted') l.stage = 'new'; }
+  return l;
 }
 
 // ---------- drafts (approval queue) ----------

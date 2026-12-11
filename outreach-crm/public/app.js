@@ -108,12 +108,12 @@ const V = {
     </div>`;
   },
   inbox() {
-    const drafts = D.drafts.filter((d) => d.status === 'pending' || d.status === 'approved'), flagged = D.live.filter((l) => l.needsAbu);
+    const drafts = D.drafts.filter((d) => d.status === 'pending' || (d.status === 'approved' && d.mode !== 'auto')), queued = D.drafts.filter((d) => d.status === 'approved' && d.mode === 'auto'), flagged = D.live.filter((l) => l.needsAbu);
     const waiting = D.live.filter((l) => l.channel === 'linkedin' && l.liRequestedAt && !l.liConnectedAt && !l.dnc && l.stage === 'contacted');
     const tab = (k, t, n) => `<button class="${inboxTab === k ? 'on' : ''}" data-tab="${k}">${t}${n ? `<span class="badge">${n}</span>` : ''}</button>`;
     return `<div class="tabs">${tab('drafts', 'To send', D.drafts.filter((d) => d.status === 'pending').length)}${tab('handoffs', 'For you', flagged.length)}${waiting.length ? tab('linkedin', 'Requests', 0) : ''}</div>` +
       (inboxTab === 'linkedin' ? `<p class="muted small">Requests you sent that haven't been accepted yet. When LinkedIn tells you someone accepted, tap <b>They accepted</b>: the agent writes the first message straight away. Requests nobody accepts close by themselves after 14 days.</p><div class="grid g2">${waiting.map(waitCard).join('') || '<div class="card empty">No open requests.</div>'}</div>`
-      : inboxTab === 'drafts' ? `<p class="muted small">Tap <b>Send</b>: the message is copied and the chat opens. Long-press the message box, paste, send. Instagram, Threads and LinkedIn don't let any link fill the text in for you, so it's one paste.</p><div class="grid g2">${drafts.map(draftCard).join('') || '<div class="card empty">No messages waiting. Agents put each one they write here, ready to send.</div>'}</div>`
+      : inboxTab === 'drafts' ? `<p class="muted small">Tap <b>Send</b>: the message is copied and the chat opens. Long-press the message box, paste, send. Instagram, Threads and LinkedIn don't let any link fill the text in for you, so it's one paste. WhatsApp opens with the message already typed.</p>${queued.length ? `<div class="card" style="padding:12px 16px"><span class="small">${I('send')} <b>${queued.length}</b> email${queued.length > 1 ? 's' : ''} queued: the agent sends ${queued.length > 1 ? 'them' : 'it'} itself during the recipient's working hours.</span></div>` : ''}<div class="grid g2">${drafts.map(draftCard).join('') || '<div class="card empty">No messages waiting. Agents put each one they write here, ready to send.</div>'}</div>`
         : `<div class="grid g2">${flagged.map(handCard).join('') || '<div class="card empty">Nothing needs you right now.</div>'}</div>`);
   },
   leads() {
@@ -210,6 +210,7 @@ function draftCard(d) { const l = D.byId[d.leadId];
   ${d.channel === 'linkedin' ? `<div class="small muted">${LI_TIP[d.how || 'message']}</div>` : ''}
   <textarea rows="${Math.min(9, Math.ceil(d.text.length / 34) + 1)}"${d.how === 'connect' ? ' maxlength="200"' : ''}>${esc(d.text)}</textarea><div class="acts">${d.channel === 'linkedin'
     ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button><button class="btn pri sm" data-d="self">${I('linkedin')}${LI_BTN[d.how || 'message']}</button>`
+    : d.channel === 'whatsapp' ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button><button class="btn pri sm" data-d="self">${I('whatsapp')}Send on WhatsApp</button>`
     : SOCIAL.includes(d.channel)
     ? `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Skip</button>${SOCIAL.map((c) => link(l, c) ? `<button class="btn ${c === d.channel ? 'pri' : ''} sm" data-d="self" data-via="${c}">${I(c)}Send on ${c === 'instagram' ? 'Instagram' : 'Threads'}</button>` : '').join('')}`
     : `${d.status === 'approved' ? '<span class="pill" style="--c:var(--good);margin-right:auto">Approved · agent will send</span>' : `<button class="btn ghost danger sm" data-d="rejected">${I('x')}Reject</button>`}
@@ -296,7 +297,7 @@ function bind() {
     op({ op: 'add', lead: { company: co, ids: k, type: k.linkedin ? 'b2b' : 'local' } }).then((r) => r && toast(r.status === 'merged' ? `Already in CRM as ${r.lead.id} — not added twice` : 'Lead added')); };
   $$('[data-draft]').forEach((c) => $$('[data-d]', c).forEach((b) => (b.onclick = () => { const id = c.dataset.draft, text = $('textarea', c).value, a = b.dataset.d, d = D.drafts.find((x) => x.id === id), l = D.byId[d.leadId];
     if (a === 'self') { const via = b.dataset.via || d.channel; copy(text); const u = link(l, via, text, d.how); if (u) open(u, '_blank');
-      op({ op: 'draft', id, status: 'sent', text, via }, SOCIAL.includes(via) || via === 'linkedin' ? `Copied. Paste it in ${CH[via][0]} and send` : 'Message copied · logged as sent'); }
+      op({ op: 'draft', id, status: 'sent', text, via }, via === 'whatsapp' ? 'WhatsApp opened with the message. Tap send there' : SOCIAL.includes(via) || via === 'linkedin' ? `Copied. Paste it in ${CH[via][0]} and send` : 'Message copied · logged as sent'); }
     else op({ op: 'draft', id, status: a, text }, a === 'approved' ? 'Approved — agent will send it' : 'Draft rejected'); })));
   // kanban drag & drop
   $$('.kc').forEach((k) => { k.ondragstart = (e) => { e.dataTransfer.setData('text', k.dataset.lead); k.classList.add('drag'); }; k.ondragend = () => k.classList.remove('drag'); });

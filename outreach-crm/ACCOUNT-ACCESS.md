@@ -16,7 +16,7 @@ The team chat in the CRM is always online. Agents reply there instantly, and the
 
 ## 1. Gmail: email sending and replies (cloud)
 Already connected: the **Gmail connector** on your Claude account (abudigitalworks@gmail.com).
-- The scheduled cloud shifts use it to send, search for replies and answer them in the same thread.
+- The scheduled cloud shifts use it to send, search for replies and answer them in the same thread. Emails go out only on the recipient's weekdays, 9:00–18:00 their time, max 40 a day; bounced addresses are dropped and the lead moves to WhatsApp or Instagram.
 - **Recommended:** send cold email from a separate address on your own domain (for example `abu@yourstudio.com` on Google Workspace) and warm it up for 2 weeks. Cold email from your main Gmail can hurt its deliverability. Connect that account in Claude → Settings → Connectors → Gmail instead.
 
 ## 2. Google Maps: lead search (cloud)
@@ -41,7 +41,7 @@ LinkedIn has no free API for messages, and you can only message people you're co
 Keep it to about 20 connection requests a day (`dailyCaps.linkedin`), well under LinkedIn's weekly limit. Your account only does what you tap, so there's no automation risk.
 
 ## 4. WhatsApp
-- **Default (safe):** agents write the WhatsApp message and you tap **Send myself** in *Needs you*, which opens WhatsApp with the message ready. Cold messages to numbers taken from Maps break WhatsApp's rules if automated and get numbers banned.
+- **Default (free, safe):** agents write the WhatsApp message and you tap **Send on WhatsApp** in *Needs you → To send*: WhatsApp opens on that business with the message already typed; tap send. Unlike Instagram and LinkedIn, no pasting needed. Automating cold WhatsApp messages to numbers from Maps breaks WhatsApp's rules and gets numbers banned, so this stays one tap.
 - **For replies at scale:** move to the **WhatsApp Business Platform (Cloud API)** with a separate business number. Agents can then answer people who message you, within 24 hours of their last message.
 
 ## 5. Who can see the CRM

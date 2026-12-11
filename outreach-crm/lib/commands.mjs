@@ -24,12 +24,14 @@ const H = {
   due    <agent>                     follow-ups due now
   tomessage <agent>                  LinkedIn leads who accepted and need their first DM
   accepted <id>                      mark a LinkedIn connection request as accepted
+  emailplan [agent]                  approved emails, who can get one now (their local 9-18, weekdays), cap left
+  sent <draftId> [--thread <gmailThreadId>] [--msg <gmailMessageId>]   after sending an email, keep the thread for follow-ups
+  inboxquery [agent] [--days 3]      Gmail queries for replies and bounces   bounce <id>   email bounced → next channel
   mapsdone [add "<category> | <region>"]   Maps search progress (used by scripts/maps-find.mjs next)
   claim  <id> <agent> [channel]      must pass before any first message
   lead   <id>                        lead card + last touches
   draft  <id> <agent> <channel> "<text>" [--kind first|followup|reply] [--variant v1] [--how connect|comment|message  (LinkedIn)]
   approved <agent>                   drafts approved by Abu, ready to send
-  sent   <draftId>                   mark a draft as sent (logs the touch)
   touch  <id> <agent> <channel> out|in "<text>" [--sentiment pos|neu|neg|stop]
   handoff <id> <agent> "<reason>"    flag for Abu
   stage  <id> <stage> [--value 500] [--note "..."]     stages: ${C.STAGES.join(',')}
@@ -60,7 +62,20 @@ const H = {
   draft: async () => { const d = await S.tx((db) => C.addDraft(db, pos[0], pos[1], pos[2], pos[3], f.kind, f.variant, f.how)); out(`${d.id} ${d.status}`); },
   approved: async () => { const db = await S.load(); const a = db.drafts.filter((d) => d.status === 'approved' && (!pos[0] || d.agent === pos[0]));
     out(a.length ? a.map((d) => { const l = C.getLead(db, d.leadId); return `${d.id} | ${l.id} ${l.company || l.name} | ${d.channel} → ${l.ids[d.channel === 'whatsapp' ? 'phone' : d.channel] || ''} | ${d.text}`; }).join('\n') : 'none'); },
-  sent: async () => { const d = await S.tx((db) => C.setDraft(db, pos[0], 'sent')); out(`SENT ${d.id} ${d.leadId}`); },
+  sent: async () => { const d = await S.tx((db) => { const d = C.setDraft(db, pos[0], 'sent'); const l = C.getLead(db, d.leadId);
+    if (f.thread) l.ids.gmailThread = String(f.thread); if (f.msg) d.msgId = String(f.msg); return d; }); out(`SENT ${d.id} ${d.leadId}`); },
+  // Approved email drafts ready to go now: lead's local time inside the send window (weekdays), under today's cap.
+  emailplan: async () => { const db = await S.load(), left = C.CONFIG.dailyCaps.email - C.usage(db).email;
+    const rows = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && (!pos[0] || d.agent === pos[0])).map((d) => ({ d, l: C.getLead(db, d.leadId) }))
+      .filter(({ l }) => l.ids.email && !l.dnc && !l.needsAbu).map((x) => ({ ...x, c: C.leadClock(x.l) }));
+    const now = rows.filter((r) => r.c.ok || r.d.kind === 'reply');
+    out(`cap left today: ${left}\n` + (rows.map(({ d, l, c }) => `${d.id} ${l.id} ${l.ids.email} | ${d.kind} | ${l.ids.gmailThread ? 'thread ' + l.ids.gmailThread : 'new thread'} | their time ${c.time} ${c.ok || d.kind === 'reply' ? 'SEND NOW' : 'wait'}`).join('\n') || 'nothing approved')
+      + `\n${Math.min(now.length, Math.max(0, left))} to send now`); },
+  // Gmail search queries that find replies and bounces from this agent's emailed leads (paste into search_threads).
+  inboxquery: async () => { const db = await S.load(); const L = db.leads.filter((l) => (!pos[0] || l.owner === pos[0]) && l.ids.email && ['contacted', 'replied', 'interested', 'call', 'proposal'].includes(l.stage) && (l.channelsTried || []).includes('email'));
+    const q = []; for (let i = 0; i < L.length; i += 20) q.push(`from:(${L.slice(i, i + 20).map((l) => l.ids.email).join(' OR ')}) newer_than:${f.days || 3}d`);
+    q.push(`from:(mailer-daemon OR postmaster) newer_than:${f.days || 3}d`); out(q.join('\n')); },
+  bounce: async () => { const l = await S.tx((db) => C.bounce(db, pos[0])); out(`BOUNCED ${l.id} → ${l.channel || 'no channel left'}`); },
   touch: async () => { const t = await S.tx((db) => C.touch(db, pos[0], pos[1], pos[2], pos[3], pos[4], { sentiment: f.sentiment, kind: f.kind, variant: f.variant, how: f.how })); out(`${t.id} logged`); },
   handoff: async () => { await S.tx((db) => C.handoff(db, pos[0], pos[2], pos[1])); out('FLAGGED'); },
   stage: async () => { const l = await S.tx((db) => C.setStage(db, pos[0], pos[1], { value: f.value, note: f.note, agent: f.agent || 'abu' })); out(line(l)); },
