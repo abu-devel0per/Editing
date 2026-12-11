@@ -4,7 +4,6 @@ import crypto from 'node:crypto';
 import * as C from './core.mjs';
 import * as S from './store.mjs';
 import * as M from './monitor.mjs';
-import * as IN from './inbound.mjs';
 import { run } from './commands.mjs';
 import { buildDemo } from './seed.mjs';
 
@@ -14,7 +13,6 @@ const sign = (v) => crypto.createHmac('sha256', SESSION).update(v).digest('hex')
 const same = (a, b) => a && b && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const cookie = (h) => Object.fromEntries((h || '').split(/;\s*/).filter(Boolean).map((c) => c.split('=').map(decodeURIComponent)));
 
-const INBOUND_KEY = sign('inbound').slice(0, 32); // stable per deployment secret
 const tokenOf = (h) => (h.authorization || '').trim().replace(/^(bearer\s+)+/i, '').replace(/^["'\s]+|["'\s]+$/g, '');
 function who(headers) {
   if (!PASSWORD) return 'abu'; // local mode, no login
@@ -165,21 +163,12 @@ export async function handle(method, pathname, headers, body, query = '') {
       return json(200, { ok: true }, { 'set-cookie': `crm=${exp}.${sign('abu.' + exp)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}` });
     }
     if (pathname === '/api/logout') return json(200, { ok: true }, { 'set-cookie': 'crm=; Path=/; Max-Age=0' });
-    // Phone notifications / forwarded replies. Its own key (in the URL, so automation apps can use it), not the login.
-    if (pathname === '/api/inbound' && method === 'POST') {
-      const q = Object.fromEntries(new URLSearchParams(query || '')), n = { ...q, ...body };
-      if (PASSWORD && !same(String(n.k || tokenOf(headers)), INBOUND_KEY)) { await new Promise((r) => setTimeout(r, 400)); return json(401, { error: 'wrong key' }); }
-      const r = await S.tx((db) => IN.log(db, n));
-      if (r.status === 'logged') r.next = await suggest(r.leadId).catch((e) => ({ error: e.message }));
-      if (r.status === 'accepted') r.next = await suggest(r.leadId, { accepted: true }).catch((e) => ({ error: e.message }));
-      return json(200, r);
-    }
     if (pathname === '/api/cli' && method === 'POST') {
       if (!actor) return json(401, { error: 'unauthorized' });
       return json(200, { out: await run(body.argv || [], actor === 'abu' && !PASSWORD ? 'abu' : 'agent') });
     }
     if (actor !== 'abu') return json(401, { error: 'unauthorized' });
-    if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS, health: M.health(structuredClone(db)), inboundKey: INBOUND_KEY, analytics: M.analytics(db, Number(new URLSearchParams(query || '').get('days')) || 30) }); }
+    if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS, health: M.health(structuredClone(db)), analytics: M.analytics(db, Number(new URLSearchParams(query || '').get('days')) || 30) }); }
     if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
     if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = await S.tx((db) => OPS[body.op](db, body));
       if (body.op === 'touch' && body.dir === 'in' && body.channel === 'linkedin') await S.tx((db) => C.accepted(db, body.id)); // a LinkedIn reply means they're connected

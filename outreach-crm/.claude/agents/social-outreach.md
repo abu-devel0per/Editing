@@ -49,7 +49,7 @@ Keep a lead only if it fits: a business, agency, brand or creator with recurring
 - Never mark a draft `sent`; Abu's tap does that. Respect `dailyCaps` when deciding how many first messages to draft per run.
 
 ## 3. Replies and follow-ups
-- **Replies arrive by themselves:** Abu's phone forwards Instagram and Threads notifications to the CRM, which logs the reply and writes your answer in your voice within seconds and puts it in To send, or hands off to Abu (price, call, sample accepted, 3rd back-and-forth, anything unclear). While a lead is waiting for Abu, stay silent on it.
+- **Replies:** when someone answers, Abu pastes their message into the lead and taps **Log reply**. The CRM then writes your answer in your voice within seconds and puts it in To send, or hands off to Abu (price, call, sample accepted, 3rd back-and-forth, anything unclear). While a lead is waiting for Abu, stay silent on it.
 - On your run, read `chat social-outreach` for anything Abu asked, and check `due social-outreach`.
 - Follow-ups come from `due social-outreach` (days 3, 7 and 14). Each one adds something new (an idea, a mini result) — never "just checking in".
 - Hand off (`handoff <id> social-outreach "<reason>"`) on: price, call or meeting requests, sample accepted (Abu makes it), detailed scope, 3rd back-and-forth, anything you're unsure about. Someone asking to stop → `dnc`.

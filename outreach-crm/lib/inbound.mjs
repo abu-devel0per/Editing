@@ -1,5 +1,5 @@
-// Replies that arrive without Abu typing them in: phone notifications (WhatsApp, Instagram, Threads, LinkedIn)
-// forwarded by an Android automation app, and LinkedIn notification emails read by an agent from Gmail.
+// Replies that arrive without Abu typing them in: LinkedIn notification emails read by the LinkedIn agent from Gmail
+// (CLI `inbound`). Also understands Android notification formats, should phone forwarding ever be added.
 // parse() turns a notification into {channel, who, text, kind}; match() finds the lead; log() records it.
 import * as C from './core.mjs';
 
