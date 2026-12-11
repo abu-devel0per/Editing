@@ -15,7 +15,6 @@ const same = (a, b) => a && b && a.length === b.length && crypto.timingSafeEqual
 const cookie = (h) => Object.fromEntries((h || '').split(/;\s*/).filter(Boolean).map((c) => c.split('=').map(decodeURIComponent)));
 
 const tokenOf = (h) => (h.authorization || '').trim().replace(/^(bearer\s+)+/i, '').replace(/^["'\s]+|["'\s]+$/g, '');
-const fp = (v) => v ? crypto.createHash('sha256').update(v).digest('hex').slice(0, 8) : 'none';
 function who(headers) {
   if (!PASSWORD) return 'abu'; // local mode, no login
   const bearer = tokenOf(headers);
@@ -217,7 +216,7 @@ export async function handle(method, pathname, headers, body, query = '') {
     }
     if (pathname === '/api/dispatch' && method === 'POST') { if (!actor) return json(401, { error: 'unauthorized' }); return json(200, await dispatch({ max: Math.min(Number(body?.max) || 1, 5) })); }
     if (pathname === '/api/cli' && method === 'POST') {
-      if (!actor) return json(401, { error: 'unauthorized', got: fp(tokenOf(headers)), len: tokenOf(headers).length, want: AGENT_TOKEN ? fp(AGENT_TOKEN) : 'unset' });
+      if (!actor) return json(401, { error: 'unauthorized' });
       return json(200, { out: await run(body.argv || [], actor === 'abu' && !PASSWORD ? 'abu' : 'agent') });
     }
     if (actor !== 'abu') return json(401, { error: 'unauthorized' });
