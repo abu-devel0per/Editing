@@ -19,7 +19,7 @@ const fp = (v) => v ? crypto.createHash('sha256').update(v).digest('hex').slice(
 function who(headers) {
   if (!PASSWORD) return 'abu'; // local mode, no login
   const bearer = tokenOf(headers);
-  if (AGENT_TOKEN && same(bearer, AGENT_TOKEN)) return 'agent';
+  if (AGENT_TOKEN && (same(bearer, AGENT_TOKEN) || (AGENT_TOKEN.length >= 24 && bearer.length < 200 && bearer.includes(AGENT_TOKEN)))) return 'agent';
   const c = cookie(headers.cookie).crm || '';
   const [exp, sig] = c.split('.');
   return exp && Number(exp) > Date.now() && same(sig, sign('abu.' + exp)) ? 'abu' : null;
