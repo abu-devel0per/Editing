@@ -109,7 +109,7 @@ export function addLead(db, input, agent = 'manual') {
     id: nextId(db, 'L'), name: cand.name || '', company: cand.company || '', role: cand.role || '',
     type: cand.type || (agent === 'maps-leads' ? 'local' : agent === 'linkedin-outreach' ? 'b2b' : 'creator'),
     category: cand.category || '', city: cand.city || '', country: cand.country || '', region: cand.region || '',
-    ids: cand.ids, services: cand.services || [], fit: cand.fit ?? null, insight: cand.insight || '',
+    ids: cand.ids, services: cand.services || [], fit: cand.fit ?? null, insight: cand.insight || '', signal: cand.signal || '',
     rating: cand.rating ?? null, reviews: cand.reviews ?? null, followers: cand.followers ?? null,
     source: agent, sources: [agent], stage: 'new', channel: null, owner: null, channelsTried: [],
     touchCount: 0, lastTouchAt: null, nextDue: null, value: null, needsAbu: null, notes: cand.notes || '',
@@ -201,6 +201,7 @@ export function sweep(db) {
 export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
   const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
   if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
+  if (l.channel && ch !== l.channel && agent !== 'seed') throw new Error(`${l.id} is locked to ${l.channel}; draft there, or ask crm-manager to reassign`);
   const mode = CONFIG.sendMode[ch] || 'approve';
   const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
   db.drafts.push(d);

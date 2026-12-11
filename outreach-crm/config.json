@@ -8,8 +8,8 @@
   "sendMode": {
     "email": "auto",
     "linkedin": "auto",
-    "instagram": "auto",
-    "threads": "auto",
+    "instagram": "approve",
+    "threads": "approve",
     "whatsapp": "manual"
   },
   "dailyCaps": {

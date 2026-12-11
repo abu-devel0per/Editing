@@ -101,6 +101,27 @@ async function chat({ to = 'all', text, leadId }) {
 }
 
 // ---------- routes ----------
+// When Abu logs a lead's reply, the owning agent drafts the answer at once (or hands off on price/call/scope).
+async function suggest(id) {
+  const db = await S.load(), l = C.getLead(db, id), agent = l.owner;
+  if (!agent || agent === 'crm-manager' || !l.channel) return { skipped: 'no owning outreach agent' };
+  const thread = db.touches.filter((t) => t.leadId === l.id).slice(-8).map((t) => `${t.dir === 'in' ? 'THEM' : 'US'}: ${t.text}`).join('\n');
+  const sys = `You are ${ROLE[agent]} ${SERVICES} You write as Abu (first person, friendly, concise, plain English, max 60 words, no links unless they asked, no prices ever).
+Hand off instead of replying when they: ask about price/rates/budget/quote, want a call or meeting, describe detailed project scope, accept a free sample/audit/demo (Abu must make it: confirm warmly, say it will arrive within 48 hours, and hand off), are angry or ask to stop (then action "stop"), or this is the 3rd+ back-and-forth. Never repeat the pitch they already answered.
+For a price question, still give a short holding reply: thank them, say it depends on scope, ask one scoping question, and say Abu will send options.
+Return JSON only: {"action":"reply"|"handoff"|"stop","text":"<message to send, empty for stop>","reason":"<why, for Abu, max 15 words>","sentiment":"positive"|"neutral"|"negative"}`;
+  const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\nConversation:\n${thread}` }]) || '');
+  if (!out) return { skipped: 'model unavailable' };
+  return S.tx((db) => {
+    if (out.action === 'stop') { C.dnc(db, l.id, 'asked to stop: ' + (out.reason || '')); return { action: 'stop' }; }
+    let d = null;
+    if (out.text) { d = C.addDraft(db, l.id, agent, l.channel, out.text, 'reply'); d.status = 'pending'; }
+    if (out.action === 'handoff') C.handoff(db, l.id, out.reason || 'needs Abu', agent);
+    else C.say(db, agent, 'abu', `${l.company || l.name} replied. I drafted an answer for you to check in Needs you${out.reason ? ' (' + out.reason + ')' : ''}.`, { leadId: l.id });
+    return { action: out.action, draft: d?.id, reason: out.reason };
+  });
+}
+
 const OPS = {
   stage: (db, a) => C.setStage(db, a.id, a.stage, { value: a.value, note: a.note }), note: (db, a) => C.note(db, a.id, a.text),
   assign: (db, a) => C.assignChannel(db, a.id, a.channel, 'set by Abu'), dnc: (db, a) => C.dnc(db, a.id, 'set by Abu'),
@@ -132,7 +153,9 @@ export async function handle(method, pathname, headers, body) {
     if (actor !== 'abu') return json(401, { error: 'unauthorized' });
     if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS }); }
     if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
-    if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); return json(200, { ok: true, result: await S.tx((db) => OPS[body.op](db, body)) }); }
+    if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = await S.tx((db) => OPS[body.op](db, body));
+      const next = body.op === 'touch' && body.dir === 'in' ? await suggest(body.id).catch((e) => ({ error: e.message })) : undefined;
+      return json(200, { ok: true, result, next }); }
     return json(404, { error: 'not found' });
   } catch (e) { return json(400, { ok: false, error: e.message }); }
 }

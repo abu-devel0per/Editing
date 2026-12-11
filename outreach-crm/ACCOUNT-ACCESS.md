@@ -5,7 +5,8 @@ There are two kinds of agents, and they run in different places:
 | Runs in the cloud on a schedule (no computer needed) | Runs on your computer (needs your logged-in browser) |
 |---|---|
 | **CRM Manager**: every 3 hours | **LinkedIn Outreach**: hourly, 9:00–21:00 |
-| **Google Maps Leads**: daily | **Instagram & Threads**: hourly, 9:00–21:00 |
+| **Google Maps Leads**: daily | **Instagram & Threads, sending and inbox** (optional, see 3b) |
+| **Instagram & Threads, finding leads and drafting** | |
 | **Maps Outreach (email part)**: hourly: sends, follows up and **answers email replies** | **Maps Outreach (Instagram/WhatsApp part)**: with the social agent |
 
 The team chat in the CRM is always online. Agents reply there instantly, and the CRM Manager can change leads from the chat. The outreach work itself happens in the scheduled shifts, so a lead's reply is answered within about an hour.
@@ -21,7 +22,15 @@ Already connected: the **Gmail connector** on your Claude account (abudigitalwor
 Already connected: **Firecrawl** (search, places data and website scraping). Nothing to do.
 Optional and better: a Google Maps Places API key (Google Cloud Console → enable "Places API (New)"). Give it to Claude when asked; it is stored as a network secret, never in the code.
 
-## 3. LinkedIn, Instagram and Threads (your computer)
+## 3a. Instagram & Threads from your phone (cloud, works today)
+Meta has no API for cold DMs, so the cloud agent **finds leads and writes the messages, and you send them in one tap**:
+1. The agent searches Threads and Instagram with Firecrawl (`scripts/social-find.mjs`, key saved as a network secret for `api.firecrawl.dev`). It looks first for people publicly asking for editing, ads, websites or automation.
+2. Its drafts appear in the CRM under **Needs you**. Tap **Send myself**: the message is copied, Instagram or Threads opens on that person, and you paste and send. The CRM logs it.
+3. When someone replies, open their lead, paste their message, and tap **Log reply**. The agent drafts your answer within seconds. If they ask about price, a call or a free sample, it flags you instead.
+
+About 5 seconds per message, and your account only ever sends what you chose to send.
+
+## 3b. LinkedIn, Instagram and Threads on autopilot (your computer)
 LinkedIn and Meta offer **no API for sending cold messages**. Agents act through your own logged-in browser at human speed, which is the safest legitimate option.
 
 1. Install the **Claude desktop app** (Mac/Windows) and sign in with this Claude account.
