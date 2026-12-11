@@ -198,9 +198,8 @@ export function sweep(db) {
 }
 
 // ---------- drafts (approval queue) ----------
-// Instagram can only send by itself once Abu's account is connected through Unipile; until then drafts wait for approval.
-export const isLive = (ch) => ch !== 'instagram' || !!(process.env.UNIPILE_DSN && process.env.UNIPILE_API_KEY);
-export const sendModeOf = (ch) => { const m = CONFIG.sendMode[ch] || 'approve'; return m === 'auto' && !isLive(ch) ? 'approve' : m; };
+// Instagram and Threads are 'manual': the agent drafts, Abu taps Send in the CRM (copies the text and opens the chat).
+export const sendModeOf = (ch) => CONFIG.sendMode[ch] || 'approve';
 export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null) {
   const l = getLead(db, id); if (l.demo && agent !== 'seed') throw new Error('demo lead (fictional) - never contact');
   if (l.owner !== agent && agent !== 'seed') throw new Error(`${l.id} is owned by ${l.owner}; claim first`);
@@ -211,9 +210,12 @@ export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null
   event(db, 'draft', l.id, agent, `${kind} draft for ${ch} (${d.status})`);
   return d;
 }
-export function setDraft(db, did, status, text) {
+// via: Abu may send an Instagram draft on Threads or the reverse (same handle); the lead then stays on that app.
+export function setDraft(db, did, status, text, via) {
   const d = db.drafts.find((x) => x.id === did.toUpperCase()); if (!d) throw new Error('no draft ' + did);
   if (text) d.text = text;
+  const social = ['instagram', 'threads'];
+  if (status === 'sent' && via && via !== d.channel && social.includes(via) && social.includes(d.channel)) { const l = getLead(db, d.leadId); d.channel = via; l.channel = via; if (via === 'threads' && !l.ids.threads) l.ids.threads = l.ids.instagram; }
   d.status = status; d.decidedAt = now();
   if (status === 'sent') { touch(db, d.leadId, d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant }); }
   return d;

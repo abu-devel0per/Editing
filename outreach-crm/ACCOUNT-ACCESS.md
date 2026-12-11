@@ -22,25 +22,15 @@ Already connected: the **Gmail connector** on your Claude account (abudigitalwor
 Already connected: **Firecrawl** (search, places data and website scraping). Nothing to do.
 Optional and better: a Google Maps Places API key (Google Cloud Console → enable "Places API (New)"). Give it to Claude when asked; it is stored as a network secret, never in the code.
 
-## 3a. Instagram & Threads from your phone (cloud, works today)
-Meta has no API for cold DMs, so the cloud agent **finds leads and writes the messages, and you send them in one tap**:
-1. The agent searches Threads and Instagram with Firecrawl (`scripts/social-find.mjs`, key saved as a network secret for `api.firecrawl.dev`). It looks first for people publicly asking for editing, ads, websites or automation.
-2. Its drafts appear in the CRM under **Needs you**. Tap **Send myself**: the message is copied, Instagram or Threads opens on that person, and you paste and send. The CRM logs it.
-3. When someone replies, open their lead, paste their message, and tap **Log reply**. The agent drafts your answer within seconds. If they ask about price, a call or a free sample, it flags you instead.
+## 3a. Instagram & Threads from your phone (free, works today)
+Meta has no free way for software to send cold DMs, and Instagram and Threads don't let any link pre-fill a message. So the agent **does everything except pressing send**:
+1. The agent searches Threads and Instagram with Firecrawl (`scripts/social-find.mjs`, key saved as a network secret for `api.firecrawl.dev`). It looks first for people publicly asking for editing, ads, websites or automation, studies their work, and writes a personal message.
+2. The message appears in the CRM under **Needs you → Ready to send**. Tap **Send on Instagram** or **Send on Threads**: the message is copied and that person's chat opens in the app. Long-press the message box, **Paste**, **Send**. The CRM logs it and schedules the follow-ups.
+3. When someone replies, open their lead in the CRM, paste their message, and tap **Log reply**. The agent writes your answer within seconds and it appears in Ready to send, the same way. If they ask about price, a call or a free sample, it flags you instead.
 
-About 5 seconds per message, and your account only ever sends what you chose to send.
+About 5 seconds per message, costs nothing, and your account only ever sends what you chose to send, so it carries no ban risk.
 
-## 3b. Instagram on full autopilot from your phone (Unipile)
-No computer needed. The agent sends first messages and follow-ups, and the CRM answers replies within seconds.
-1. Sign up at **unipile.com** (7-day free trial, then about $55/month for up to 10 accounts, so LinkedIn and WhatsApp can be added on the same plan later).
-2. In the Unipile dashboard: **Accounts → Connect account → Instagram**, and log in with your Instagram (approve the login on your phone if Instagram asks).
-3. In the dashboard, copy your **DSN** (looks like `api8.unipile.com:13851`) and create an **API key** (Access tokens).
-4. In **Vercel → abu-outreach-crm → Settings → Environment Variables**, add `UNIPILE_DSN` and `UNIPILE_API_KEY` (Production). Tell Claude, which redeploys.
-5. Open the CRM → **Agents** → **Instagram auto-send** → **Check**. It should say "Connected", which also switches on instant replies.
-
-Safety: Instagram doesn't officially allow automated DMs, so the CRM sends like a careful human: max 15 new messages a day (raise by 5 a week if all is well), 45–120 seconds apart, only 9:00–18:00 your time, personalised text, and never to anyone already contacted on another platform. If Instagram ever shows a warning, set `dailyCaps.instagram` lower and tell Claude.
-
-## 3c. LinkedIn, Instagram and Threads with your own browser (Mac/Windows only)
+## 3b. LinkedIn, Instagram and Threads with your own browser (Mac/Windows only)
 LinkedIn and Meta offer **no API for sending cold messages**. Agents act through your own logged-in browser at human speed, which is the safest legitimate option.
 
 1. Install the **Claude desktop app** (Mac/Windows) and sign in with this Claude account.
@@ -59,8 +49,6 @@ LinkedIn and Meta offer **no API for sending cold messages**. Agents act through
    Keep the computer awake and Chrome open while they run.
 
 Safety limits are already set in `config.json` (`dailyCaps`): LinkedIn 25/day, Instagram 25, Threads 20, email 40, WhatsApp 15. Raise them slowly, about +5 a week, only if the accounts look healthy.
-
-**Alternative, if you'd rather not keep your computer on:** a unified messaging API such as **Unipile** (paid, around €50/month) connects your LinkedIn, Instagram and WhatsApp through a hosted login and lets cloud agents send and read messages. It's faster, but it still automates your personal accounts, which those platforms' terms don't allow. Ask Claude to add it if you choose it.
 
 ## 4. WhatsApp
 - **Default (safe):** agents write the WhatsApp message and you tap **Send myself** in *Needs you*, which opens WhatsApp with the message ready. Cold messages to numbers taken from Maps break WhatsApp's rules if automated and get numbers banned.

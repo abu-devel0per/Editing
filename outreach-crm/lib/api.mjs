@@ -5,8 +5,6 @@ import * as C from './core.mjs';
 import * as S from './store.mjs';
 import { run } from './commands.mjs';
 import { buildDemo } from './seed.mjs';
-import * as U from './unipile.mjs';
-import CONFIG from '../config.json' with { type: 'json' };
 
 const E = process.env, PASSWORD = E.CRM_PASSWORD, AGENT_TOKEN = E.CRM_AGENT_TOKEN, SESSION = E.CRM_SESSION_SECRET || 'local';
 const MODEL = E.CHAT_MODEL || 'google/gemini-2.5-flash';
@@ -120,80 +118,20 @@ Return JSON only: {"action":"reply"|"handoff"|"stop","text":"<message to send, e
     let d = null;
     if (out.text) { d = C.addDraft(db, l.id, agent, l.channel, out.text, 'reply'); if (d.mode !== 'auto') d.status = 'pending'; }
     if (out.action === 'handoff') C.handoff(db, l.id, out.reason || 'needs Abu', agent);
-    else C.say(db, agent, 'abu', d?.status === 'approved' ? `${l.company || l.name} replied; I answered: "${out.text}"` : `${l.company || l.name} replied. I drafted an answer for you to check in Needs you${out.reason ? ' (' + out.reason + ')' : ''}.`, { leadId: l.id });
+    else C.say(db, agent, 'abu', d?.status === 'approved' ? `${l.company || l.name} replied; I answered: "${out.text}"` : `${l.company || l.name} replied. My answer is ready in Needs you: tap Send to open the chat with it${out.reason ? ' (' + out.reason + ')' : ''}.`, { leadId: l.id });
     return { action: out.action, draft: d?.id, auto: d?.status === 'approved', reason: out.reason };
   });
-  if (res.auto && res.draft && l.channel === 'instagram') res.sent = await sendDraft(res.draft);
   return res;
 }
 
-// ---------- Instagram sending through Unipile ----------
-async function sendDraft(did) {
-  const got = await S.tx((db) => { const d = db.drafts.find((x) => x.id === did); if (!d || d.status !== 'approved' || d.channel !== 'instagram') return null;
-    d.status = 'sending'; d.tries = (d.tries || 0) + 1; return { d: { ...d }, l: JSON.parse(JSON.stringify(C.getLead(db, d.leadId))) }; });
-  if (!got) return null;
-  try {
-    const r = await U.sendInstagram(got.l, got.d.text);
-    return await S.tx((db) => { const l = C.getLead(db, got.d.leadId); if (r.chatId) l.ids.igChat = r.chatId; if (r.pid) l.ids.igPid = r.pid;
-      const d = C.setDraft(db, did, 'sent'); d.msgId = r.messageId; return { sent: did, lead: l.id }; });
-  } catch (e) {
-    await S.tx((db) => { const d = db.drafts.find((x) => x.id === did); const dead = d.tries >= 3 || [400, 403, 404, 422].includes(e.status); d.status = dead ? 'failed' : 'approved'; d.error = e.message;
-      if (dead) { const l = C.getLead(db, d.leadId); C.say(db, d.agent, 'abu', `I couldn't DM ${l.company || l.name} on Instagram (${e.message}). Draft ${d.id} is parked; send it yourself or ask me to retry.`, { kind: 'alert', leadId: l.id }); } });
-    return { error: e.message };
-  }
-}
-const localHour = () => Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: CONFIG.owner.timezone || 'Asia/Kolkata' }).format(new Date()));
-// Sends at most `max` approved Instagram drafts: replies any time; first messages and follow-ups only inside the send window and under the daily cap.
-async function dispatch({ max = 1 } = {}) {
-  if (!U.ready()) return { skipped: 'Instagram not connected (UNIPILE_DSN / UNIPILE_API_KEY missing)' };
-  const db = await S.load(), [a, b] = CONFIG.sendWindowLocal, inWindow = E.SEND_WINDOW_OFF === '1' || (localHour() >= a && localHour() < b);
-  let left = (CONFIG.dailyCaps.instagram || 15) - C.usage(db).instagram;
-  const ok = db.drafts.filter((d) => d.channel === 'instagram' && d.status === 'approved').filter((d) => { const l = db.leads.find((x) => x.id === d.leadId);
-    return l && !l.dnc && !l.demo && !l.mergedInto && (d.kind === 'reply' || (inWindow && !l.needsAbu)); })
-    .sort((x, y) => (x.kind === 'reply' ? 0 : 1) - (y.kind === 'reply' ? 0 : 1) || x.at.localeCompare(y.at));
-  const out = [];
-  for (const d of ok) { if (out.length >= max) break; if (d.kind !== 'reply' && left <= 0) continue; const r = await sendDraft(d.id); out.push(r); if (r?.sent && d.kind !== 'reply') left--; }
-  return { sent: out.filter((r) => r?.sent).length, errors: out.filter((r) => r?.error).map((r) => r.error), waiting: ok.length - out.length, inWindow, capLeft: left };
-}
-const HOOK_KEY = () => crypto.createHmac('sha256', SESSION).update('unipile-hook').digest('hex').slice(0, 32);
-// Unipile calls this for every Instagram message, received or sent from Abu's phone.
-async function hook(p) {
-  const m = U.parseHook(p);
-  if (m.accountType && m.accountType !== 'INSTAGRAM') return { ignored: 'not instagram' };
-  if (!m.text && !m.chatId) return { ignored: 'empty' };
-  const handle = (m.fromUrl.match(/instagram\.com\/([^/?#]+)/) || [])[1];
-  const res = await S.tx((db) => {
-    const L = db.leads.filter((l) => !l.mergedInto);
-    const l = L.find((x) => m.chatId && x.ids.igChat === m.chatId) || L.find((x) => m.fromPid && x.ids.igPid === m.fromPid) || (handle && L.find((x) => C.norm.handle(x.ids.instagram || '') === C.norm.handle(handle)));
-    if (!l) return { ignored: 'not a lead' };
-    if (m.chatId && !l.ids.igChat) l.ids.igChat = m.chatId;
-    if (m.fromSelf) { if (db.drafts.some((d) => d.msgId && d.msgId === m.messageId) || db.touches.some((t) => t.leadId === l.id && t.dir === 'out' && t.text === m.text && Date.now() - Date.parse(t.at) < 600e3)) return { ignored: 'our own send' };
-      C.touch(db, l.id, 'abu', 'instagram', 'out', m.text); return { logged: 'abu wrote', lead: l.id }; }
-    if (!m.fromSelf && m.fromPid && !l.ids.igPid) l.ids.igPid = m.fromPid;
-    C.touch(db, l.id, l.owner || 'abu', 'instagram', 'in', m.text);
-    if (l.needsAbu) { C.say(db, l.owner || 'crm-manager', 'abu', `${l.company || l.name} wrote again: "${m.text.slice(0, 200)}" (waiting for you: ${l.needsAbu})`, { kind: 'alert', leadId: l.id }); return { lead: l.id, waitingForAbu: true }; }
-    return { lead: l.id, answer: true };
-  });
-  if (res.answer) res.next = await suggest(res.lead);
-  return res;
-}
-
-const NET_OPS = new Set(['instagram', 'dispatch']); // these call Unipile, so they run outside the CRM transaction
 const OPS = {
   stage: (db, a) => C.setStage(db, a.id, a.stage, { value: a.value, note: a.note }), note: (db, a) => C.note(db, a.id, a.text),
   assign: (db, a) => C.assignChannel(db, a.id, a.channel, 'set by Abu'), dnc: (db, a) => C.dnc(db, a.id, 'set by Abu'),
   resolve: (db, a) => C.resolve(db, a.id), handoff: (db, a) => C.handoff(db, a.id, a.reason, 'abu'),
-  draft: (db, a) => C.setDraft(db, a.id, a.status, a.text), touch: (db, a) => C.touch(db, a.id, 'abu', a.channel, a.dir, a.text, { sentiment: a.sentiment }),
+  draft: (db, a) => C.setDraft(db, a.id, a.status, a.text, a.via), touch: (db, a) => C.touch(db, a.id, 'abu', a.channel, a.dir, a.text, { sentiment: a.sentiment }),
   add: (db, a) => C.addLead(db, a.lead, 'manual'), sweep: (db) => C.sweep(db), dedupe: (db, a) => C.dedupeScan(db, !!a.merge),
   cleardemo: (db) => C.clearDemo(db),
   seeddemo: (db) => { if (db.leads.length) throw new Error('CRM already has leads'); buildDemo(db); return true; },
-  instagram: async () => {
-    if (!U.ready()) return { connected: false, help: 'Add UNIPILE_DSN and UNIPILE_API_KEY in Vercel, then redeploy.' };
-    const accts = await U.accounts(), url = `https://${E.PUBLIC_HOST || 'abu-outreach-crm.vercel.app'}/api/hooks/unipile?k=${HOOK_KEY()}`;
-    const ig = accts.find((x) => (x.type || '').toUpperCase() === 'INSTAGRAM'); if (ig) await U.registerWebhook(url);
-    return { connected: !!ig, account: ig ? { name: ig.name, status: ig.status } : null, webhook: !!ig, others: accts.filter((x) => x !== ig).map((x) => x.type) };
-  },
-  dispatch: async () => dispatch({ max: 1 }),
   read: (db) => { (db.chat || []).forEach((m) => m.readBy.includes('abu') || m.readBy.push('abu')); return true; },
 };
 
@@ -210,11 +148,6 @@ export async function handle(method, pathname, headers, body, query = '') {
       return json(200, { ok: true }, { 'set-cookie': `crm=${exp}.${sign('abu.' + exp)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}` });
     }
     if (pathname === '/api/logout') return json(200, { ok: true }, { 'set-cookie': 'crm=; Path=/; Max-Age=0' });
-    if (pathname === '/api/hooks/unipile' && method === 'POST') {
-      if (!same(new URLSearchParams(query || '').get('k') || '', HOOK_KEY())) return json(401, { error: 'bad hook key' });
-      return json(200, await hook(body || {}));
-    }
-    if (pathname === '/api/dispatch' && method === 'POST') { if (!actor) return json(401, { error: 'unauthorized' }); return json(200, await dispatch({ max: Math.min(Number(body?.max) || 1, 5) })); }
     if (pathname === '/api/cli' && method === 'POST') {
       if (!actor) return json(401, { error: 'unauthorized' });
       return json(200, { out: await run(body.argv || [], actor === 'abu' && !PASSWORD ? 'abu' : 'agent') });
@@ -222,7 +155,7 @@ export async function handle(method, pathname, headers, body, query = '') {
     if (actor !== 'abu') return json(401, { error: 'unauthorized' });
     if (pathname === '/api/db') { const db = await S.load(); return json(200, { ...db, config: C.CONFIG, stats: C.stats(db), agents: C.AGENTS }); }
     if (pathname === '/api/chat' && method === 'POST') return json(200, await chat(body));
-    if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = NET_OPS.has(body.op) ? await OPS[body.op](body) : await S.tx((db) => OPS[body.op](db, body));
+    if (pathname === '/api/op' && method === 'POST') { if (!OPS[body.op]) throw new Error('unknown op'); const result = await S.tx((db) => OPS[body.op](db, body));
       const next = body.op === 'touch' && body.dir === 'in' ? await suggest(body.id).catch((e) => ({ error: e.message })) : undefined;
       return json(200, { ok: true, result, next }); }
     return json(404, { error: 'not found' });
