@@ -15,6 +15,7 @@ const P = {
   agents: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>',
   activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
   reports: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>', flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
@@ -51,6 +52,16 @@ function render() {
     NAV.map(([k, t]) => `<a class="nav ${view === k ? 'on' : ''}" href="#${k}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}${k === 'chat' && unreadN() ? `<span class="badge">${unreadN()}</span>` : ''}</a>`).join('') +
     `<div class="foot"><b><span class="pulse"></span>Agents synced</b>${D.events.length ? 'Last update ' + rel(D.events.at(-1).at) : 'No activity yet'}<br>${s.dupBlocked} duplicate contacts prevented${D.config && location.hostname !== 'localhost' ? '<br><a href="#" id="logout" class="dim">Sign out</a>' : ''}</div>`;
   if ($('#logout')) $('#logout').onclick = async (e) => { e.preventDefault(); await fetch('/api/logout'); location.reload(); };
+  const T = [['overview', 'Home'], ['chat', 'Chat'], ['inbox', 'Needs you'], ['leads', 'Leads']], more = ['pipeline', 'agents', 'activity', 'reports'], dark = document.documentElement.dataset.theme !== 'light';
+  $('#tabbar').innerHTML = T.map(([k, t]) => `<a href="#${k}" class="${view === k ? 'on' : ''}">${I(k)}<span>${t}</span>${k === 'inbox' && needs ? `<span class="badge">${needs}</span>` : ''}${k === 'chat' && unreadN() ? `<span class="badge">${unreadN()}</span>` : ''}</a>`).join('') +
+    `<button id="moreBtn" class="${more.includes(view) ? 'on' : ''}">${I('more')}<span>More</span></button>`;
+  $('#sheet').innerHTML = '<div class="grab"></div>' + more.map((k) => `<a href="#${k}">${I(k)}${NAV.find((n) => n[0] === k)[1]}</a>`).join('') +
+    `<button id="sTheme">${I(dark ? 'sun' : 'moon')}${dark ? 'Light mode' : 'Dark mode'}</button><button id="sSweep">${I('refresh')}Run manager sweep</button>${location.hostname !== 'localhost' ? `<button id="sOut">${I('x')}Sign out</button>` : ''}`;
+  $('#moreBtn').onclick = () => { $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); };
+  $$('#sheet a').forEach((a) => (a.onclick = closeSheet));
+  $('#sTheme').onclick = () => { closeSheet(); $('#theme').click(); };
+  $('#sSweep').onclick = () => { closeSheet(); $('#sweep').click(); };
+  if ($('#sOut')) $('#sOut').onclick = async () => { await fetch('/api/logout'); location.reload(); };
   $('#title').textContent = NAV.find((n) => n[0] === view)?.[1] || 'Overview';
   $('#theme').innerHTML = I(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon');
   $('#sweep').innerHTML = I('refresh');
@@ -115,7 +126,8 @@ const V = {
       ${sel('stage', Object.entries(ST).map(([k, v]) => [k, v[0]]), 'All stages')}${sel('service', Object.entries(SV).map(([k, v]) => [k, v[0]]), 'All services')}
       ${sel('channel', Object.entries(CH).map(([k, v]) => [k, v[0]]), 'All channels')}${sel('owner', Object.keys(D.agents).map((k) => [k, D.agents[k].label]), 'All agents')}
       <span class="dim small" style="margin-left:auto">${L.length} leads</span><button class="btn" id="addLead">${I('note')}Add lead</button><a class="btn ghost" href="/api/db" download="crm.json">Export</a></div>
-      <div class="card" style="padding:0;overflow:clip"><table class="tbl"><thead><tr>${th('lead', 'Lead')}<th>Services</th><th>Channel</th><th>Agent</th>${th('stage', 'Stage')}${th('fit', 'Fit')}${th('value', 'Value')}${th('last', 'Last touch')}</tr></thead><tbody>
+      <div class="lcards">${L.map((l) => `<div class="lcard" data-lead="${l.id}">${av(l)}<div class="grow"><b>${esc(nm(l))}</b><div class="s">${esc([l.role || l.category, l.city].filter(Boolean).join(' · '))}</div><div class="m">${pill(l.stage)}${chan(l.channel)}</div></div><div class="r">${l.value ? `<b class="num">${money(l.value)}</b>` : ''}<span>${rel(l.lastTouchAt)}</span></div></div>`).join('') || '<div class="card empty">No leads match these filters.</div>'}</div>
+      <div class="card tbl-wrap" style="padding:0;overflow:clip"><table class="tbl"><thead><tr>${th('lead', 'Lead')}<th>Services</th><th>Channel</th><th>Agent</th>${th('stage', 'Stage')}${th('fit', 'Fit')}${th('value', 'Value')}${th('last', 'Last touch')}</tr></thead><tbody>
       ${L.map((l) => `<tr data-lead="${l.id}"><td><div class="lead-cell">${av(l)}<div><b>${esc(nm(l))} ${l.needsAbu ? `<span class="flag" title="${esc(l.needsAbu)}">${I('flag')}</span>` : ''}</b><span>${esc([l.company && l.name, l.role || l.category, l.city].filter(Boolean).join(' · '))}</span></div></div></td>
         <td>${l.services.map(svc).join(' ')}</td><td>${chan(l.channel)}</td><td class="small muted">${esc(D.agents[l.owner]?.label || '—')}</td><td>${pill(l.stage)}</td>
         <td><div class="fit"><div class="track"><div class="fill" style="width:${l.fit || 0}%"></div></div><span class="num">${l.fit ?? '—'}</span></div></td><td class="num">${l.value ? money(l.value) : '<span class="dim">—</span>'}</td><td class="small muted">${rel(l.lastTouchAt)}</td></tr>`).join('')}
@@ -155,7 +167,7 @@ const V = {
     <section class="thread"><header><div class="rav ${room}">${I(room === 'all' ? 'chat' : AG[room][0])}</div><div><b>${head[0]}</b><div class="small dim">${esc(head[1])}</div></div></header>
     <div class="msgs" id="msgs">${M.map(bubble).join('') || '<div class="empty">Say hi. Give instructions like “Focus on agencies in London this week” or “Mark Saffron Table as won, $900”.</div>'}${sending ? `<div class="bub them typing"><span></span><span></span><span></span></div>` : ''}</div>
     <div class="chips">${(room === 'all' ? ['Status update, everyone?', 'Focus on marketing agencies in London and Dubai this week', 'Pause all outreach until Monday'] : room === 'crm-manager' ? ['Give me today’s summary', 'Which channel replies best?', 'Mark Saffron Table as won, $900'] : ['What’s in your queue today?', 'Use a more casual tone in first messages', 'Prioritise leads with fit above 80']).map((c) => `<button class="chipbtn" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <form class="composer" id="composer"><textarea id="msgIn" rows="1" placeholder="Message ${esc(head[0])}…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn pri" ${sending ? 'disabled' : ''}>${I('send')}Send</button></form></section></div>`;
+    <form class="composer" id="composer"><textarea id="msgIn" rows="1" placeholder="Message ${esc(head[0])}…" title="Enter to send, Shift+Enter for a new line"></textarea><button class="btn pri" aria-label="Send" ${sending ? 'disabled' : ''}>${I('send')}<span>Send</span></button></form></section></div>`;
   },
   reports() { return D.reports.slice().reverse().map((r) => `<div class="card"><h3>${I('spark', 'var(--acc)')}${esc(r.title)}<span class="sub">${new Date(r.at).toLocaleString()}</span></h3><div class="md">${md(r.body)}</div></div>`).join('') || '<div class="card empty">No briefs yet. Run the CRM manager.</div>'; },
 };
@@ -203,7 +215,7 @@ function drawer(id, keepScroll) {
   const T = D.touches.filter((t) => t.leadId === id).map((t) => ({ at: t.at, html: `<div class="it ${t.dir}"><div class="ic" style="--c:var(${CH[t.channel][1]})">${I(t.channel)}</div><div><div class="small"><b>${t.dir === 'out' ? esc(D.agents[t.agent]?.label || 'You') : esc(nm(l))}</b> <span class="dim">· ${t.kind} · ${rel(t.at)}</span></div><div class="msg">${esc(t.text)}</div></div></div>` }));
   const E = D.events.filter((e) => e.leadId === id && !['sent', 'reply'].includes(e.kind)).map((e) => ({ at: e.at, html: `<div class="it"><div class="ic" style="--c:${(EV[e.kind] || [])[1]}">${I((EV[e.kind] || ['spark'])[0])}</div><div class="small"><span class="muted">${esc(e.text)}</span> <span class="dim">· ${esc(D.agents[e.agent]?.label || e.agent)} · ${rel(e.at)}</span></div></div>` }));
   const ids = ['email', 'whatsapp', 'instagram', 'threads', 'linkedin', 'website'].filter((c) => (c === 'whatsapp' ? l.ids.phone : l.ids[c]));
-  el.innerHTML = `<div class="hd">${av(l)}<div style="flex:1;min-width:0"><h2>${esc(nm(l))}</h2><div class="muted small">${esc([l.company && l.name, l.role || l.category, [l.city, l.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div>
+  el.innerHTML = `<div class="grab"></div><div class="hd">${av(l)}<div style="flex:1;min-width:0"><h2>${esc(nm(l))}</h2><div class="muted small">${esc([l.company && l.name, l.role || l.category, [l.city, l.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</div>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">${l.services.map(svc).join('')}${l.dnc ? '<span class="pill" style="--c:var(--bad)">Do not contact</span>' : ''}</div></div><button class="icon-btn" id="closeD" aria-label="Close">${I('x')}</button></div>
   <div class="bd">
     ${l.needsAbu ? `<div class="callout">${I('flag')}<div style="flex:1"><b>Needs you:</b> ${esc(l.needsAbu)}</div><button class="btn sm" data-resolve="${l.id}">Resolve</button></div>` : ''}
@@ -218,6 +230,12 @@ function drawer(id, keepScroll) {
   </div>`;
   el.classList.add('on'); $('#scrim').classList.add('on'); if (top) $('.bd', el).scrollTop = top;
   $('#closeD').onclick = closeDrawer;
+  let y0 = null;
+  [$('.hd', el), $('.grab', el)].forEach((h) => {
+    h.ontouchstart = (e) => { y0 = e.touches[0].clientY; el.style.transition = 'none'; };
+    h.ontouchmove = (e) => { const dy = e.touches[0].clientY - y0; if (y0 != null && dy > 0) el.style.transform = `translateY(${dy}px)`; };
+    h.ontouchend = (e) => { const dy = e.changedTouches[0].clientY - y0; el.style.transition = ''; el.style.transform = ''; y0 = null; if (dy > 90) closeDrawer(); };
+  });
   $$('[data-stage]', el).forEach((b) => (b.onclick = () => op({ op: 'stage', id, stage: b.dataset.stage }, 'Stage → ' + ST[b.dataset.stage][0])));
   $('#saveVal').onclick = () => op({ op: 'stage', id, stage: l.stage, value: $('#val').value || null }, 'Value saved');
   $$('[data-assign]', el).forEach((b) => (b.onclick = (e) => { e.preventDefault(); op({ op: 'assign', id, channel: b.dataset.assign }, 'Channel switched'); }));
@@ -227,6 +245,7 @@ function drawer(id, keepScroll) {
   $('#dncBtn').onclick = () => confirm(`Never contact ${nm(l)} again, on any platform?`) && op({ op: 'dnc', id }, 'Suppressed on every channel');
   bindCommon(el);
 }
+function closeSheet() { $('#sheet').classList.remove('on'); if (!openId) $('#scrim').classList.remove('on'); }
 function closeDrawer() { openId = null; $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
 
 // ---------- events ----------
@@ -280,7 +299,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('#pal').classList.remove('on'); closeDrawer(); }
   if ($('#pal').classList.contains('on')) { if (e.key === 'ArrowDown') { palIdx++; palRender(); } if (e.key === 'ArrowUp') { palIdx = Math.max(0, palIdx - 1); palRender(); } if (e.key === 'Enter') palGo(palIdx); }
 });
-$('#scrim').onclick = closeDrawer;
+$('#scrim').onclick = () => { closeSheet(); closeDrawer(); };
 $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('crm-theme', t); render(); };
 $('#sweep').onclick = () => op({ op: 'sweep' }).then((r) => r && toast(r.length ? r.length + ' leads updated by sweep' : 'Sweep: nothing to do'));
 addEventListener('hashchange', () => { view = location.hash.slice(1) || 'overview'; closeDrawer(); render(); scrollTo(0, 0); });
