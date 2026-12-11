@@ -143,7 +143,7 @@ const V = {
   },
   agents() {
     const today = new Date().toISOString().slice(0, 10);
-    return `${healthCard()}<div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Agents draft · email sends itself · you tap Send for WhatsApp, Instagram, Threads & LinkedIn</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
+    return `${healthCard()}${phoneCard()}<div class="card"><h3>How work flows</h3><div class="flow"><span class="n">${I('pin')} Maps Leads</span><span class="a">+</span><span class="n">LinkedIn</span><span class="a">+</span><span class="n">Instagram & Threads</span><span class="a">→ find</span><span class="n" style="border-color:var(--acc)">CRM Manager · dedup + pick channel</span><span class="a">→ one owner per lead →</span><span class="n">Agents draft · email sends itself · you tap Send for WhatsApp, Instagram, Threads & LinkedIn</span><span class="a">→ replies →</span><span class="n" style="border-color:var(--warn)">You, when needed</span></div></div>
     <div class="grid g3">${Object.entries(D.agents).map(([k, a]) => { const own = D.live.filter((l) => l.owner === k), found = D.live.filter((l) => l.source === k).length;
       const sent = D.touches.filter((t) => t.agent === k && t.dir === 'out').length, sentToday = D.touches.filter((t) => t.agent === k && t.dir === 'out' && t.at.startsWith(today)).length;
       const replies = own.filter((l) => l.repliedOn).length, last = D.events.filter((e) => e.agent === k).at(-1);
@@ -237,6 +237,19 @@ function link(l, c, text = '', how) {
 function agentStatus(k) { const h = D.health.agents[k]; if (!h) return '';
   const c = h.status === 'ok' ? 'var(--good)' : h.status === 'late' ? 'var(--warn)' : 'var(--bad)';
   return `<span class="pill" style="--c:${c}">${h.status === 'ok' ? 'Running' : h.status === 'late' ? 'Late' : 'Not running'}</span> last active ${h.lastActiveAgo} · every ${h.everyHours}h`; }
+// Replies on WhatsApp, Instagram, Threads and LinkedIn reach the CRM from Abu's Android notifications.
+const hookUrl = () => `${location.origin}/api/inbound?k=${D.inboundKey}`;
+function copyHook() { copy(hookUrl()); toast('Link copied. Paste it in MacroDroid (see the steps)'); }
+function phoneCard() { const ib = D.inbound || {}, un = ib.unmatched || [];
+  return `<div class="card"><h3>${I('send')}Replies logged automatically<span class="sub">${ib.last ? 'last one ' + rel(ib.last.at) : 'phone not connected yet'}</span></h3>
+  <p class="small muted" style="margin-top:0">Email replies are read from Gmail. For WhatsApp, Instagram, Threads and LinkedIn, your Android phone forwards each new-message notification here: the CRM finds the lead, logs the reply and the agent drafts your answer in <b>Needs you</b>. Works whenever your phone is on; nothing is lost while it's off, notifications are sent when it's back.</p>
+  <ol class="small" style="padding-left:18px;line-height:1.7;margin:8px 0">
+    <li>Install <b>MacroDroid</b> (free) from the Play Store.</li>
+    <li>Add macro → Trigger <b>Notification received</b> → apps: WhatsApp, WhatsApp Business, Instagram, Threads, LinkedIn · tick <b>Ignore ongoing notifications</b>.</li>
+    <li>Action <b>HTTP request</b> → POST to your link below → body <b>Form</b> with <code>app</code> = <code>{not_app_package}</code>, <code>title</code> = <code>{not_title}</code>, <code>text</code> = <code>{notification}</code>, <code>big</code> = <code>{not_text_big}</code>.</li>
+    <li>Allow MacroDroid notification access and turn off battery optimisation for it.</li></ol>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" onclick="copyHook()">${I('send')}Copy my phone link</button><span class="small dim">Private: anyone with it can add replies.</span></div>
+  ${un.length ? `<div class="small dim" style="margin-top:14px">Ignored lately (not someone the agents messaged):</div><div class="list">${un.slice(0, 5).map((u) => `<div class="row small"><span class="grow">${chan(u.channel)} <b>${esc(u.who)}</b> <span class="dim">${esc(u.text.slice(0, 60))}</span></span><span class="dim">${rel(u.at)}</span></div>`).join('')}</div>` : ''}</div>`; }
 function healthCard() { const H = D.health, col = { error: 'var(--bad)', warn: 'var(--warn)', info: 'var(--tx3)' };
   return `<div class="card"><h3>${I('agents')}System health<span class="sub">checked ${rel(H.at)}</span></h3>
   <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><span class="num" style="font-size:34px;font-weight:700;letter-spacing:-.03em;color:${H.score >= 85 ? 'var(--good)' : H.score >= 60 ? 'var(--warn)' : 'var(--bad)'}">${H.score}</span><span class="dim">/100</span></div>

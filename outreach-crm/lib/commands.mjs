@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import * as C from './core.mjs';
 import * as S from './store.mjs';
 import * as M from './monitor.mjs';
+import * as IN from './inbound.mjs';
 
 export async function run(argv, actor) {
 const [cmd = 'help', ...rest] = argv; let OUT = [];
@@ -28,6 +29,7 @@ const H = {
   emailplan [agent]                  approved emails, who can get one now (their local 9-18, weekdays), cap left
   sent <draftId> [--thread <gmailThreadId>] [--msg <gmailMessageId>]   after sending an email, keep the thread for follow-ups
   inboxquery [agent] [--days 3]      Gmail queries for replies and bounces   bounce <id>   email bounced → next channel
+  inbound <linkedin|whatsapp|instagram|threads> "<sender name or handle>" "<their message>"   log a reply found elsewhere (e.g. a LinkedIn email); "accepted your invitation" marks LinkedIn accepted
   mapsdone [add "<category> | <region>"]   Maps search progress (used by scripts/maps-find.mjs next)
   claim  <id> <agent> [channel]      must pass before any first message
   lead   <id>                        lead card + last touches
@@ -78,6 +80,8 @@ const H = {
   inboxquery: async () => { const db = await S.load(); const L = db.leads.filter((l) => (!pos[0] || l.owner === pos[0]) && l.ids.email && ['contacted', 'replied', 'interested', 'call', 'proposal'].includes(l.stage) && (l.channelsTried || []).includes('email'));
     const q = []; for (let i = 0; i < L.length; i += 20) q.push(`from:(${L.slice(i, i + 20).map((l) => l.ids.email).join(' OR ')}) newer_than:${f.days || 3}d`);
     q.push(`from:(mailer-daemon OR postmaster) newer_than:${f.days || 3}d`); out(q.join('\n')); },
+  inbound: async () => { const r = await S.tx((db) => IN.log(db, { app: pos[0], title: pos[1], text: pos.slice(2).join(' ') }));
+    out(r.status === 'logged' ? `LOGGED reply from ${r.leadId}: draft your answer (lead ${r.leadId})` : r.status === 'accepted' ? `ACCEPTED ${r.leadId}: write the first LinkedIn message` : `${r.status.toUpperCase()} ${r.why || r.who || r.leadId || ''}`); },
   bounce: async () => { const l = await S.tx((db) => C.bounce(db, pos[0])); out(`BOUNCED ${l.id} → ${l.channel || 'no channel left'}`); },
   touch: async () => { const t = await S.tx((db) => C.touch(db, pos[0], pos[1], pos[2], pos[3], pos[4], { sentiment: f.sentiment, kind: f.kind, variant: f.variant, how: f.how })); out(`${t.id} logged`); },
   handoff: async () => { await S.tx((db) => C.handoff(db, pos[0], pos[2], pos[1])); out('FLAGGED'); },
