@@ -16,6 +16,14 @@ initCommon();
 document.querySelector('.switch').innerHTML = SERVICES.map(s =>
   `<a href="/work/${s.id}.html" class="${s.id === id ? 'on' : ''}" ${s.id === id ? 'aria-current="page"' : ''}><i class="dot" style="--c:${s.color}"></i>${s.short}</a>`).join('');
 
+/* category filter (only on pages that define filters) */
+const fl = page.filters && document.createElement('div');
+if (fl) {
+  fl.className = 'filters'; fl.setAttribute('role', 'group'); fl.setAttribute('aria-label', 'Filter projects');
+  fl.innerHTML = ['All', ...page.filters].map((f, i) => `<button type="button" class="${i ? '' : 'on'}" aria-pressed="${i ? 'false' : 'true'}" data-f="${f}">${f}</button>`).join('');
+  document.querySelector('.grid').before(fl);
+}
+
 /* grid */
 const hues = { 'video-editing': ['#FF9A62,#C2410C', '#8B7CF6,#3B2C8F', '#2B2B30,#0E0E10', '#5EEAD4,#0F766E', '#FFD39A,#D97706', '#93C5FD,#1D4ED8'],
   'ai-ads': ['#D8B4FE,#7C3AED', '#F0ABFC,#A21CAF', '#2B2B30,#0E0E10', '#C4B5FD,#4C1D95', '#FBCFE8,#BE185D', '#A78BFA,#312E81'],
@@ -56,6 +64,15 @@ if (!page.projects.length) {
     : p.link ? `<a class="open" href="${p.link}" target="_blank" rel="noopener" aria-label="Open ${p.title}">${inner}</a>` : `<div>${inner}</div>`;
   return `<article class="proj ${p.size || 'square'}" data-type="${p.type}">${action}</article>`;
 }).join('');
+
+if (fl) fl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  fl.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+  const f = b.dataset.f;
+  const items = [...grid.children];
+  items.forEach(it => it.classList.toggle('hide', f !== 'All' && it.dataset.type !== f));
+  if (!reduced) gsap.fromTo(items.filter(i => !i.classList.contains('hide')), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power3.out' });
+});
 
 /* video modal */
 const modal = document.querySelector('.modal');
