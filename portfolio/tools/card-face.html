@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  Source for public/img/card-face-v3.jpg (the front of the 3D ID card).
+  Render it with:  node tools/render-card-face.cjs
+  Photo: tools/card-photo.jpg (920 x 720).
+-->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Inter Tight'; src: url(../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'JB Mono'; src: url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+html, body { margin: 0; }
+.card { position: relative; width: 1080px; height: 1720px; background: #111113; overflow: hidden; font-family: 'Inter Tight', sans-serif; color: #F5F5F7; }
+.wm { position: absolute; left: -60px; top: 760px; font-size: 820px; font-weight: 700; line-height: 1; color: #18181A; letter-spacing: -.06em; }
+.notch { position: absolute; left: 448px; top: 52px; width: 184px; height: 36px; border-radius: 18px; background: #050505; }
+.top { position: absolute; left: 80px; right: 80px; top: 136px; display: flex; justify-content: space-between; font-family: 'JB Mono', monospace; font-weight: 500; letter-spacing: .3em; }
+.top .me { font-size: 36px; color: #F5F5F7; }
+.top .id { font-size: 30px; color: #8C8C8E; margin-top: 4px; margin-right: -.3em; }
+.photo { position: absolute; left: 80px; top: 230px; width: 920px; height: 720px; border-radius: 44px; overflow: hidden; }
+.photo img { display: block; width: 100%; height: 100%; }
+.name { position: absolute; left: 76px; top: 975px; font-size: 190px; font-weight: 700; letter-spacing: -.06em; line-height: 1; }
+.role { position: absolute; left: 80px; top: 1185px; font-size: 50px; font-weight: 400; letter-spacing: -.025em; color: #D8D8DC; }
+.cols { position: absolute; left: 80px; right: 80px; top: 1290px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.cols > div { border-top: 3px solid #2C2C2E; padding-top: 34px; }
+.cols .k { font-family: 'JB Mono', monospace; font-weight: 500; font-size: 30px; letter-spacing: .2em; color: #8C8C8E; }
+.cols .v { margin-top: 12px; font-size: 48px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 16px; }
+.dot { width: 20px; height: 20px; border-radius: 50%; background: #2DCF55; box-shadow: 0 0 14px rgba(45,207,85,.6); }
+.bar { position: absolute; left: 80px; right: 80px; top: 1576px; height: 72px; border-radius: 36px; background: #F5F5F7; display: flex; justify-content: center; align-items: center; }
+.bar svg { height: 30px; }
+</style></head>
+<body>
+<div class="card">
+  <div class="wm">A</div>
+  <div class="notch"></div>
+  <div class="top"><span class="me">ABU</span><span class="id">FREELANCER ID</span></div>
+  <div class="photo"><img src="card-photo.jpg" alt=""></div>
+  <div class="name">Abu</div>
+  <div class="role">Editor · AI creator · Developer</div>
+  <div class="cols">
+    <div><div class="k">STATUS</div><div class="v"><i class="dot"></i>Available</div></div>
+    <div><div class="k">WORKS</div><div class="v">Worldwide</div></div>
+  </div>
+  <div class="bar"><svg id="bc" viewBox="0 0 340 30"></svg></div>
+</div>
+<script>
+  // simple decorative barcode
+  const w = [3,1,2,1,3,2,1,1,3,1,2,2,1,3,1,1,2,1,3,2,1,2,1,3,1,1,2,3,1,2,1,1,3,1,2,1,2,3,1,1,2,1,3,2,1,1,2,1,3,1];
+  let x = 0, s = '';
+  w.forEach((b, i) => { if (i % 2 === 0) s += `<rect x="${x}" y="0" width="${b*2}" height="30" fill="#111113"/>`; x += b * 2 + 2; });
+  const bc = document.getElementById('bc'); bc.setAttribute('viewBox', `0 0 ${x} 30`); bc.innerHTML = s;
+</script>
+</body></html>

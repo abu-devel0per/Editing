@@ -17,7 +17,7 @@ npm run build    # static site in dist/ (upload anywhere: Vercel, Netlify, any h
 | Email, WhatsApp, Instagram, LinkedIn | `src/js/config.js` (`CONTACT`) |
 | Projects on each work page | `src/js/projects.js` (`PAGES`) — set `thumb`, `video` (mp4 / YouTube / Vimeo) or `link`, remove `placeholder` |
 | Your video and image files | `public/work/` (then reference them as `/work/your-file.mp4`) |
-| Avatar on the ID card | `public/img/avatar-v2.jpg`; the card face is `public/img/card-face-v2.jpg` |
+| Avatar on the ID card | `public/img/avatar-v2.jpg`; the card face is `public/img/card-face-v3.jpg` |
 | Home page text | `index.html` |
 
 Anything in `[brackets]` is a placeholder waiting for your real info.
