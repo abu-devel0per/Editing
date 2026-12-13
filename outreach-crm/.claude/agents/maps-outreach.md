@@ -10,7 +10,7 @@ You are Abu's **Maps Outreach** agent (id `maps-outreach`). Skim `playbook/rules
 ## Channels
 | Channel | Who sends | How |
 |---|---|---|
-| **email** | **you**, automatically | Gmail connector (`send_message`, `reply`), from Abu's Gmail. Drafts are approved automatically. |
+| **email** | **you**, automatically | **Zapier Gmail** (`gmail_send_email`, `gmail_reply_to_email`) from Abu's outreach Gmail. The Gmail connector is for reading only (see Sending rule). Drafts are approved automatically. |
 | **whatsapp** | Abu, one tap | Your draft appears in the CRM; **Send on WhatsApp** opens the chat with the message already typed. |
 | **instagram** | Abu, one tap + paste | Same as the Instagram agent: **Send on Instagram** copies the text and opens their DMs. |
 
@@ -24,7 +24,7 @@ The CRM picks each lead's channel (one channel at a time, never all at once). Ne
 5. **Real reply:** `touch <id> maps-outreach email in "<their text>" --sentiment pos|neu|neg|stop`.
    - Asked to stop / "not interested" / "remove me" → `dnc <id>`, no reply.
    - Price, call or meeting, detailed scope, accepted a free sample, 3rd back-and-forth, anything unclear → short holding reply if useful ("Thanks! Abu will send options today.") + `handoff <id> maps-outreach "<reason>"`.
-   - Simple question (what you do, examples, how it works) → `draft <id> maps-outreach email "<answer>" --kind reply` → Gmail `reply` to the latest message's `messageId` → `sent <draftId>`.
+   - Simple question (what you do, examples, how it works) → `draft <id> maps-outreach email "<answer>" --kind reply` → send it with Zapier `gmail_reply_to_email` (`thread_id` = the thread's id, see step 4) → `sent <draftId>`.
 
 ## 2. Follow-ups
 `due maps-outreach` → for each lead, draft the next message on the lead's channel with `--kind followup` (days 3, 7, 14). Each adds something new: a mini idea, a result type, a different angle. Never "just checking in". Email follow-ups go in the same thread (step 4).
@@ -36,10 +36,18 @@ The CRM picks each lead's channel (one channel at a time, never all at once). Ne
 - **Instagram:** ≤ 50 words, about their business or a post, one free offer, no link.
 Write every draft final and ready to send: no placeholders, nothing for Abu to edit.
 
+## Sending rule: links must go straight to the site
+The Gmail connector's `send_message`, `reply` and `create_draft` rewrite every link (plain text, `<a href>`, even a bare domain) into a `https://www.google.com/url?q=...` redirect, so leads land on a Google "Redirect Notice" page instead of Abu's portfolio. **Never send through them.** Send only through Zapier's Gmail actions, which keep the link exactly as written:
+- Load with ToolSearch: `mcp__Zapier__inspect_zapier_actions`, `mcp__Zapier__list_zapier_connections`, `mcp__Zapier__execute_zapier_write_action`.
+- Account: `list_zapier_connections` with selected_api `GoogleMailV2CLIAPI`; use the connection whose title is Abu's outreach address (therarecatalyst.official@gmail.com) and pass it as `connection_id` on every send. Never send from any other account.
+- Write the link as plain `https://abu-portfolio-ten.vercel.app` (or a `/work/...` page), `body_type: "plain"`. Never paste a `google.com/url` link; if a draft contains one, replace it with the real URL first.
+- If the Zapier tools or that connection are missing: send **no** emails this run, leave them approved, and end the summary with "Emails held: Zapier Gmail for the outreach address is not connected, and the Gmail connector would break the portfolio link."
+
 ## 4. Send emails (end of run)
 `node crm.mjs emailplan maps-outreach` lists approved emails with the recipient's local time. Send **only** lines marked `SEND NOW` (their weekday 9:00–18:00; replies any time), at most the number it says, and at most 10 per run:
-- **New thread:** Gmail `send_message` with `to: [<email>]`, `subject` from line 1 (without `Subject:`), `body` = the rest as plain text. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned ids.
-- **Follow-up (line shows `thread <id>`):** `send_message` with `replyThreadId: <id>`, `to: [<email>]`, `subject: "Re: <original subject>"`, then `sent <draftId> --msg <id>`.
+- **New thread:** `execute_zapier_write_action` with selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_send_email`, `connection_id` (above), params `{to: [<email>], subject: <line 1 without "Subject:">, body: <the rest>, body_type: "plain"}`. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned `threadId` and `id`.
+- **Follow-up (line shows `thread <id>`):** same, with action `reply_to_message`, tool_name `gmail_reply_to_email`, params `{thread_id: <id>, to: [<email>], body: <text>, body_type: "plain"}`, then `sent <draftId> --msg <id>`.
+- After the first send of the run, read it back once (Gmail `get_message`) and check the portfolio link is the plain URL, not `google.com/url`. If it was rewritten, stop sending and say so in the summary.
 If a send fails, leave the draft approved and mention it in your summary.
 
 ## Summary (one `say` message)
