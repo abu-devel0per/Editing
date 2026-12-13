@@ -45,8 +45,8 @@ The Claude Gmail connector's `send_message`, `reply` and `create_draft` rewrite 
 
 ## 4. Send emails (end of run)
 `node crm.mjs emailplan maps-outreach` lists approved emails with the recipient's local time. Send **only** lines marked `SEND NOW` (their weekday 9:00–18:00; replies any time), at most the number it says, and at most 10 per run:
-- **New thread:** `execute_zapier_write_action` with selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_send_email`, `connection_id` (above), params `{to: [<email>], subject: <line 1 without "Subject:">, body: <the rest>, body_type: "plain"}`. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned `threadId` and `id`.
-- **Follow-up (line shows `thread <id>`):** same, with action `reply_to_message`, tool_name `gmail_reply_to_email`, params `{thread_id: <id>, to: [<email>], body: <text>, body_type: "plain"}`, then `sent <draftId> --msg <id>`.
+- **New thread:** `execute_zapier_write_action` with selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_send_email`, `connection_id` (above), params `{to: [<email>], subject: <line 1 without "Subject:">, body: <the rest>, body_type: "plain", from_name: "Abu"}`. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned `threadId` and `id`.
+- **Follow-up (line shows `thread <id>`):** same, with action `reply_to_message`, tool_name `gmail_reply_to_email`, params `{thread_id: <id>, to: [<email>], body: <text>, body_type: "plain", from_name: "Abu"}`, then `sent <draftId> --msg <id>`.
 - After the first send of the run, read it back once (Zapier `gmail_find_email` with `rfc822msgid:` or the subject) and check the portfolio link is the plain URL, not `google.com/url`. If it was rewritten, stop sending and say so in the summary.
 If a send fails, leave the draft approved and mention it in your summary.
 
