@@ -1,10 +1,10 @@
 <!doctype html>
 <!--
-  Source for public/img/card-face-v6.jpg (the front of the 3D ID card).
+  Source for public/img/card-face-v7.jpg (the front of the 3D ID card).
   Render it with:  node tools/render-card-face.cjs
   Layout: FREELANCER ID header, then the photo (tools/card-photo.jpg, 920 x 900) in a
   dark grey frame down to two-thirds of the card; below it five rows at one size:
-  name, role, status, works, barcode.
+  name, role, status (left) with works (right), barcode.
 -->
 <html><head><meta charset="utf-8">
 <style>
@@ -16,12 +16,13 @@ html, body { margin: 0; }
 .photo { position: absolute; left: 80px; top: 210px; width: 920px; height: 900px; border-radius: 44px; overflow: hidden; }
 .photo img { display: block; width: 100%; height: 100%; }
 .notch { position: absolute; left: 448px; top: 52px; width: 184px; height: 36px; border-radius: 18px; background: #050505; }
-.info { position: absolute; left: 80px; right: 80px; top: 1110px; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; padding-bottom: 10px; }
+.info { position: absolute; left: 80px; right: 80px; top: 1110px; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 40px; padding-bottom: 10px; }
 .row { font-size: 52px; line-height: 1; letter-spacing: -.02em; height: 52px; display: flex; align-items: center; white-space: nowrap; }
 .name { font-weight: 700; }
 .role, .works { font-weight: 400; color: #C9C9CE; }
 .bc { height: 52px; }
-.status { font-weight: 500; gap: 18px; }
+.split { justify-content: space-between; }
+.status { font-weight: 500; display: flex; align-items: center; gap: 18px; }
 .dot { width: 22px; height: 22px; border-radius: 50%; background: #2DCF55; box-shadow: 0 0 16px rgba(45,207,85,.6); }
 </style></head>
 <body>
@@ -32,8 +33,7 @@ html, body { margin: 0; }
   <div class="info">
     <div class="row name">Abu</div>
     <div class="row role">Editor · AI creator · Developer</div>
-    <div class="row status"><i class="dot"></i>Available</div>
-    <div class="row works">Works worldwide</div>
+    <div class="row split"><span class="status"><i class="dot"></i>Available</span><span class="works">Worldwide</span></div>
     <div class="row"><svg class="bc" id="bc"></svg></div>
   </div>
 </div>
