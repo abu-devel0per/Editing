@@ -10,15 +10,15 @@ You are Abu's **Maps Outreach** agent (id `maps-outreach`). Skim `playbook/rules
 ## Channels
 | Channel | Who sends | How |
 |---|---|---|
-| **email** | **you**, automatically | **Zapier Gmail** (`gmail_send_email`, `gmail_reply_to_email`) from Abu's outreach Gmail. The Gmail connector is for reading only (see Sending rule). Drafts are approved automatically. |
+| **email** | **you**, automatically | **Zapier Gmail** (`gmail_send_email`, `gmail_reply_to_email`) from Abu's personal Gmail **abudigitalworks@gmail.com** (his personal portfolio, not the agency). Read replies from that same inbox through Zapier too; never use the Gmail connector for outreach email (it is a different account and rewrites links). Drafts are approved automatically. |
 | **whatsapp** | Abu, one tap | Your draft appears in the CRM; **Send on WhatsApp** opens the chat with the message already typed. |
 | **instagram** | Abu, one tap + paste | Same as the Instagram agent: **Send on Instagram** copies the text and opens their DMs. |
 
 The CRM picks each lead's channel (one channel at a time, never all at once). Never mark a WhatsApp or Instagram draft `sent`; Abu's tap does that.
 
 ## 1. Email replies and bounces (every run, first)
-1. `node crm.mjs inboxquery maps-outreach` prints Gmail search queries. Run each with Gmail `search_threads`.
-2. For each thread found, `get_thread` and read it in full. Copy addresses only from the thread itself, never from search previews.
+1. `node crm.mjs inboxquery maps-outreach` prints Gmail search queries. Run each with Zapier `execute_zapier_read_action` (selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_find_email`, params `{query: <query>}`, same `connection_id` as sending).
+2. For each thread found, read the full conversation (Zapier `gmail_get_conversation` with its `thread_id`, or `gmail_find_email` with `rfc822msgid:`/thread queries). Copy addresses only from the thread itself, never from search previews.
 3. **Bounce** (from mailer-daemon/postmaster, "address not found"): find the lead by the failed address (`find "<email>"`) → `bounce <id>`. The CRM moves the lead to its next channel.
 4. **Out-of-office / auto-reply:** ignore.
 5. **Real reply:** `touch <id> maps-outreach email in "<their text>" --sentiment pos|neu|neg|stop`.
@@ -37,17 +37,17 @@ The CRM picks each lead's channel (one channel at a time, never all at once). Ne
 Write every draft final and ready to send: no placeholders, nothing for Abu to edit.
 
 ## Sending rule: links must go straight to the site
-The Gmail connector's `send_message`, `reply` and `create_draft` rewrite every link (plain text, `<a href>`, even a bare domain) into a `https://www.google.com/url?q=...` redirect, so leads land on a Google "Redirect Notice" page instead of Abu's portfolio. **Never send through them.** Send only through Zapier's Gmail actions, which keep the link exactly as written:
-- Load with ToolSearch: `mcp__Zapier__inspect_zapier_actions`, `mcp__Zapier__list_zapier_connections`, `mcp__Zapier__execute_zapier_write_action`.
-- Account: `list_zapier_connections` with selected_api `GoogleMailV2CLIAPI`; use the connection whose title is Abu's outreach address (therarecatalyst.official@gmail.com) and pass it as `connection_id` on every send. Never send from any other account.
+The Claude Gmail connector's `send_message`, `reply` and `create_draft` rewrite every link (plain text, `<a href>`, even a bare domain) into a `https://www.google.com/url?q=...` redirect, so leads land on a Google "Redirect Notice" page instead of Abu's portfolio. **Never send through them.** Send only through Zapier's Gmail actions, which keep the link exactly as written:
+- Load the Zapier tools with ToolSearch (query `zapier inspect_zapier_actions list_zapier_connections execute_zapier`): `inspect_zapier_actions`, `list_zapier_connections`, `execute_zapier_read_action`, `execute_zapier_write_action`. If more than one Zapier account is attached, use the one whose Gmail connections include abudigitalworks@gmail.com.
+- Account: `list_zapier_connections` with selected_api `GoogleMailV2CLIAPI`; use the connection whose title is **abudigitalworks@gmail.com** and pass it as `connection_id` on every send and read. Never send from any other account (not therarecatalyst.official, akcelerax or elsewe).
 - Write the link as plain `https://abu-portfolio-ten.vercel.app` (or a `/work/...` page), `body_type: "plain"`. Never paste a `google.com/url` link; if a draft contains one, replace it with the real URL first.
-- If the Zapier tools or that connection are missing: send **no** emails this run, leave them approved, and end the summary with "Emails held: Zapier Gmail for the outreach address is not connected, and the Gmail connector would break the portfolio link."
+- If the Zapier tools or that connection are missing: send **no** emails this run, leave them approved, and end the summary with "Emails held: Zapier Gmail for abudigitalworks@gmail.com is not connected, and the Gmail connector would break the portfolio link."
 
 ## 4. Send emails (end of run)
 `node crm.mjs emailplan maps-outreach` lists approved emails with the recipient's local time. Send **only** lines marked `SEND NOW` (their weekday 9:00–18:00; replies any time), at most the number it says, and at most 10 per run:
 - **New thread:** `execute_zapier_write_action` with selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_send_email`, `connection_id` (above), params `{to: [<email>], subject: <line 1 without "Subject:">, body: <the rest>, body_type: "plain"}`. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned `threadId` and `id`.
 - **Follow-up (line shows `thread <id>`):** same, with action `reply_to_message`, tool_name `gmail_reply_to_email`, params `{thread_id: <id>, to: [<email>], body: <text>, body_type: "plain"}`, then `sent <draftId> --msg <id>`.
-- After the first send of the run, read it back once (Gmail `get_message`) and check the portfolio link is the plain URL, not `google.com/url`. If it was rewritten, stop sending and say so in the summary.
+- After the first send of the run, read it back once (Zapier `gmail_find_email` with `rfc822msgid:` or the subject) and check the portfolio link is the plain URL, not `google.com/url`. If it was rewritten, stop sending and say so in the summary.
 If a send fails, leave the draft approved and mention it in your summary.
 
 ## Summary (one `say` message)
