@@ -20,7 +20,7 @@
 .proj { border-radius: 26px; background: var(--s1); border: 1px solid var(--line); padding: 10px 10px 20px; transition: transform .4s var(--ease), border-color .3s; }
 .proj.wide { grid-column: span 2; }
 .proj:hover { transform: translateY(-2px); border-color: var(--line2); }
-.proj.hide { display: none; }
+.proj.hide, .proj.wide.hide { display: none; }
 .th { border-radius: 18px; position: relative; overflow: hidden; display: grid; place-items: center; aspect-ratio: 9 / 16; max-height: 520px; width: 100%; }
 .proj.wide .th { aspect-ratio: auto; height: 100%; min-height: 300px; }
 .proj.wide { display: flex; flex-direction: column; }
