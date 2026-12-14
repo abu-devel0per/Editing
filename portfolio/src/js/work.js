@@ -3,6 +3,7 @@ import '../css/work.css';
 import { initCommon, setAccent, reduced, gsap } from './common.js';
 import { SERVICES } from './config.js';
 import { PAGES } from './projects.js';
+import { renderCampaigns } from './campaigns.js';
 
 const id = document.body.dataset.service;
 const page = PAGES[id];
@@ -14,6 +15,8 @@ initCommon();
 document.querySelector('.switch').innerHTML = SERVICES.map(s =>
   `<a href="/work/${s.id}.html" class="${s.id === id ? 'on' : ''}" ${s.id === id ? 'aria-current="page"' : ''}><i class="dot" style="--c:${s.color}"></i>${s.short}</a>`).join('');
 
+if (page.campaigns) renderCampaigns(page.campaigns);
+else {
 /* filters */
 const fl = document.querySelector('.filters');
 fl.innerHTML = ['All', ...page.filters].map((f, i) => `<button type="button" class="${i ? '' : 'on'}" aria-pressed="${i ? 'false' : 'true'}" data-f="${f}">${f}</button>`).join('');
@@ -67,6 +70,8 @@ function close() { modal.classList.remove('open'); box.innerHTML = ''; lastFocus
 modal.querySelector('.close').addEventListener('click', close);
 modal.addEventListener('click', e => { if (e.target === modal) close(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+
+}
 
 /* next service */
 const n = SERVICES[(SERVICES.indexOf(svc) + 1) % SERVICES.length];

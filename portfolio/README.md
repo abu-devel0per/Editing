@@ -15,6 +15,7 @@ npm run build    # static site in dist/ (upload anywhere: Vercel, Netlify, any h
 | What | Where |
 |---|---|
 | Email, WhatsApp, Instagram, LinkedIn | `src/js/config.js` (`CONTACT`) |
+| AI ads campaigns | `src/js/projects.js` → `PAGES['ai-ads'].campaigns` (film, stills, tagline, colour per campaign); files in `public/work/ai/<campaign>/` |
 | Projects on each work page | `src/js/projects.js` (`PAGES`) — set `thumb`, `video` (mp4 / YouTube / Vimeo) or `link`, remove `placeholder` |
 | Your video and image files | `public/work/` (then reference them as `/work/your-file.mp4`) |
 | Avatar on the ID card | `public/img/avatar.jpg`; the card face is `public/img/card-face.jpg` |

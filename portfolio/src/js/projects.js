@@ -32,14 +32,73 @@ export const PAGES = {
   'ai-ads': {
     title: 'AI ads',
     intro: 'Product ads and visuals made with AI image and video tools, then edited to feel real.',
-    filters: ['Product ads', 'UGC-style', 'AI visuals', 'Variations'],
-    projects: [
-      { placeholder: true, title: '[Project title]', client: '[Brand] · Product ad', type: 'Product ads', format: '9:16 · AI AD', size: 'tall', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Brand] · UGC-style ad', type: 'UGC-style', format: '9:16 · UGC', size: 'tall', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Brand] · Campaign visuals', type: 'AI visuals', format: '16:9 · VISUALS', size: 'wide' },
-      { placeholder: true, title: '[Project title]', client: '[Brand] · Ad variations', type: 'Variations', format: '1:1 · SET', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Brand] · Product shots', type: 'AI visuals', format: '1:1 · STILLS', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Brand] · Launch film', type: 'Product ads', format: '16:9 · AD', size: 'wide', video: true },
+    /*
+      AI ads are shown as campaigns, not a grid. Each campaign:
+        id, no, brand, product, tagline, desc, color (accent for that campaign),
+        film:   '/work/ai/<id>/film.mp4' (9:16 MP4, under ~5 MB) + poster  — leave out if there is no film
+        lead:   an image shown in the film's place when there is no film
+        stills: [{ src: full size, thumb: small size, alt, ratio: 'r45' (4:5) | 'r34' (3:4) | 'r23' (2:3) | 'r11' (1:1) | 'r916' (9:16) }]
+      Files live in public/work/ai/<id>/.
+    */
+    campaigns: [
+      { id: 'xenon', no: '01', brand: 'Xenon', product: 'Mirrorless camera', concept: true, color: '#FF5A4E',
+        tagline: 'Only the wild can capture this.',
+        desc: 'A camera launch told through a tiger in a fur coat, a sheep in aviators, a camera the size of a building and a free-fall catch.',
+        film: '/work/ai/camera/film.mp4', poster: '/work/ai/camera/poster.webp',
+        stills: [
+          { src: '/work/ai/camera/wild.webp', thumb: '/work/ai/camera/wild-s.webp', ratio: 'r45', alt: 'Tiger in a red fur coat holding a Xenon camera: Only the wild can capture this' },
+          { src: '/work/ai/camera/angles.webp', thumb: '/work/ai/camera/angles-s.webp', ratio: 'r45', alt: 'Sheep in aviator sunglasses with a Xenon camera in a barn: No bad angles' },
+          { src: '/work/ai/camera/larger.webp', thumb: '/work/ai/camera/larger-s.webp', ratio: 'r45', alt: 'A giant Xenon camera on a waterfront promenade at sunset: Every frame, larger than life' },
+          { src: '/work/ai/camera/frame.webp', thumb: '/work/ai/camera/frame-s.webp', ratio: 'r23', alt: 'First-person free fall into a canyon, reaching for a Xenon camera: Never miss a frame' },
+        ] },
+      { id: 'milkkit', no: '02', brand: 'Milkkit', product: 'Milk chocolate', concept: true, color: '#D39A63',
+        tagline: 'Peace in every bite.',
+        desc: 'A chocolate brand built from the wrapper up: a product film, a calm face in a rush-hour crowd, street snacking and a nine-frame lifestyle set.',
+        film: '/work/ai/chocolate/film.mp4', poster: '/work/ai/chocolate/poster.webp',
+        stills: [
+          { src: '/work/ai/chocolate/peace.webp', thumb: '/work/ai/chocolate/peace-s.webp', ratio: 'r34', alt: 'A woman with eyes closed holding a Milkkit bar in a crowd: Peace in every bite' },
+          { src: '/work/ai/chocolate/smoother.webp', thumb: '/work/ai/chocolate/smoother-s.webp', ratio: 'r34', alt: 'Low-angle shot of a man holding out a Milkkit bar against the sky: Smoother than limits' },
+          { src: '/work/ai/chocolate/slaps.webp', thumb: '/work/ai/chocolate/slaps-s.webp', ratio: 'r34', alt: 'A woman biting a Milkkit bar on the street: Choco slaps' },
+          { src: '/work/ai/chocolate/routine.webp', thumb: '/work/ai/chocolate/routine-s.webp', ratio: 'r34', alt: 'Milkkit bar and stacked chocolate pieces: Break the routine' },
+          { src: '/work/ai/chocolate/grid.webp', thumb: '/work/ai/chocolate/grid-s.webp', ratio: 'r34', alt: 'Nine-frame Milkkit lifestyle grid in chocolate brown tones' },
+        ] },
+      { id: 'offhours', no: '03', brand: 'Offhours Coffee', product: 'Specialty coffee', concept: true, color: '#9DB8FF',
+        tagline: 'Before the world wakes up.',
+        desc: 'One bag, one cup, four moments: sunrise on a balcony, a rooftop evening with friends, a coastal detour and a quiet late night at the desk.',
+        film: '/work/ai/coffee/film.mp4', poster: '/work/ai/coffee/poster.webp',
+        stills: [
+          { src: '/work/ai/coffee/wakes.webp', thumb: '/work/ai/coffee/wakes-s.webp', ratio: 'r11', alt: 'Man with an Offhours cup on a city balcony at sunrise: Before the world wakes up' },
+          { src: '/work/ai/coffee/pack.webp', thumb: '/work/ai/coffee/pack-s.webp', ratio: 'r11', alt: 'Offhours House Blend No. 01 bag and cup on a café table' },
+          { src: '/work/ai/coffee/conversation.webp', thumb: '/work/ai/coffee/conversation-s.webp', ratio: 'r11', alt: 'Four friends laughing on a rooftop with Offhours cups: One more conversation' },
+          { src: '/work/ai/coffee/longway.webp', thumb: '/work/ai/coffee/longway-s.webp', ratio: 'r11', alt: 'A couple by their car on a coastal road with Offhours coffee: Take the long way home' },
+          { src: '/work/ai/coffee/midnight.webp', thumb: '/work/ai/coffee/midnight-s.webp', ratio: 'r11', alt: 'A woman working late at her desk with an Offhours cup: Your own kind of midnight' },
+        ] },
+      { id: 'fireflash', no: '04', brand: 'Fireflash', product: 'Energy drink', concept: true, color: '#FF8A1F',
+        tagline: 'Stay charged.',
+        desc: 'The can, then nine 9:16 story ads, each a different place to reach for it: the skate park, the court, the locker room, a claw machine.',
+        lead: { src: '/work/ai/energy/can.webp', thumb: '/work/ai/energy/can-s.webp', alt: 'Fireflash energy drink can with orange lightning bolts on a dark background' },
+        stills: [
+          { src: '/work/ai/energy/charged.webp', thumb: '/work/ai/energy/charged-s.webp', ratio: 'r916', alt: 'A woman drinking Fireflash through a ring of splashing liquid: Stay charged' },
+          { src: '/work/ai/energy/flash.webp', thumb: '/work/ai/energy/flash-s.webp', ratio: 'r916', alt: 'A Fireflash can held up at a skate park: Feel the flash' },
+          { src: '/work/ai/energy/surge.webp', thumb: '/work/ai/energy/surge-s.webp', ratio: 'r916', alt: 'Fireflash can on a glowing podium with lightning: Power surge' },
+          { src: '/work/ai/energy/game.webp', thumb: '/work/ai/energy/game-s.webp', ratio: 'r916', alt: 'Fireflash can on a basketball court at sunset: Stay in the game' },
+          { src: '/work/ai/energy/style.webp', thumb: '/work/ai/energy/style-s.webp', ratio: 'r916', alt: 'A Fireflash can reflected in a pair of glasses: Ignite your style' },
+          { src: '/work/ai/energy/day.webp', thumb: '/work/ai/energy/day-s.webp', ratio: 'r916', alt: 'A woman on a skateboard drinking Fireflash: Charge your day' },
+          { src: '/work/ai/energy/ready.webp', thumb: '/work/ai/energy/ready-s.webp', ratio: 'r916', alt: 'Fireflash can in a lit gym locker: Be ready' },
+          { src: '/work/ai/energy/catch.webp', thumb: '/work/ai/energy/catch-s.webp', ratio: 'r916', alt: 'A claw machine grabbing a Fireflash can: Catch the energy' },
+          { src: '/work/ai/energy/control.webp', thumb: '/work/ai/energy/control-s.webp', ratio: 'r916', alt: 'Fireflash cans in a basket of tennis balls on a clay court: Stay in control' },
+        ] },
+      { id: 'cobalt', no: '05', brand: 'Cobalt Edition', product: 'Sneaker drop', concept: true, color: '#F5D33B',
+        tagline: 'Drop is live.',
+        desc: 'A street sneaker release: a product film and four drop posters, each with its own hand-made type, from brush lettering to bold sticker caps.',
+        film: '/work/ai/shoe/film.mp4', poster: '/work/ai/shoe/poster.webp',
+        stills: [
+          { src: '/work/ai/shoe/drop.webp', thumb: '/work/ai/shoe/drop-s.webp', ratio: 'r34', alt: 'Cobalt sneaker mid-jump on a lit street, yellow brush lettering: Drop is live' },
+          { src: '/work/ai/shoe/riseup.webp', thumb: '/work/ai/shoe/riseup-s.webp', ratio: 'r34', alt: 'Two feet in cobalt sneakers against the sky: Rise up' },
+          { src: '/work/ai/shoe/droplive.webp', thumb: '/work/ai/shoe/droplive-s.webp', ratio: 'r34', alt: 'A hand holding cobalt sneakers on a blue lettered background: Drop live' },
+          { src: '/work/ai/shoe/streets.webp', thumb: '/work/ai/shoe/streets-s.webp', ratio: 'r34', alt: 'A crouching man in cobalt sneakers on a court: Built for the streets' },
+          { src: '/work/ai/shoe/frame.webp', thumb: '/work/ai/shoe/frame-s.webp', ratio: 'r34', alt: 'A cobalt sneaker caught in a web inside a giant gold frame: Drop is live' },
+        ] },
     ],
   },
   automation: {
