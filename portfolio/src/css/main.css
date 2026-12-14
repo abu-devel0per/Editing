@@ -93,8 +93,9 @@ em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 40
 }
 .nav.scrolled::before { opacity: 1; }
 .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 24px; letter-spacing: -.05em; min-height: 44px; }
-.mark { width: 19px; height: 19px; border-radius: 50%; border: 3px solid var(--ink); border-right-color: transparent; transform: rotate(-30deg); transition: transform .6s var(--ease), border-color .4s; }
-.logo:hover .mark { transform: rotate(330deg); border-color: var(--accent); border-right-color: transparent; }
+.mark { width: 21px; height: 22px; flex: none; background: currentColor; -webkit-mask: url('../img/logo-a.svg') center / contain no-repeat; mask: url('../img/logo-a.svg') center / contain no-repeat; transition: background-color .4s, transform .6s var(--ease); }
+.f-brand .mark { width: 19px; height: 20px; }
+.logo:hover .mark { background: var(--accent); transform: rotate(-8deg); }
 
 .tabs {
   position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
