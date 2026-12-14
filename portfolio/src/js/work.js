@@ -4,6 +4,7 @@ import { initCommon, setAccent, reduced, gsap, layer } from './common.js';
 import { SERVICES } from './config.js';
 import { PAGES } from './projects.js';
 import { renderCampaigns } from './campaigns.js';
+import { renderAgents } from './agents.js';
 
 const id = document.body.dataset.service;
 const page = PAGES[id];
@@ -16,6 +17,7 @@ document.querySelector('.switch').innerHTML = SERVICES.map(s =>
   `<a href="/work/${s.id}.html" class="${s.id === id ? 'on' : ''}" ${s.id === id ? 'aria-current="page"' : ''}><i class="dot" style="--c:${s.color}"></i>${s.short}</a>`).join('');
 
 if (page.campaigns) renderCampaigns(page.campaigns);
+else if (page.agents) renderAgents(page);
 else {
 /* filters */
 const fl = document.querySelector('.filters');
@@ -113,5 +115,6 @@ next.querySelector('strong').textContent = n.name;
 
 /* entrance */
 if (!reduced) {
+  if (page.agents) gsap.from('.ag-note, .agent', { y: 28, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.07, delay: .1 });
   gsap.from('.whead > *', { y: 24, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.08 });
 }

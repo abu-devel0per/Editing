@@ -1,0 +1,97 @@
+/* Automation page: the five CRM agents as cards. Desktop, tablet and phone each get their own layout. */
+.agents-page { margin-top: clamp(36px, 4vw, 56px); display: flex; flex-direction: column; gap: 20px; }
+.agents-page .mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+
+/* ---- the note at the top: what this is for ---- */
+.ag-note { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center;
+  padding: clamp(28px, 3.4vw, 48px); border-radius: 32px; border: 1px solid rgba(198, 244, 50, .22);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(198, 244, 50, .13), transparent 55%), linear-gradient(180deg, #17181A, #111113); }
+.ag-tag { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  padding: 7px 12px; border-radius: 999px; background: rgba(198, 244, 50, .08); border: 1px solid rgba(198, 244, 50, .2); }
+.ag-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(198, 244, 50, .18); animation: agPulse 2.4s ease-in-out infinite; }
+@keyframes agPulse { 50% { box-shadow: 0 0 0 7px rgba(198, 244, 50, 0); } }
+.ag-note h2 { margin: 18px 0 10px; font-size: clamp(30px, 3vw, 44px); letter-spacing: -.045em; line-height: 1.02; font-weight: 650; }
+.ag-note p { margin: 0; color: var(--soft); font-size: 17px; line-height: 1.6; max-width: 56ch; }
+.ag-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; counter-reset: f; }
+.ag-flow li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.ag-flow li:last-child { background: var(--accent); color: #0A0A0B; border-color: transparent; }
+.ag-flow li:last-child .mono { color: rgba(10, 10, 11, .6); }
+
+/* ---- agent cards ---- */
+.agents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.agent { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 26px; padding: clamp(24px, 2.4vw, 34px); border-radius: 30px;
+  background: linear-gradient(180deg, #161618, #121214); border: 1px solid var(--line); transition: border-color .35s, transform .5s var(--ease); }
+.agent::before { content: ''; position: absolute; width: 360px; height: 360px; right: -160px; top: -200px; border-radius: 50%; background: var(--accent); opacity: .07; filter: blur(70px); pointer-events: none; transition: opacity .5s; }
+.agent:hover { border-color: rgba(198, 244, 50, .28); transform: translateY(-3px); }
+.agent:hover::before { opacity: .13; }
+.agent header { display: flex; align-items: center; gap: 16px; }
+.ag-ic { flex: none; width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; color: #0A0A0B; background: var(--accent); box-shadow: 0 10px 30px -10px rgba(198, 244, 50, .55); }
+.ag-ic svg { width: 25px; height: 25px; }
+.ag-name { flex: 1; min-width: 0; }
+.ag-name h3 { margin: 4px 0 0; font-size: clamp(22px, 1.8vw, 27px); letter-spacing: -.035em; font-weight: 650; line-height: 1.1; }
+.ag-when { flex: none; font-size: 13px; font-weight: 550; color: var(--soft); padding: 8px 13px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); white-space: nowrap; }
+.ag-body { display: flex; flex-direction: column; gap: 22px; flex: 1; }
+.ag-body h4 { margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.ag-for p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink); }
+
+/* workflow: numbered steps on a thin line */
+.ag-work ol { list-style: none; margin: 0; padding: 0; counter-reset: s; display: flex; flex-direction: column; }
+.ag-work li { counter-increment: s; position: relative; padding: 0 0 14px 40px; font-size: 15px; line-height: 1.45; color: var(--soft); }
+.ag-work li:last-child { padding-bottom: 0; }
+.ag-work li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); background: #1F2022; border: 1px solid var(--line2); }
+.ag-work li:not(:last-child)::after { content: ''; position: absolute; left: 12px; top: 25px; bottom: 1px; width: 1px; background: linear-gradient(var(--line2), transparent); }
+
+/* benefit: lime ticks */
+.ag-ben ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ag-ben li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.ag-ben li svg { flex: none; width: 20px; height: 20px; padding: 3px; margin-top: 1px; border-radius: 50%; color: var(--accent); background: rgba(198, 244, 50, .12); stroke-width: 3; }
+.ag-ben { padding: 18px 20px; border-radius: 20px; background: rgba(198, 244, 50, .045); border: 1px solid rgba(198, 244, 50, .14); margin-top: auto; }
+
+/* ---- desktop: the team lead runs full width with three columns; the four others sit in a 2 × 2 grid ---- */
+@media (min-width: 1101px) {
+  .agent.lead { grid-column: 1 / -1; }
+  .agent.lead .ag-body { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: clamp(24px, 3vw, 44px); align-items: start; }
+  .agent.lead .ag-for p { font-size: 19px; line-height: 1.5; letter-spacing: -.01em; }
+  .agent.lead .ag-ben { margin-top: 0; }
+  .agent.lead .ag-ic { width: 62px; height: 62px; border-radius: 19px; }
+  .agent.lead .ag-name h3 { font-size: 30px; }
+}
+
+/* ---- tablet: one card per row, workflow and benefit side by side ---- */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .ag-note { grid-template-columns: 1fr; }
+  .ag-flow { grid-template-columns: repeat(4, 1fr); }
+  .agents { grid-template-columns: 1fr; }
+  .ag-body { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+  .ag-for { grid-column: 1 / -1; }
+  .ag-ben { margin-top: 0; }
+}
+
+/* ---- phone: a compact stack, sized for the thumb ---- */
+@media (max-width: 600px) {
+  .agents-page { margin-top: 28px; gap: 14px; }
+  .ag-note { grid-template-columns: 1fr; gap: 22px; padding: 24px 20px; border-radius: 26px;
+    background: radial-gradient(140% 90% at 0% 0%, rgba(198, 244, 50, .14), transparent 60%), linear-gradient(180deg, #17181A, #111113); }
+  .ag-tag { font-size: 10.5px; padding: 6px 10px; }
+  .ag-note h2 { font-size: 28px; margin: 16px 0 8px; }
+  .ag-note p { font-size: 15.5px; line-height: 1.55; }
+  .ag-flow { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ag-flow li { padding: 12px 14px; border-radius: 14px; font-size: 15px; gap: 3px; }
+  .agents { grid-template-columns: 1fr; gap: 14px; }
+  .agent { padding: 20px 18px 18px; border-radius: 24px; gap: 20px; }
+  .agent:hover { transform: none; }
+  .agent header { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+  .ag-ic { width: 46px; height: 46px; border-radius: 14px; grid-row: span 2; }
+  .ag-ic svg { width: 22px; height: 22px; }
+  .ag-name h3 { font-size: 21px; margin-top: 2px; }
+  .ag-when { justify-self: start; grid-column: 2; font-size: 12px; padding: 5px 10px; }
+  .ag-body { gap: 18px; }
+  .ag-body h4 { margin-bottom: 10px; font-size: 10.5px; }
+  .ag-for p { font-size: 15.5px; }
+  .ag-work li { font-size: 14.5px; padding-left: 36px; padding-bottom: 12px; }
+  .ag-work li::before { width: 23px; height: 23px; font-size: 10.5px; }
+  .ag-work li:not(:last-child)::after { left: 11px; top: 23px; }
+  .ag-ben { padding: 14px 15px; border-radius: 16px; }
+  .ag-ben li { font-size: 14.5px; gap: 10px; }
+}

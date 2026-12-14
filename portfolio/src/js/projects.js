@@ -17,17 +17,6 @@
 
   Entries with `placeholder: true` are the stand-ins you see now. Replace them with your own.
 */
-const CRM = [
-  { src: '/work/agents/crm-live-overview.webp', alt: 'Overview: leads, reply rate, pipeline, funnel and reply rate by channel (demo data)' },
-  { src: '/work/agents/crm-live-chat.webp', alt: 'Team chat: me and the five agents in one group, with private threads per agent' },
-  { src: '/work/agents/crm-inbox.webp', alt: 'Needs you: drafts waiting for approval, with the reason each lead was picked' },
-  { src: '/work/agents/crm-mobile-chat.webp', alt: 'The team chat on a phone' },
-  { src: '/work/agents/crm-mobile-overview.webp', alt: 'The overview on a phone' },
-  { src: '/work/agents/crm-overview.webp', alt: 'The full overview page: funnel, channels, send limits and the manager brief (demo data)' },
-];
-// the card's own screen first, then the rest in order
-function crmShots(first) { return [...CRM.slice(first), ...CRM.slice(0, first)]; }
-
 export const PAGES = {
   'video-editing': {
     title: 'Video editing',
@@ -117,20 +106,40 @@ export const PAGES = {
   },
   automation: {
     title: 'AI agents & automation',
-    intro: 'Agents that answer, qualify and book, and automations that keep your tools in sync.',
-    filters: ['AI agents', 'CRM', 'Workflows'],
-    // shots: screens that open in the viewer, one after another; the card's own screen comes first
-    projects: [
-      { badge: 'Own build', title: 'Outreach CRM: five agents, one CRM', client: 'Multi-agent sales system for my own outreach', type: 'AI agents', format: 'MULTI-AGENT · CRM', size: 'wide', thumb: '/work/agents/crm-live-overview-t.webp', shots: crmShots(0),
-        desc: 'Five Claude agents find leads on Google Maps, LinkedIn, Instagram and Threads and contact them, all through one shared CRM that stops the same business being messaged twice. Screens show fictional demo data.' },
-      { badge: 'Own build', title: 'Team chat with the agents', client: 'Outreach CRM · group and private threads', type: 'AI agents', format: 'AGENT CHAT', size: 'wide', thumb: '/work/agents/crm-live-chat-t.webp', shots: crmShots(1),
-        desc: 'A WhatsApp-style group with me and the five agents. They post when a lead needs me, and the CRM manager updates leads straight from a chat message.' },
-      { badge: 'Own build', title: 'Approve before it sends', client: 'Outreach CRM · approval queue', type: 'Workflows', format: 'HUMAN IN THE LOOP', size: 'wide', thumb: '/work/agents/crm-inbox-t.webp', shots: crmShots(2),
-        desc: 'Agents draft each first message from what they noticed about the business. I approve, edit or send it myself. Price questions and call requests always come to me.' },
-      { badge: 'Own build', title: 'The CRM on a phone', client: 'Outreach CRM · mobile', type: 'CRM', format: 'MOBILE', size: 'tall', thumb: '/work/agents/crm-mobile-chat-t.webp', shots: crmShots(3),
-        desc: 'Pipeline, replies and the agent chat, laid out for a phone.' },
-      { badge: 'Own build', title: 'Compliance-gated outreach agent', client: 'Python agent · Gmail API · SQLite', type: 'Workflows', format: 'EMAIL AGENT', size: 'tall', thumb: '/work/agents/outreach-agent.webp', shots: [{ src: '/work/agents/outreach-agent.webp', alt: 'Outreach agent pipeline: discover, research, score, verify, compose, compliance gate, safety gate, send' }],
-        desc: 'Finds companies, scores them only on evidence it recorded, and checks every email against country email law, send caps and an emergency stop before it goes out.' },
+    intro: 'Five AI agents that find leads, reach out and keep my CRM in order.',
+    /*
+      The automation page shows the five agents of my outreach CRM as cards (no screenshots).
+      note:   the line at the top that says what the system is for
+      flow:   the four stages shown in the note
+      agents: { name, icon ('crm' | 'maps' | 'mail' | 'linkedin' | 'social'), when, purpose, workflow: [steps], benefits: [lines] }
+    */
+    note: {
+      tag: 'Own build · in daily use',
+      title: 'Built for my own outreach.',
+      text: 'These five agents run my personal client outreach every day. They find businesses that need video, AI ads, automation or a website, write to them, and keep my CRM in order. I step in when a lead wants a price or a call.',
+    },
+    flow: ['Find', 'Organise', 'Reach out', 'I close'],
+    agents: [
+      { name: 'CRM Manager', icon: 'crm', when: 'Every 3 hours',
+        purpose: 'The team lead of the other four. It never messages anyone: it keeps the CRM clean and every agent on track.',
+        workflow: ['Merges duplicate leads found by two agents', 'Picks the one best channel for each lead', 'Checks every agent ran its shift and fixes what it safely can', 'Writes me a short daily brief'],
+        benefits: ['No business is contacted twice', 'A missed shift or a bounce spike is flagged straight away', 'One brief a day on what works and what to change'] },
+      { name: 'Google Maps Leads', icon: 'maps', when: 'Every morning',
+        purpose: 'Finds local businesses on Google Maps that have a clear gap I can help with.',
+        workflow: ['Searches Maps region by region, category by category', 'Skips chains, closed and low-rated places', 'Checks each website for email, WhatsApp, Instagram and booking', 'Adds the lead to the CRM with a fit score and a reason'],
+        benefits: ['30 to 50 fresh, reachable leads every morning', 'Each lead comes with a reason, like "450 reviews but no website"', 'Only real contacts from the business\'s own pages, never guessed'] },
+      { name: 'Maps Outreach', icon: 'mail', when: 'Every 2 hours',
+        purpose: 'Writes to the Google Maps leads by email, WhatsApp or Instagram.',
+        workflow: ['Opens with the gap it found and one free offer', 'Sends email from Gmail in the lead\'s working hours', 'Gets WhatsApp and Instagram messages ready for my one-tap send', 'Follows up on day 3, 7 and 14 and reads every reply'],
+        benefits: ['Cold email runs on its own, 9 am to 6 pm their time', 'Every follow-up adds something new, never "just checking in"', 'Price and call requests come straight to me'] },
+      { name: 'LinkedIn Outreach', icon: 'linkedin', when: '5 shifts a day',
+        purpose: 'Finds people on LinkedIn who are asking for help right now.',
+        workflow: ['Finds recent posts asking for an editor, developer or automation help', 'Filters out recruiters and job boards', 'Studies the company and writes a personal connection note', 'Writes the first message and follow-ups once they accept'],
+        benefits: ['Warm leads who asked publicly in the last 7 days', 'Every note fits LinkedIn\'s 200-character limit', 'Stays well under LinkedIn\'s limits: at most 20 requests a day'] },
+      { name: 'Instagram & Threads', icon: 'social', when: '5 shifts a day',
+        purpose: 'Finds creators and brands on Instagram and Threads, then drafts a personal DM.',
+        workflow: ['Finds Threads posts asking for a Reels editor, ads or a website', 'Reads the profile and recent posts', 'Checks whether the brand is running Meta ads', 'Drafts a DM about their content, ready for my tap'],
+        benefits: ['Buyer-intent posts from the last 14 days come first', 'Each DM mentions their business or a recent post', 'I send every DM myself, so the account stays safe'] },
     ],
   },
   'websites-apps': {
