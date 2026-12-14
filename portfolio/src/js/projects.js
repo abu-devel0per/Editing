@@ -23,14 +23,9 @@ export const PAGES = {
     intro: 'Reels, Shorts, YouTube, podcasts and ads, cut for pace, sound and story.',
     filters: ['Reels & Shorts', 'YouTube', 'Ads', 'Podcasts', 'Motion'],
     projects: [
-      { title: 'Your ride is on the way', client: 'Ride app promo · Motion graphics', type: 'Motion', format: '9:16 · MOTION', size: 'tall', concept: true,
+      { title: 'Uber commercial', client: 'Uber · Motion graphics ad', type: 'Motion', format: '9:16 · MOTION', size: 'tall', concept: true,
         thumb: '/work/video/ride-motion-poster.webp?v=1', video: '/work/video/ride-motion.mp4?v=1',
-        desc: 'Kinetic type and app UI animation for a ride-booking app, from pickup to car on the way.' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Instagram Reel', type: 'Reels & Shorts', format: '9:16 · REEL', size: 'tall', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Client] · YouTube Short', type: 'Reels & Shorts', format: '9:16 · SHORT', size: 'tall', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Client] · YouTube video', type: 'YouTube', format: '16:9 · YOUTUBE', size: 'wide', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Launch ad', type: 'Ads', format: '16:9 · AD', size: 'wide', video: true },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Podcast clip', type: 'Podcasts', format: 'PODCAST', size: 'square', video: true },
+        desc: 'Kinetic type and app UI animation for Uber, from pickup to car on the way.' },
     ],
   },
   'ai-ads': {

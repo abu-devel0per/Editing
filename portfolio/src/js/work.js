@@ -21,7 +21,10 @@ else if (page.agents) renderAgents(page);
 else {
 /* filters */
 const fl = document.querySelector('.filters');
-fl.innerHTML = ['All', ...page.filters].map((f, i) => `<button type="button" class="${i ? '' : 'on'}" aria-pressed="${i ? 'false' : 'true'}" data-f="${f}">${f}</button>`).join('');
+// only offer filters that have projects; hide the row when there is nothing to choose between
+const usedFilters = page.filters.filter(f => (page.projects || []).some(p => p.type === f));
+if (page.projects && usedFilters.length < 2) fl.style.display = 'none';
+fl.innerHTML = ['All', ...(page.projects ? usedFilters : page.filters)].map((f, i) => `<button type="button" class="${i ? '' : 'on'}" aria-pressed="${i ? 'false' : 'true'}" data-f="${f}">${f}</button>`).join('');
 
 /* grid */
 const hues = { 'video-editing': ['#FF9A62,#C2410C', '#8B7CF6,#3B2C8F', '#2B2B30,#0E0E10', '#5EEAD4,#0F766E', '#FFD39A,#D97706', '#93C5FD,#1D4ED8'],
