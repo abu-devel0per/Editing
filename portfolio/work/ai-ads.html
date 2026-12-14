@@ -51,13 +51,28 @@
       <div><h1>AI ads<br><em>work.</em></h1><p>Product ads and visuals made with AI image and video tools, then edited to feel real.</p></div>
       <nav class="switch glass" aria-label="Services"></nav>
     </div>
-    <div class="cstats" aria-label="At a glance"></div>
-    <nav class="cindex" aria-label="Campaigns"></nav>
-    <div class="campaigns"></div>
+    <div class="fhead"><span class="mono">Campaign folders</span><span class="mono fhint">Open a folder to see the work</span></div>
+    <div class="folders"></div>
     <a class="next" href="#"><div><span class="mono">Next service</span><strong>Next</strong></div><span class="arrow" aria-hidden="true">→</span></a>
     <div class="cta"><strong>Have a project like these?</strong><a class="btn magnetic" href="/#contact">Start a project <span class="arr">→</span></a></div>
   </section>
 </main>
+
+<div class="fview" role="dialog" aria-modal="true" aria-label="Campaign" aria-hidden="true">
+  <div class="fv-bar">
+    <div class="fv-crumb mono"><span>AI ads</span><i aria-hidden="true">/</i><b></b></div>
+    <div class="fv-ctrl">
+      <span class="fv-pos mono"></span>
+      <button class="fv-prevf glass" type="button" aria-label="Previous folder">←</button>
+      <button class="fv-nextf glass" type="button" aria-label="Next folder">→</button>
+      <button class="fv-close glass" type="button" aria-label="Close folder">✕</button>
+    </div>
+  </div>
+  <div class="fv-scroll" data-lenis-prevent>
+    <div class="fv-body wrap"></div>
+    <div class="wrap"><button class="fv-next" type="button"></button></div>
+  </div>
+</div>
 
 <div class="lb" role="dialog" aria-modal="true" aria-label="Campaign viewer">
   <div class="lb-top"><span class="lb-cap mono"></span><span class="lb-count mono"></span><button class="lb-close glass" type="button" aria-label="Close">✕</button></div>

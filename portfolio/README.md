@@ -15,7 +15,7 @@ npm run build    # static site in dist/ (upload anywhere: Vercel, Netlify, any h
 | What | Where |
 |---|---|
 | Email, WhatsApp, Instagram, LinkedIn | `src/js/config.js` (`CONTACT`) |
-| AI ads campaigns | `src/js/projects.js` → `PAGES['ai-ads'].campaigns` (film, stills, tagline, colour per campaign); files in `public/work/ai/<campaign>/` |
+| AI ads campaigns | `src/js/projects.js` → `PAGES['ai-ads'].campaigns` (film, stills, tagline, colour per campaign). Each shows as a folder in that order and opens full screen (`src/js/campaigns.js`); `work/ai-ads.html#<id>` links straight to one. Files in `public/work/ai/<campaign>/`. Gemini output carries a sparkle watermark in the bottom-right: remove it before adding files |
 | Projects on each work page | `src/js/projects.js` (`PAGES`) — set `thumb`, `video` (mp4 / YouTube / Vimeo) or `link`, remove `placeholder` |
 | Your video and image files | `public/work/` (then reference them as `/work/your-file.mp4`) |
 | Avatar on the ID card | `public/img/avatar.jpg`; the card face is `public/img/card-face.jpg` |

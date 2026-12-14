@@ -33,7 +33,7 @@ export const PAGES = {
     title: 'AI ads',
     intro: 'Product ads and visuals made with AI image and video tools, then edited to feel real.',
     /*
-      AI ads are shown as campaigns, not a grid. Each campaign:
+      AI ads are shown as campaign folders, in this order; clicking a folder opens the campaign. Each campaign:
         id, no, brand, product, tagline, desc, color (accent for that campaign),
         film:   '/work/ai/<id>/film.mp4' (9:16 MP4, under ~5 MB) + poster  — leave out if there is no film
         lead:   an image shown in the film's place when there is no film
@@ -41,15 +41,16 @@ export const PAGES = {
       Files live in public/work/ai/<id>/.
     */
     campaigns: [
-      { id: 'xenon', no: '01', brand: 'Xenon', product: 'Mirrorless camera', concept: true, color: '#FF5A4E',
-        tagline: 'Only the wild can capture this.',
-        desc: 'A camera launch told through a tiger in a fur coat, a sheep in aviators, a camera the size of a building and a free-fall catch.',
-        film: '/work/ai/camera/film.mp4', poster: '/work/ai/camera/poster.webp',
+      { id: 'cobalt', no: '01', brand: 'Cobalt Edition', product: 'Sneaker drop', concept: true, color: '#F5D33B',
+        tagline: 'Drop is live.',
+        desc: 'A street sneaker release: a product film and four drop posters, each with its own hand-made type, from brush lettering to bold sticker caps.',
+        film: '/work/ai/shoe/film.mp4', poster: '/work/ai/shoe/poster.webp',
         stills: [
-          { src: '/work/ai/camera/wild.webp', thumb: '/work/ai/camera/wild-s.webp', ratio: 'r45', alt: 'Tiger in a red fur coat holding a Xenon camera: Only the wild can capture this' },
-          { src: '/work/ai/camera/angles.webp', thumb: '/work/ai/camera/angles-s.webp', ratio: 'r45', alt: 'Sheep in aviator sunglasses with a Xenon camera in a barn: No bad angles' },
-          { src: '/work/ai/camera/larger.webp', thumb: '/work/ai/camera/larger-s.webp', ratio: 'r45', alt: 'A giant Xenon camera on a waterfront promenade at sunset: Every frame, larger than life' },
-          { src: '/work/ai/camera/frame.webp', thumb: '/work/ai/camera/frame-s.webp', ratio: 'r23', alt: 'First-person free fall into a canyon, reaching for a Xenon camera: Never miss a frame' },
+          { src: '/work/ai/shoe/drop.webp', thumb: '/work/ai/shoe/drop-s.webp', ratio: 'r34', alt: 'Cobalt sneaker mid-jump on a lit street, yellow brush lettering: Drop is live' },
+          { src: '/work/ai/shoe/riseup.webp', thumb: '/work/ai/shoe/riseup-s.webp', ratio: 'r34', alt: 'Two feet in cobalt sneakers against the sky: Rise up' },
+          { src: '/work/ai/shoe/droplive.webp', thumb: '/work/ai/shoe/droplive-s.webp', ratio: 'r34', alt: 'A hand holding cobalt sneakers on a blue lettered background: Drop live' },
+          { src: '/work/ai/shoe/streets.webp', thumb: '/work/ai/shoe/streets-s.webp', ratio: 'r34', alt: 'A crouching man in cobalt sneakers on a court: Built for the streets' },
+          { src: '/work/ai/shoe/frame.webp', thumb: '/work/ai/shoe/frame-s.webp', ratio: 'r34', alt: 'A cobalt sneaker caught in a web inside a giant gold frame: Drop is live' },
         ] },
       { id: 'milkkit', no: '02', brand: 'Milkkit', product: 'Milk chocolate', concept: true, color: '#D39A63',
         tagline: 'Peace in every bite.',
@@ -62,7 +63,17 @@ export const PAGES = {
           { src: '/work/ai/chocolate/routine.webp', thumb: '/work/ai/chocolate/routine-s.webp', ratio: 'r34', alt: 'Milkkit bar and stacked chocolate pieces: Break the routine' },
           { src: '/work/ai/chocolate/grid.webp', thumb: '/work/ai/chocolate/grid-s.webp', ratio: 'r34', alt: 'Nine-frame Milkkit lifestyle grid in chocolate brown tones' },
         ] },
-      { id: 'offhours', no: '03', brand: 'Offhours Coffee', product: 'Specialty coffee', concept: true, color: '#9DB8FF',
+      { id: 'xenon', no: '03', brand: 'Xenon', product: 'Mirrorless camera', concept: true, color: '#FF5A4E',
+        tagline: 'Only the wild can capture this.',
+        desc: 'A camera launch told through a tiger in a fur coat, a sheep in aviators, a camera the size of a building and a free-fall catch.',
+        film: '/work/ai/camera/film.mp4', poster: '/work/ai/camera/poster.webp',
+        stills: [
+          { src: '/work/ai/camera/wild.webp', thumb: '/work/ai/camera/wild-s.webp', ratio: 'r45', alt: 'Tiger in a red fur coat holding a Xenon camera: Only the wild can capture this' },
+          { src: '/work/ai/camera/angles.webp', thumb: '/work/ai/camera/angles-s.webp', ratio: 'r45', alt: 'Sheep in aviator sunglasses with a Xenon camera in a barn: No bad angles' },
+          { src: '/work/ai/camera/larger.webp', thumb: '/work/ai/camera/larger-s.webp', ratio: 'r45', alt: 'A giant Xenon camera on a waterfront promenade at sunset: Every frame, larger than life' },
+          { src: '/work/ai/camera/frame.webp', thumb: '/work/ai/camera/frame-s.webp', ratio: 'r23', alt: 'First-person free fall into a canyon, reaching for a Xenon camera: Never miss a frame' },
+        ] },
+      { id: 'offhours', no: '04', brand: 'Offhours Coffee', product: 'Specialty coffee', concept: true, color: '#9DB8FF',
         tagline: 'Before the world wakes up.',
         desc: 'One bag, one cup, four moments: sunrise on a balcony, a rooftop evening with friends, a coastal detour and a quiet late night at the desk.',
         film: '/work/ai/coffee/film.mp4', poster: '/work/ai/coffee/poster.webp',
@@ -73,7 +84,7 @@ export const PAGES = {
           { src: '/work/ai/coffee/longway.webp', thumb: '/work/ai/coffee/longway-s.webp', ratio: 'r11', alt: 'A couple by their car on a coastal road with Offhours coffee: Take the long way home' },
           { src: '/work/ai/coffee/midnight.webp', thumb: '/work/ai/coffee/midnight-s.webp', ratio: 'r11', alt: 'A woman working late at her desk with an Offhours cup: Your own kind of midnight' },
         ] },
-      { id: 'fireflash', no: '04', brand: 'Fireflash', product: 'Energy drink', concept: true, color: '#FF8A1F',
+      { id: 'fireflash', no: '05', brand: 'Fireflash', product: 'Energy drink', concept: true, color: '#FF8A1F',
         tagline: 'Stay charged.',
         desc: 'The can, then nine 9:16 story ads, each a different place to reach for it: the skate park, the court, the locker room, a claw machine.',
         lead: { src: '/work/ai/energy/can.webp', thumb: '/work/ai/energy/can-s.webp', alt: 'Fireflash energy drink can with orange lightning bolts on a dark background' },
@@ -87,17 +98,6 @@ export const PAGES = {
           { src: '/work/ai/energy/ready.webp', thumb: '/work/ai/energy/ready-s.webp', ratio: 'r916', alt: 'Fireflash can in a lit gym locker: Be ready' },
           { src: '/work/ai/energy/catch.webp', thumb: '/work/ai/energy/catch-s.webp', ratio: 'r916', alt: 'A claw machine grabbing a Fireflash can: Catch the energy' },
           { src: '/work/ai/energy/control.webp', thumb: '/work/ai/energy/control-s.webp', ratio: 'r916', alt: 'Fireflash cans in a basket of tennis balls on a clay court: Stay in control' },
-        ] },
-      { id: 'cobalt', no: '05', brand: 'Cobalt Edition', product: 'Sneaker drop', concept: true, color: '#F5D33B',
-        tagline: 'Drop is live.',
-        desc: 'A street sneaker release: a product film and four drop posters, each with its own hand-made type, from brush lettering to bold sticker caps.',
-        film: '/work/ai/shoe/film.mp4', poster: '/work/ai/shoe/poster.webp',
-        stills: [
-          { src: '/work/ai/shoe/drop.webp', thumb: '/work/ai/shoe/drop-s.webp', ratio: 'r34', alt: 'Cobalt sneaker mid-jump on a lit street, yellow brush lettering: Drop is live' },
-          { src: '/work/ai/shoe/riseup.webp', thumb: '/work/ai/shoe/riseup-s.webp', ratio: 'r34', alt: 'Two feet in cobalt sneakers against the sky: Rise up' },
-          { src: '/work/ai/shoe/droplive.webp', thumb: '/work/ai/shoe/droplive-s.webp', ratio: 'r34', alt: 'A hand holding cobalt sneakers on a blue lettered background: Drop live' },
-          { src: '/work/ai/shoe/streets.webp', thumb: '/work/ai/shoe/streets-s.webp', ratio: 'r34', alt: 'A crouching man in cobalt sneakers on a court: Built for the streets' },
-          { src: '/work/ai/shoe/frame.webp', thumb: '/work/ai/shoe/frame-s.webp', ratio: 'r34', alt: 'A cobalt sneaker caught in a web inside a giant gold frame: Drop is live' },
         ] },
     ],
   },
