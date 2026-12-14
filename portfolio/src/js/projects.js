@@ -12,9 +12,22 @@
     link:    (optional) a live site, app store page or case study — opens in a new tab
     desc:    (optional) one line on what the project is and what you built
     concept: (optional) true for self-initiated concept work; shows a CONCEPT tag
+    badge:   (optional) your own tag text instead, e.g. 'Own build' for tools you built and use yourself
+    shots:   (optional) [{ src, alt }] screenshots that open in a viewer (instead of video or link)
 
   Entries with `placeholder: true` are the stand-ins you see now. Replace them with your own.
 */
+const CRM = [
+  { src: '/work/agents/crm-live-overview.webp', alt: 'Overview: leads, reply rate, pipeline, funnel and reply rate by channel (demo data)' },
+  { src: '/work/agents/crm-live-chat.webp', alt: 'Team chat: me and the five agents in one group, with private threads per agent' },
+  { src: '/work/agents/crm-inbox.webp', alt: 'Needs you: drafts waiting for approval, with the reason each lead was picked' },
+  { src: '/work/agents/crm-mobile-chat.webp', alt: 'The team chat on a phone' },
+  { src: '/work/agents/crm-mobile-overview.webp', alt: 'The overview on a phone' },
+  { src: '/work/agents/crm-overview.webp', alt: 'The full overview page: funnel, channels, send limits and the manager brief (demo data)' },
+];
+// the card's own screen first, then the rest in order
+function crmShots(first) { return [...CRM.slice(first), ...CRM.slice(0, first)]; }
+
 export const PAGES = {
   'video-editing': {
     title: 'Video editing',
@@ -105,27 +118,35 @@ export const PAGES = {
   automation: {
     title: 'AI agents & automation',
     intro: 'Agents that answer, qualify and book, and automations that keep your tools in sync.',
-    filters: ['Chat & DM agents', 'Lead follow-up', 'CRM', 'Workflows'],
+    filters: ['AI agents', 'CRM', 'Workflows'],
+    // shots: screens that open in the viewer, one after another; the card's own screen comes first
     projects: [
-      { placeholder: true, title: '[Project title]', client: '[Client] · Instagram DM agent', type: 'Chat & DM agents', format: 'AGENT', size: 'wide' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Website chat agent', type: 'Chat & DM agents', format: 'AGENT', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Lead follow-up', type: 'Lead follow-up', format: 'WORKFLOW', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · CRM sync', type: 'CRM', format: 'WORKFLOW', size: 'wide' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Booking automation', type: 'Workflows', format: 'WORKFLOW', size: 'square' },
-      { placeholder: true, title: '[Project title]', client: '[Client] · Reporting bot', type: 'Workflows', format: 'AGENT', size: 'square' },
+      { badge: 'Own build', title: 'Outreach CRM: five agents, one CRM', client: 'Multi-agent sales system for my own outreach', type: 'AI agents', format: 'MULTI-AGENT · CRM', size: 'wide', thumb: '/work/agents/crm-live-overview-t.webp', shots: crmShots(0),
+        desc: 'Five Claude agents find leads on Google Maps, LinkedIn, Instagram and Threads and contact them, all through one shared CRM that stops the same business being messaged twice. Screens show fictional demo data.' },
+      { badge: 'Own build', title: 'Team chat with the agents', client: 'Outreach CRM · group and private threads', type: 'AI agents', format: 'AGENT CHAT', size: 'wide', thumb: '/work/agents/crm-live-chat-t.webp', shots: crmShots(1),
+        desc: 'A WhatsApp-style group with me and the five agents. They post when a lead needs me, and the CRM manager updates leads straight from a chat message.' },
+      { badge: 'Own build', title: 'Approve before it sends', client: 'Outreach CRM · approval queue', type: 'Workflows', format: 'HUMAN IN THE LOOP', size: 'wide', thumb: '/work/agents/crm-inbox-t.webp', shots: crmShots(2),
+        desc: 'Agents draft each first message from what they noticed about the business. I approve, edit or send it myself. Price questions and call requests always come to me.' },
+      { badge: 'Own build', title: 'The CRM on a phone', client: 'Outreach CRM · mobile', type: 'CRM', format: 'MOBILE', size: 'tall', thumb: '/work/agents/crm-mobile-chat-t.webp', shots: crmShots(3),
+        desc: 'Pipeline, replies and the agent chat, laid out for a phone.' },
+      { badge: 'Own build', title: 'Compliance-gated outreach agent', client: 'Python agent · Gmail API · SQLite', type: 'Workflows', format: 'EMAIL AGENT', size: 'tall', thumb: '/work/agents/outreach-agent.webp', shots: [{ src: '/work/agents/outreach-agent.webp', alt: 'Outreach agent pipeline: discover, research, score, verify, compose, compliance gate, safety gate, send' }],
+        desc: 'Finds companies, scores them only on evidence it recorded, and checks every email against country email law, send caps and an emergency stop before it goes out.' },
     ],
   },
   'websites-apps': {
     title: 'Websites & apps',
     intro: 'Fast, custom websites and apps that look premium and turn visitors into enquiries.',
-    filters: ['E-commerce', 'Personal brand', 'Product launch', 'Luxury', 'Real estate'],
+    filters: ['Websites', 'Web apps'],
     projects: [
-      { title: 'Elza Store', concept: true, desc: 'A full storefront: shop by category, a Style Studio for outfit ideas, and a members page.', client: 'Fashion and accessories store', type: 'E-commerce', format: 'E-COMMERCE', size: 'wide', thumb: '/work/sites/elza.webp', link: 'https://elza-store.vercel.app' },
-      { title: 'Dr. Marlow', concept: true, desc: 'A surgeon\'s personal site with a procedure carousel, a 3D heart you can rotate, and consultation booking.', client: 'Heart surgeon, personal brand site', type: 'Personal brand', format: 'PERSONAL BRAND', size: 'wide', thumb: '/work/sites/marlow.webp', link: 'https://dr-marlow-heart-surgeon.vercel.app' },
-      { title: 'Kesi Orbit', concept: true, desc: 'A launch page that walks through the camera\'s sensor, gimbal and specs, ending at the buy button.', client: 'Pocket gimbal camera, product launch', type: 'Product launch', format: 'PRODUCT LAUNCH', size: 'wide', thumb: '/work/sites/kesi.webp', link: 'https://kesi-orbit.vercel.app' },
-      { title: 'Arc Electric', concept: true, desc: 'A launch site led by a 3D film rendered in Blender, with running costs and test-ride booking.', client: 'Electric cargo moped, with a 3D launch film', type: 'Product launch', format: 'PRODUCT · 3D', size: 'wide', thumb: '/work/sites/arc.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/arc' },
-      { title: 'Velora Jewels', concept: true, desc: 'A jewellery house site opened by a 3D film made in Blender, with the ring collection and private viewings.', client: 'Fine jewellery house, with a 3D film', type: 'Luxury', format: 'LUXURY · 3D', size: 'wide', thumb: '/work/sites/velora.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/velora' },
-      { title: 'Palmgrove Villas', concept: true, desc: 'A villa project site with the three home types, prices, amenities, location and site-visit booking.', client: 'Gated villa project, Coimbatore', type: 'Real estate', format: 'REAL ESTATE', size: 'wide', thumb: '/work/sites/palmgrove.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/palmgrove' },
+      { title: 'Elza Store', concept: true, desc: 'A full storefront: shop by category, a Style Studio for outfit ideas, and a members page.', client: 'Fashion and accessories store', type: 'Websites', format: 'E-COMMERCE', size: 'wide', thumb: '/work/sites/elza.webp', link: 'https://elza-store.vercel.app' },
+      { title: 'Dr. Marlow', concept: true, desc: 'A surgeon\'s personal site with a procedure carousel, a 3D heart you can rotate, and consultation booking.', client: 'Heart surgeon, personal brand site', type: 'Websites', format: 'PERSONAL BRAND', size: 'wide', thumb: '/work/sites/marlow.webp', link: 'https://dr-marlow-heart-surgeon.vercel.app' },
+      { title: 'Kesi Orbit', concept: true, desc: 'A launch page that walks through the camera\'s sensor, gimbal and specs, ending at the buy button.', client: 'Pocket gimbal camera, product launch', type: 'Websites', format: 'PRODUCT LAUNCH', size: 'wide', thumb: '/work/sites/kesi.webp', link: 'https://kesi-orbit.vercel.app' },
+      { title: 'Arc Electric', concept: true, desc: 'A launch site led by a 3D film rendered in Blender, with running costs and test-ride booking.', client: 'Electric cargo moped, with a 3D launch film', type: 'Websites', format: 'PRODUCT · 3D', size: 'wide', thumb: '/work/sites/arc.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/arc' },
+      { title: 'Velora Jewels', concept: true, desc: 'A jewellery house site opened by a 3D film made in Blender, with the ring collection and private viewings.', client: 'Fine jewellery house, with a 3D film', type: 'Websites', format: 'LUXURY · 3D', size: 'wide', thumb: '/work/sites/velora.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/velora' },
+      { title: 'Palmgrove Villas', concept: true, desc: 'A villa project site with the three home types, prices, amenities, location and site-visit booking.', client: 'Gated villa project, Coimbatore', type: 'Websites', format: 'REAL ESTATE', size: 'wide', thumb: '/work/sites/palmgrove.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/palmgrove' },
+      { title: "Fathima's kitchen", concept: true, desc: 'QR menu and table ordering: guests order from their phone, the kitchen sees it live, and the owner edits the menu, sets staff PINs and tracks attendance.', client: 'Restaurant ordering app, guest, kitchen and owner screens', type: 'Web apps', format: 'WEB APP · LIVE', size: 'wide', thumb: '/work/sites/qr-menu.webp', link: 'https://qr-menu-ordering-three.vercel.app' },
+      { title: 'Stockroom', concept: true, desc: 'A stock app for small shops: stock value and today\'s sales at a glance, low-stock warnings, a ready supplier order list, and one-tap sales and deliveries.', client: 'Shop stock app for small retail', type: 'Web apps', format: 'WEB APP', size: 'wide', thumb: '/work/sites/stockroom.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/stockroom' },
+      { title: 'Morrow', concept: true, desc: 'A habit tracker: today\'s habits, your current streak, weekly consistency and a 7-day chart. Opens with sample data so you can try it.', client: 'Habit tracking app', type: 'Web apps', format: 'WEB APP', size: 'wide', thumb: '/work/sites/morrow.webp', link: 'https://morrow-habit-studio.vercel.app' },
     ],
   },
 };

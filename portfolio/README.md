@@ -35,6 +35,8 @@ https://abu-portfolio-ten.vercel.app (Vercel project `abu-portfolio`)
   Only put short clips (under ~10 MB, compressed MP4) in `public/work/`.
 - **Thumbnails:** JPG or WebP, about 900 px on the long side, under 200 KB.
 - **Websites & apps / automations:** a screenshot as `thumb` and the live site, app store page or a demo video as `link`/`video`.
+  Websites & apps has two filters only, `Websites` and `Web apps`. Automation cards can open a screenshot viewer with `shots: [{ src, alt }]`; the outreach CRM screens use fictional demo data, so no real lead details are shown.
+- **Back button:** every overlay (AI ads folder, image viewer, work-page player or screenshot viewer, mobile menu) is one history step via `layer()` in `src/js/common.js`, so Back or a back swipe closes it instead of leaving the site. Use `layer()` for any new overlay.
 - Every thumbnail loads lazily, so a long grid does not slow the first screen.
 
 ## Notes for Claude Code sessions

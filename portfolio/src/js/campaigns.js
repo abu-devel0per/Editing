@@ -1,6 +1,6 @@
 /* AI ads page: each campaign is a folder. Clicking one opens it full screen with its film, gallery and a lightbox. */
 import '../css/campaigns.css';
-import { gsap, reduced, lenis } from './common.js';
+import { gsap, reduced, lenis, layer } from './common.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const soundOff = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
@@ -113,8 +113,8 @@ function initFolders(grid, view, list) {
     const wasOpen = view.classList.contains('open');
     if (wasOpen) view.querySelectorAll('video').forEach(v => v.pause());
     fill(ci);
-    if (push) history[wasOpen ? 'replaceState' : 'pushState']({ folder: ids[ci] }, '', `#${ids[ci]}`);
-    if (wasOpen) return;
+    if (wasOpen) { history.replaceState(history.state, '', `#${ids[ci]}`); return; }
+    if (push) step.open(`#${ids[ci]}`);
     opener = from;
     view.classList.add('open'); view.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('fv-lock'); lenis?.stop();
@@ -123,7 +123,7 @@ function initFolders(grid, view, list) {
     view.querySelector('.fv-close').focus({ preventScroll: true });
   }
 
-  function close({ pop = false } = {}) {
+  function close() {
     if (!view.classList.contains('open')) return;
     view.querySelectorAll('video').forEach(v => v.pause());
     const back = folderEl(cur);
@@ -134,31 +134,30 @@ function initFolders(grid, view, list) {
       body.innerHTML = ''; cur = -1;
       back?.focus({ preventScroll: true });
     };
-    if (!pop && location.hash) history.pushState({}, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + location.search);
     // it folds back into its folder
     if (!reduced && back) gsap.to(view, { clipPath: insetOf(back), duration: .65, ease: 'expo.inOut', onComplete: done });
     else done();
   }
 
+  // opening a folder is one history step: Back (or a back swipe) folds it shut again
+  const step = layer(close);
+
   grid.addEventListener('click', e => {
     const f = e.target.closest('[data-folder]'); if (!f) return;
     open(Number(f.dataset.folder), { from: f });
   });
-  view.querySelector('.fv-close').addEventListener('click', () => close());
+  view.querySelector('.fv-close').addEventListener('click', () => step.dismiss());
   view.querySelector('.fv-prevf').addEventListener('click', () => open((cur - 1 + list.length) % list.length));
   view.querySelector('.fv-nextf').addEventListener('click', () => open((cur + 1) % list.length));
   nextBtn.addEventListener('click', () => open((cur + 1) % list.length));
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && view.classList.contains('open') && !document.querySelector('.lb.open')) close();
+    if (e.key === 'Escape' && view.classList.contains('open') && !document.querySelector('.lb.open')) step.dismiss();
   });
-  addEventListener('popstate', () => {
-    const i = ids.indexOf(location.hash.slice(1));
-    if (i >= 0) open(i, { push: false, from: folderEl(i) }); else close({ pop: true });
-  });
-
-  // a link straight to a campaign (…/ai-ads.html#milkkit) opens its folder
+  // a link straight to a campaign (…/ai-ads.html#milkkit) opens its folder, with the page
+  // itself one step back, so Back shows all the folders before it leaves the site
   const start = ids.indexOf(location.hash.slice(1));
-  if (start >= 0) open(start, { push: false });
+  if (start >= 0) { history.replaceState(null, '', location.pathname + location.search); open(start); }
 
   if (reduced) return;
   // folders rise in, then lean towards the cursor
@@ -232,22 +231,24 @@ function initLightbox(root, list) {
     root.querySelectorAll('.film video').forEach(v => v.pause());
     lb.classList.add('open');
     show(start); lb.querySelector('.lb-close').focus();
+    step.open();
   }
   function close() {
     lb.classList.remove('open');
     stage.innerHTML = ''; last?.focus();
   }
+  const step = layer(close);
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (!b) return;
     last = b; const [ci, key] = b.dataset.open.split(':'); open(Number(ci), key);
   });
-  lb.querySelector('.lb-close').addEventListener('click', close);
+  lb.querySelector('.lb-close').addEventListener('click', () => step.dismiss());
   lb.querySelector('.lb-prev').addEventListener('click', () => show(i - 1));
   lb.querySelector('.lb-next').addEventListener('click', () => show(i + 1));
-  lb.addEventListener('click', e => { if (e.target === lb || e.target === stage) close(); });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === stage) step.dismiss(); });
   addEventListener('keydown', e => {
     if (!lb.classList.contains('open')) return;
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') step.dismiss();
     else if (e.key === 'ArrowRight') show(i + 1);
     else if (e.key === 'ArrowLeft') show(i - 1);
   });

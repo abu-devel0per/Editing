@@ -25,6 +25,32 @@ export function scrollTo(target) {
 /* ---------- accent colour (changes with the service in view) */
 export function setAccent(c) { document.documentElement.style.setProperty('--accent', c); }
 
+/* ---------- back button / back swipe: each open overlay is one step in history
+   layer(close) returns { open(url), dismiss() }. open() adds a history entry; Back (or a swipe)
+   then runs close(). dismiss() is for the overlay's own close button: it steps back so no stray
+   entry is left behind, and resolves once the overlay is closed. */
+const layers = [];
+addEventListener('popstate', () => { const l = layers.pop(); l?.close(); l?.done?.(); });
+export function layer(close) {
+  const me = { close };
+  return {
+    open(url) {
+      if (layers.includes(me)) return;
+      history.pushState({ layer: layers.length + 1 }, '', url ?? location.href);
+      layers.push(me);
+    },
+    dismiss() {
+      const i = layers.indexOf(me);
+      if (i < 0) { close(); return Promise.resolve(); }
+      if (i !== layers.length - 1) { layers.splice(i, 1); close(); return Promise.resolve(); }
+      return new Promise(res => { me.done = () => { me.done = null; res(); }; history.back(); });
+    },
+    // leave the page: the new page takes this overlay's history entry instead of stacking on it
+    leave(href) { if (layers.includes(me)) location.replace(href); else location.href = href; },
+    get on() { return layers.includes(me); },
+  };
+}
+
 /* ---------- nav */
 export function initNav() {
   const nav = document.getElementById('nav');
@@ -35,8 +61,11 @@ export function initNav() {
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
     if (id.length < 2 || !document.querySelector(id)) return;
-    e.preventDefault(); closeMenu(); scrollTo(id);
-    history.replaceState(null, '', id === '#top' ? location.pathname : id);
+    e.preventDefault();
+    menu.dismiss().then(() => {
+      scrollTo(id);
+      history.replaceState(history.state, '', id === '#top' ? location.pathname : id);
+    });
   }));
 
   // sliding pill under the current tab
@@ -71,22 +100,27 @@ export function initNav() {
   window.addEventListener('resize', () => movePill(current));
   document.fonts?.ready.then(() => movePill(current));
 
-  // mobile sheet
+  // mobile sheet: opening it is one history step, so Back closes it
   const btn = nav.querySelector('.menu-btn');
   const sheet = document.getElementById('sheet');
-  function closeMenu() {
-    document.documentElement.classList.remove('menu-open');
-    btn?.setAttribute('aria-expanded', 'false'); btn?.setAttribute('aria-label', 'Open menu');
-    lenis?.start();
-  }
-  btn?.addEventListener('click', () => {
-    const open = !document.documentElement.classList.contains('menu-open');
+  function setMenu(open) {
     document.documentElement.classList.toggle('menu-open', open);
-    btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    btn?.setAttribute('aria-expanded', String(open)); btn?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     open ? lenis?.stop() : lenis?.start();
+  }
+  const menu = layer(() => setMenu(false));
+  const menuOpen = () => document.documentElement.classList.contains('menu-open');
+  btn?.addEventListener('click', () => {
+    if (menuOpen()) menu.dismiss();
+    else { setMenu(true); menu.open(); }
   });
-  sheet?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
-  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  // links to other pages replace the menu's history entry, so Back from there returns here
+  sheet?.querySelectorAll('a:not([href^="#"])').forEach(a => a.addEventListener('click', e => {
+    if (!menu.on || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); setMenu(false); menu.leave(a.href);
+  }));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen()) menu.dismiss(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) { layers.length = 0; if (menuOpen()) setMenu(false); } });
 }
 
 /* ---------- progress bar */
