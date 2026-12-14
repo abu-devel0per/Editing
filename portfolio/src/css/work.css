@@ -98,3 +98,15 @@
   .modal .media img { max-height: calc(100dvh - 140px); }
   .modal .m-cap { font-size: 12.5px; }
 }
+
+/* Websites & apps on desktop: a compact 3-column wall so all the work is visible at a glance.
+   All (9), Websites (6) and Web apps (3) each fill whole rows, with no empty cells. */
+@media (min-width: 1101px) {
+  .grid[data-page="websites-apps"] { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid[data-page="websites-apps"] .proj.wide { grid-column: span 1; padding: 8px 8px 18px; border-radius: 22px; }
+  .grid[data-page="websites-apps"] .proj.wide .th { aspect-ratio: 16 / 10; border-radius: 15px; }
+  .grid[data-page="websites-apps"] .proj h3 { font-size: 17px; margin: 14px 8px 3px; }
+  .grid[data-page="websites-apps"] .proj p { font-size: 13.5px; }
+  .grid[data-page="websites-apps"] .proj p.desc { font-size: 13.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid[data-page="websites-apps"] .th .fmt, .grid[data-page="websites-apps"] .th .concept { font-size: 10px; padding: 5px 9px; }
+}

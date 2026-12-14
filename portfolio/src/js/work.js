@@ -30,6 +30,7 @@ const viewIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 const play = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const openIc = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const grid = document.querySelector('.grid');
+grid.dataset.page = id;   // lets a page have its own grid layout (see work.css)
 grid.innerHTML = page.projects.map((p, i) => {
   // no thumb but a YouTube link? use YouTube's own thumbnail
   const ytId = typeof p.video === 'string' && (p.video.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/) || [])[1];
