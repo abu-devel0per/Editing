@@ -12,13 +12,27 @@
     link:    (optional) a live site, app store page or case study — opens in a new tab
     desc:    (optional) one line on what the project is and what you built
     concept: (optional) true for self-initiated concept work; shows a CONCEPT tag
+    badge:   (optional) your own tag text instead, e.g. 'Own build' for tools you built and use yourself
+    shots:   (optional) [{ src, alt }] screenshots that open in a viewer (instead of video or link)
 
   Entries with `placeholder: true` are the stand-ins you see now. Replace them with your own.
 */
+const CRM = [
+  { src: '/work/agents/crm-live-overview.webp', alt: 'Overview: leads, reply rate, pipeline, funnel and reply rate by channel (demo data)' },
+  { src: '/work/agents/crm-live-chat.webp', alt: 'Team chat: me and the five agents in one group, with private threads per agent' },
+  { src: '/work/agents/crm-inbox.webp', alt: 'Needs you: drafts waiting for approval, with the reason each lead was picked' },
+  { src: '/work/agents/crm-mobile-chat.webp', alt: 'The team chat on a phone' },
+  { src: '/work/agents/crm-mobile-overview.webp', alt: 'The overview on a phone' },
+  { src: '/work/agents/crm-overview.webp', alt: 'The full overview page: funnel, channels, send limits and the manager brief (demo data)' },
+];
+// the card's own screen first, then the rest in order
+function crmShots(first) { return [...CRM.slice(first), ...CRM.slice(0, first)]; }
+
 export const PAGES = {
   'video-editing': {
     title: 'Video editing',
     intro: 'Reels, Shorts, YouTube, podcasts and ads, cut for pace, sound and story.',
+    filters: ['Reels & Shorts', 'YouTube', 'Ads', 'Podcasts', 'Motion'],
     projects: [
       { placeholder: true, title: '[Project title]', client: '[Client] · Instagram Reel', type: 'Reels & Shorts', format: '9:16 · REEL', size: 'tall', video: true },
       { placeholder: true, title: '[Project title]', client: '[Client] · YouTube Short', type: 'Reels & Shorts', format: '9:16 · SHORT', size: 'tall', video: true },
@@ -31,90 +45,92 @@ export const PAGES = {
   'ai-ads': {
     title: 'AI ads',
     intro: 'Product ads and visuals made with AI image and video tools, then edited to feel real.',
-    projects: [],
+    /*
+      AI ads are shown as campaign folders, in this order; clicking a folder opens the campaign. Each campaign:
+        id, no, brand, product, tagline, desc, color (accent for that campaign),
+        film:   '/work/ai/<id>/film.mp4' (9:16 MP4, under ~5 MB) + poster  — leave out if there is no film
+        lead:   an image shown in the film's place when there is no film
+        stills: [{ src: full size, thumb: small size, alt, ratio: 'r45' (4:5) | 'r34' (3:4) | 'r23' (2:3) | 'r11' (1:1) | 'r916' (9:16) }]
+      Files live in public/work/ai/<id>/. Paths end in ?v=N: raise N when you replace a file, since browsers keep these for a week.
+    */
+    campaigns: [
+      { id: 'cobalt', no: '01', brand: 'Cobalt Edition', product: 'Sneaker drop', concept: true, color: '#F5D33B',
+        tagline: 'Drop is live.',
+        desc: 'A street sneaker release: a product film and four drop posters, each with its own hand-made type, from brush lettering to bold sticker caps.',
+        film: '/work/ai/shoe/film.mp4?v=2', poster: '/work/ai/shoe/poster.webp?v=2',
+        stills: [
+          { src: '/work/ai/shoe/drop.webp?v=2', thumb: '/work/ai/shoe/drop-s.webp?v=2', ratio: 'r34', alt: 'Cobalt sneaker mid-jump on a lit street, yellow brush lettering: Drop is live' },
+          { src: '/work/ai/shoe/riseup.webp?v=2', thumb: '/work/ai/shoe/riseup-s.webp?v=2', ratio: 'r34', alt: 'Two feet in cobalt sneakers against the sky: Rise up' },
+          { src: '/work/ai/shoe/droplive.webp?v=2', thumb: '/work/ai/shoe/droplive-s.webp?v=2', ratio: 'r34', alt: 'A hand holding cobalt sneakers on a blue lettered background: Drop live' },
+          { src: '/work/ai/shoe/streets.webp?v=2', thumb: '/work/ai/shoe/streets-s.webp?v=2', ratio: 'r34', alt: 'A crouching man in cobalt sneakers on a court: Built for the streets' },
+          { src: '/work/ai/shoe/frame.webp?v=2', thumb: '/work/ai/shoe/frame-s.webp?v=2', ratio: 'r34', alt: 'A cobalt sneaker caught in a web inside a giant gold frame: Drop is live' },
+        ] },
+      { id: 'milkkit', no: '02', brand: 'Milkkit', product: 'Milk chocolate', concept: true, color: '#D39A63',
+        tagline: 'Peace in every bite.',
+        desc: 'A chocolate brand built from the wrapper up: a product film, a calm face in a rush-hour crowd, street snacking and a nine-frame lifestyle set.',
+        film: '/work/ai/chocolate/film.mp4?v=2', poster: '/work/ai/chocolate/poster.webp?v=2',
+        stills: [
+          { src: '/work/ai/chocolate/peace.webp?v=2', thumb: '/work/ai/chocolate/peace-s.webp?v=2', ratio: 'r34', alt: 'A woman with eyes closed holding a Milkkit bar in a crowd: Peace in every bite' },
+          { src: '/work/ai/chocolate/smoother.webp?v=2', thumb: '/work/ai/chocolate/smoother-s.webp?v=2', ratio: 'r34', alt: 'Low-angle shot of a man holding out a Milkkit bar against the sky: Smoother than limits' },
+          { src: '/work/ai/chocolate/slaps.webp?v=2', thumb: '/work/ai/chocolate/slaps-s.webp?v=2', ratio: 'r34', alt: 'A woman biting a Milkkit bar on the street: Choco slaps' },
+          { src: '/work/ai/chocolate/routine.webp?v=2', thumb: '/work/ai/chocolate/routine-s.webp?v=2', ratio: 'r34', alt: 'Milkkit bar and stacked chocolate pieces: Break the routine' },
+          { src: '/work/ai/chocolate/grid.webp?v=2', thumb: '/work/ai/chocolate/grid-s.webp?v=2', ratio: 'r34', alt: 'Nine-frame Milkkit lifestyle grid in chocolate brown tones' },
+        ] },
+      { id: 'xenon', no: '03', brand: 'Xenon', product: 'Mirrorless camera', concept: true, color: '#FF5A4E',
+        tagline: 'Only the wild can capture this.',
+        desc: 'A camera launch told through a tiger in a fur coat, a sheep in aviators, a camera the size of a building and a free-fall catch.',
+        film: '/work/ai/camera/film.mp4?v=2', poster: '/work/ai/camera/poster.webp?v=2',
+        stills: [
+          { src: '/work/ai/camera/wild.webp?v=2', thumb: '/work/ai/camera/wild-s.webp?v=2', ratio: 'r45', alt: 'Tiger in a red fur coat holding a Xenon camera: Only the wild can capture this' },
+          { src: '/work/ai/camera/angles.webp?v=2', thumb: '/work/ai/camera/angles-s.webp?v=2', ratio: 'r45', alt: 'Sheep in aviator sunglasses with a Xenon camera in a barn: No bad angles' },
+          { src: '/work/ai/camera/larger.webp?v=2', thumb: '/work/ai/camera/larger-s.webp?v=2', ratio: 'r45', alt: 'A giant Xenon camera on a waterfront promenade at sunset: Every frame, larger than life' },
+          { src: '/work/ai/camera/frame.webp?v=2', thumb: '/work/ai/camera/frame-s.webp?v=2', ratio: 'r23', alt: 'First-person free fall into a canyon, reaching for a Xenon camera: Never miss a frame' },
+        ] },
+      { id: 'offhours', no: '04', brand: 'Offhours Coffee', product: 'Specialty coffee', concept: true, color: '#9DB8FF',
+        tagline: 'Before the world wakes up.',
+        desc: 'One bag, one cup, four moments: sunrise on a balcony, a rooftop evening with friends, a coastal detour and a quiet late night at the desk.',
+        film: '/work/ai/coffee/film.mp4?v=2', poster: '/work/ai/coffee/poster.webp?v=2',
+        stills: [
+          { src: '/work/ai/coffee/wakes.webp?v=2', thumb: '/work/ai/coffee/wakes-s.webp?v=2', ratio: 'r11', alt: 'Man with an Offhours cup on a city balcony at sunrise: Before the world wakes up' },
+          { src: '/work/ai/coffee/pack.webp?v=2', thumb: '/work/ai/coffee/pack-s.webp?v=2', ratio: 'r11', alt: 'Offhours House Blend No. 01 bag and cup on a café table' },
+          { src: '/work/ai/coffee/conversation.webp?v=2', thumb: '/work/ai/coffee/conversation-s.webp?v=2', ratio: 'r11', alt: 'Four friends laughing on a rooftop with Offhours cups: One more conversation' },
+          { src: '/work/ai/coffee/longway.webp?v=2', thumb: '/work/ai/coffee/longway-s.webp?v=2', ratio: 'r11', alt: 'A couple by their car on a coastal road with Offhours coffee: Take the long way home' },
+          { src: '/work/ai/coffee/midnight.webp?v=2', thumb: '/work/ai/coffee/midnight-s.webp?v=2', ratio: 'r11', alt: 'A woman working late at her desk with an Offhours cup: Your own kind of midnight' },
+        ] },
+      { id: 'fireflash', no: '05', brand: 'Fireflash', product: 'Energy drink', concept: true, color: '#FF8A1F',
+        tagline: 'Stay charged.',
+        desc: 'A product film, the can, then nine 9:16 story ads, each a different place to reach for it: the skate park, the court, the locker room, a claw machine.',
+        film: '/work/ai/energy/film.mp4?v=2', poster: '/work/ai/energy/poster.webp?v=2',
+        stills: [
+          { src: '/work/ai/energy/can.webp?v=2', thumb: '/work/ai/energy/can-s.webp?v=2', ratio: 'r916', alt: 'Fireflash energy drink can with orange lightning bolts on a dark background' },
+          { src: '/work/ai/energy/charged.webp?v=2', thumb: '/work/ai/energy/charged-s.webp?v=2', ratio: 'r916', alt: 'A woman drinking Fireflash through a ring of splashing liquid: Stay charged' },
+          { src: '/work/ai/energy/flash.webp?v=2', thumb: '/work/ai/energy/flash-s.webp?v=2', ratio: 'r916', alt: 'A Fireflash can held up at a skate park: Feel the flash' },
+          { src: '/work/ai/energy/surge.webp?v=2', thumb: '/work/ai/energy/surge-s.webp?v=2', ratio: 'r916', alt: 'Fireflash can on a glowing podium with lightning: Power surge' },
+          { src: '/work/ai/energy/game.webp?v=2', thumb: '/work/ai/energy/game-s.webp?v=2', ratio: 'r916', alt: 'Fireflash can on a basketball court at sunset: Stay in the game' },
+          { src: '/work/ai/energy/style.webp?v=2', thumb: '/work/ai/energy/style-s.webp?v=2', ratio: 'r916', alt: 'A Fireflash can reflected in a pair of glasses: Ignite your style' },
+          { src: '/work/ai/energy/day.webp?v=2', thumb: '/work/ai/energy/day-s.webp?v=2', ratio: 'r916', alt: 'A woman on a skateboard drinking Fireflash: Charge your day' },
+          { src: '/work/ai/energy/ready.webp?v=2', thumb: '/work/ai/energy/ready-s.webp?v=2', ratio: 'r916', alt: 'Fireflash can in a lit gym locker: Be ready' },
+          { src: '/work/ai/energy/catch.webp?v=2', thumb: '/work/ai/energy/catch-s.webp?v=2', ratio: 'r916', alt: 'A claw machine grabbing a Fireflash can: Catch the energy' },
+          { src: '/work/ai/energy/control.webp?v=2', thumb: '/work/ai/energy/control-s.webp?v=2', ratio: 'r916', alt: 'Fireflash cans in a basket of tennis balls on a clay court: Stay in control' },
+        ] },
+    ],
   },
   automation: {
     title: 'AI agents & automation',
-    intro: 'A five-agent outreach system that finds leads, writes to them and keeps the CRM in order.',
-    layout: 'agents',
-    // shown above the agents: how the five work together
-    flow: [
-      { k: 'Find', n: ['Google Maps Leads', 'LinkedIn', 'Instagram & Threads'] },
-      { k: 'Organise', n: ['CRM Manager'] },
-      { k: 'Reach out', n: ['Maps Outreach', 'LinkedIn', 'Instagram & Threads'] },
-      { k: 'Close', n: ['Abu takes the call'] },
-    ],
+    intro: 'Agents that answer, qualify and book, and automations that keep your tools in sync.',
+    filters: ['AI agents', 'CRM', 'Workflows'],
+    // shots: screens that open in the viewer, one after another; the card's own screen comes first
     projects: [
-      {
-        viz: 'crm', type: 'CRM', format: 'AGENT 01 · CRM',
-        title: 'CRM Manager',
-        role: 'Runs the CRM and keeps the other four agents on track.',
-        desc: 'The team lead. It never messages prospects. It removes duplicate leads, picks the one platform each lead is contacted on, checks every agent ran its shift, repairs what it safely can, and writes a short daily brief of what works and what needs attention.',
-        benefits: [
-          'No lead is contacted twice or by two agents at once',
-          'Each lead is reached on its best channel, at most two platforms',
-          'A missed shift, a bounce spike or a stuck reply is flagged straight away',
-          'A daily brief with the numbers and what to change, backed by the data',
-        ],
-        tools: [['Outreach CRM', 'custom web app, built on Vercel'], ['Claude', 'reasoning and the daily brief'], ['Scheduled runs', 'every 3 hours, around the clock']],
-        cadence: 'Every 3 hours',
-      },
-      {
-        viz: 'maps', type: 'Lead finding', format: 'AGENT 02 · LEADS',
-        title: 'Google Maps Leads',
-        role: 'Finds local businesses on Google Maps that have a clear gap.',
-        desc: 'Searches Google Maps region by region and category by category, skips chains, closed and low-rated places, then checks each website for an email, WhatsApp, Instagram, online booking and mobile quality. Every lead arrives with a fit score and one line on why it is worth contacting.',
-        benefits: [
-          'Aims for 30 to 50 new, reachable leads every morning',
-          'Each lead comes with a reason to reach out, like "450 reviews but no website"',
-          'Never guesses an email: only contacts found on the business\'s own pages',
-          'Rotates regions and categories by itself, without duplicates',
-        ],
-        tools: [['Firecrawl', 'Google Maps data and website checks'], ['Outreach CRM', 'adds leads and blocks duplicates'], ['Claude', 'cleans listings and writes the insight']],
-        cadence: 'Daily, 6:43 am',
-      },
-      {
-        viz: 'mail', type: 'Outreach', format: 'AGENT 03 · OUTREACH',
-        title: 'Maps Outreach',
-        role: 'Writes to the Maps leads by email, WhatsApp or Instagram.',
-        desc: 'Opens with the gap the leads agent found and one free offer, like a homepage idea or a booking-bot demo. Emails send themselves from Gmail during the recipient\'s working hours; WhatsApp and Instagram messages wait in the CRM, ready to send with one tap. It reads replies, follows up and hands over when a lead wants a price or a call.',
-        benefits: [
-          'Cold email goes out on its own, only 9 am to 6 pm in the lead\'s time zone',
-          'Follow-ups on day 3, 7 and 14, each with something new, never "just checking in"',
-          'Bounces and "no thanks" are handled; price and call requests come straight to me',
-          'Every message is final and ready, nothing to edit before sending',
-        ],
-        tools: [['Gmail', 'sends email and reads replies'], ['WhatsApp', 'one-tap send with the text filled in'], ['Instagram', 'DM drafts, copied with one tap'], ['Outreach CRM', 'drafts, sequences and reply log']],
-        cadence: 'Every 2 hours',
-      },
-      {
-        viz: 'linkedin', type: 'Outreach', format: 'AGENT 04 · LINKEDIN',
-        title: 'LinkedIn Outreach',
-        role: 'Finds people on LinkedIn who are asking for help right now.',
-        desc: 'Searches recent LinkedIn posts where founders and marketers ask for a video editor, a web developer or an automation expert, filters out recruiters and job boards, and studies the company. Then it writes the connection note, a comment where it fits, the first message after they accept, and the follow-ups.',
-        benefits: [
-          'Warm leads: people who publicly asked for this service in the last 7 days',
-          'Connection notes under LinkedIn\'s 200-character limit, written for each person',
-          'Stays well under LinkedIn\'s weekly limits, at most 20 requests a day',
-          'I only tap send; every step is logged in the CRM',
-        ],
-        tools: [['Firecrawl', 'LinkedIn post search and company sites'], ['Gmail', 'reads LinkedIn reply and accept emails'], ['LinkedIn', 'one tap to open and send'], ['Outreach CRM', 'drafts, steps and follow-ups']],
-        cadence: '5 shifts a day',
-      },
-      {
-        viz: 'social', type: 'Outreach', format: 'AGENT 05 · SOCIAL',
-        title: 'Instagram & Threads',
-        role: 'Finds creators and brands on Instagram and Threads, then DMs them.',
-        desc: 'Looks for Threads posts where someone asks for a Reels editor, ads or a website, plus creators and D2C brands in the right niches. It reads their profile and recent posts, checks whether the brand is running Meta ads, and drafts a personal DM or Threads reply about their content, not a template.',
-        benefits: [
-          'Buyer-intent posts from the last 14 days come first: the warmest leads',
-          'Each DM mentions their business or a recent post',
-          'Skips other freelancers, students and tiny one-off gigs',
-          'Drafts wait for my tap, so the account stays safe',
-        ],
-        tools: [['Firecrawl', 'Threads and Instagram search, profiles'], ['Meta Ad Library', 'is the brand running ads now?'], ['Instagram & Threads', 'one tap to open the DM'], ['Outreach CRM', 'drafts, follow-ups and replies']],
-        cadence: '5 shifts a day',
-      },
+      { badge: 'Own build', title: 'Outreach CRM: five agents, one CRM', client: 'Multi-agent sales system for my own outreach', type: 'AI agents', format: 'MULTI-AGENT · CRM', size: 'wide', thumb: '/work/agents/crm-live-overview-t.webp', shots: crmShots(0),
+        desc: 'Five Claude agents find leads on Google Maps, LinkedIn, Instagram and Threads and contact them, all through one shared CRM that stops the same business being messaged twice. Screens show fictional demo data.' },
+      { badge: 'Own build', title: 'Team chat with the agents', client: 'Outreach CRM · group and private threads', type: 'AI agents', format: 'AGENT CHAT', size: 'wide', thumb: '/work/agents/crm-live-chat-t.webp', shots: crmShots(1),
+        desc: 'A WhatsApp-style group with me and the five agents. They post when a lead needs me, and the CRM manager updates leads straight from a chat message.' },
+      { badge: 'Own build', title: 'Approve before it sends', client: 'Outreach CRM · approval queue', type: 'Workflows', format: 'HUMAN IN THE LOOP', size: 'wide', thumb: '/work/agents/crm-inbox-t.webp', shots: crmShots(2),
+        desc: 'Agents draft each first message from what they noticed about the business. I approve, edit or send it myself. Price questions and call requests always come to me.' },
+      { badge: 'Own build', title: 'The CRM on a phone', client: 'Outreach CRM · mobile', type: 'CRM', format: 'MOBILE', size: 'tall', thumb: '/work/agents/crm-mobile-chat-t.webp', shots: crmShots(3),
+        desc: 'Pipeline, replies and the agent chat, laid out for a phone.' },
+      { badge: 'Own build', title: 'Compliance-gated outreach agent', client: 'Python agent · Gmail API · SQLite', type: 'Workflows', format: 'EMAIL AGENT', size: 'tall', thumb: '/work/agents/outreach-agent.webp', shots: [{ src: '/work/agents/outreach-agent.webp', alt: 'Outreach agent pipeline: discover, research, score, verify, compose, compliance gate, safety gate, send' }],
+        desc: 'Finds companies, scores them only on evidence it recorded, and checks every email against country email law, send caps and an emergency stop before it goes out.' },
     ],
   },
   'websites-apps': {
@@ -130,6 +146,7 @@ export const PAGES = {
       { title: 'Palmgrove Villas', concept: true, desc: 'A villa project site with the three home types, prices, amenities, location and site-visit booking.', client: 'Gated villa project, Coimbatore', type: 'Websites', format: 'REAL ESTATE', size: 'wide', thumb: '/work/sites/palmgrove.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/palmgrove' },
       { title: "Fathima's kitchen", concept: true, desc: 'QR menu and table ordering: guests order from their phone, the kitchen sees it live, and the owner edits the menu, sets staff PINs and tracks attendance.', client: 'Restaurant ordering app, guest, kitchen and owner screens', type: 'Web apps', format: 'WEB APP · LIVE', size: 'wide', thumb: '/work/sites/qr-menu.webp', link: 'https://qr-menu-ordering-three.vercel.app' },
       { title: 'Stockroom', concept: true, desc: 'A stock app for small shops: stock value and today\'s sales at a glance, low-stock warnings, a ready supplier order list, and one-tap sales and deliveries.', client: 'Shop stock app for small retail', type: 'Web apps', format: 'WEB APP', size: 'wide', thumb: '/work/sites/stockroom.webp', link: 'https://the-rare-catalyst-gold.vercel.app/demos/stockroom' },
+      { title: 'Morrow', concept: true, desc: 'A habit tracker: today\'s habits, your current streak, weekly consistency and a 7-day chart. Opens with sample data so you can try it.', client: 'Habit tracking app', type: 'Web apps', format: 'WEB APP', size: 'wide', thumb: '/work/sites/morrow.webp', link: 'https://morrow-habit-studio.vercel.app' },
     ],
   },
 };

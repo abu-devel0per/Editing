@@ -20,7 +20,7 @@
 .proj { border-radius: 26px; background: var(--s1); border: 1px solid var(--line); padding: 10px 10px 20px; transition: transform .4s var(--ease), border-color .3s; }
 .proj.wide { grid-column: span 2; }
 .proj:hover { transform: translateY(-2px); border-color: var(--line2); }
-.proj.hide, .proj.wide.hide { display: none; }
+.proj.hide { display: none; }
 .th { border-radius: 18px; position: relative; overflow: hidden; display: grid; place-items: center; aspect-ratio: 9 / 16; max-height: 520px; width: 100%; }
 .proj.wide .th { aspect-ratio: auto; height: 100%; min-height: 300px; }
 .proj.wide { display: flex; flex-direction: column; }
@@ -79,3 +79,22 @@
 .th .concept { position: absolute; right: 12px; top: 12px; z-index: 2; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; color: #0A0A0B; background: var(--accent); }
 .proj p.desc { margin-top: 8px; color: var(--mute); opacity: .85; font-size: 14px; line-height: 1.5; max-width: 60ch; }
 @media (max-width: 600px) { .proj p.desc { font-size: 12.5px; } .th .concept { font-size: 10px; padding: 5px 8px; } }
+
+/* screenshot gallery in the viewer (automation work) */
+.modal { grid-template-rows: auto auto; align-content: center; gap: 14px; }
+.modal .m-prev, .modal .m-next { display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; place-items: center; font-size: 18px; z-index: 2; }
+.modal .m-prev { left: 14px; } .modal .m-next { right: 14px; }
+.modal.gallery .m-prev, .modal.gallery .m-next { display: grid; }
+.modal.gallery .box { background: #0b0b0d; width: min(1240px, 100%); }
+.modal .media img { display: block; width: 100%; max-height: calc(86vh - 50px); object-fit: contain; }
+.modal .m-cap { display: none; width: min(1240px, 100%); justify-content: space-between; gap: 16px; color: var(--soft); font-size: 14px; margin: 0; }
+.modal.gallery .m-cap { display: flex; }
+.modal .m-cap b { color: var(--mute); font-weight: 400; flex: none; }
+@media (max-width: 600px) {
+  .modal { padding: 12px; }
+  .modal.gallery .box { padding-bottom: 60px; }
+  .modal .m-prev, .modal .m-next { top: auto; bottom: 8px; transform: none; width: 44px; height: 44px; }
+  .modal .m-prev { left: calc(50% - 52px); } .modal .m-next { right: calc(50% - 52px); }
+  .modal .media img { max-height: calc(100dvh - 140px); }
+  .modal .m-cap { font-size: 12.5px; }
+}

@@ -4,6 +4,7 @@
   Drag the card to swing it, tap it to spin it, scroll to give it a nudge.
 */
 import * as THREE from 'three';
+import cardFaceUrl from '../img/card-face.jpg';   // Vite gives it a content-hashed name, so browsers never keep an old card
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const CARD_W = 1;
@@ -112,7 +113,7 @@ export function initLanyard({ hero, stage, slot, onReady, onHover }) {
 
   let loaded = 0;
   const done = () => { if (++loaded === 2) { onReady && onReady(); } };
-  tex('/img/card-face-v7.jpg', t => { faceMat.map = t; faceMat.emissiveMap = t; faceMat.needsUpdate = true; done(); });
+  tex(cardFaceUrl, t => { faceMat.map = t; faceMat.emissiveMap = t; faceMat.needsUpdate = true; done(); });
   tex('/img/strap.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; strapMat.map = t; strapMat.needsUpdate = true; done(); });
 
   /* ---------- physics state */
