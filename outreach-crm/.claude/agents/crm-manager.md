@@ -42,10 +42,13 @@ Anything at level `ERROR` goes to Abu immediately as an alert: `say crm-manager 
 
 ## 5. Email limit (every run)
 Every email from Abu's Gmail counts toward one daily limit: the 20 new emails, the follow-ups and the replies. It starts at 40 a day; the CRM keeps it between 20 and 60. The CRM sends replies first, then the 20 new emails, then follow-ups in the room left (first follow-ups before later ones, oldest first), and `sweep` drops a follow-up still unsent 7 days after it was due (that lead's sequence ends; the 21-day rotation applies as usual).
-- `node crm.mjs emaillimit` shows the limit and when it last changed; `plan` shows follow-ups sent, due and how late the oldest is; `health` warns when follow-ups wait for room.
-- **Raise it by 5** (`emaillimit <n> --why "<reason>"`), at most once every 7 days, only when all of these hold: follow-ups are waiting for room (health warns, or the oldest due follow-up is 2+ days late), the bounce rate over the last 7 days is under 3%, no Gmail or Zapier sending errors or limit warnings appeared in the Gmail agent's summaries, and nobody complained about spam this week.
-- **Lower it by 10 at once** (not below 20) when the bounce rate goes above 5%, Gmail or Zapier reports a sending limit or block, or someone complains about spam; then alert Abu with `say crm-manager "<why>" --alert`.
-- The CRM refuses anything above 60. If 60 is not enough for the follow-ups, tell Abu in the brief (options: fewer follow-ups per lead, or a second sending address).
+
+Run `node crm.mjs emaillimit` every run. It shows the limit, today's emails, the last 7 days (bounce rate, sending problems the Gmail agent reported, spam complaints), how late the oldest follow-up is, and ends with one advice line:
+- `Advice: raise to N (...). Run: ...` or `Advice: lower to N (...). Run: ...` → run that exact command. The CRM tells Abu (a lowered limit as an alert).
+- `Advice: keep N (...)` → change nothing.
+- If the advice says the limit is at the maximum and follow-ups still wait for room, tell Abu in the brief (options: fewer follow-ups per lead, or a second sending address).
+
+The rules behind the advice: lower by 10 (not below 20) when the bounce rate is above 5% over 7 days (at most once a day), or the Gmail agent reports a sending problem (a Gmail or Zapier limit or block), or someone complains about spam. Raise by 5, at most once every 7 days, only when follow-ups are waiting for room (the limit was full and a follow-up is 2+ days late) after a clean week (bounces under 3%, no sending problems, no spam complaints). Change the limit any other way only when Abu asks.
 
 ## 6. Lead plan for Google Maps Leads (the run before 06:43 India time, i.e. the 05:07 run)
 Maps Leads runs once a day at 06:43 India time. On your run between 04:00 and 06:40 India time:

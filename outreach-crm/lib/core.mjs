@@ -153,9 +153,46 @@ export function setEmailLimit(db, n, agent = 'crm-manager', why = '') {
   if (!Number.isFinite(Number(n))) throw new Error('email limit must be a number');
   const from = emailLimit(db), to = clampLimit(Number(n));
   (db.settings ||= {}).emailLimit = to;
-  if (to !== from) { event(db, 'limit', null, agent, `email limit ${from} → ${to} a day${why ? ': ' + why : ''}`);
-    say(db, agent, 'abu', `Email limit ${from} → ${to} emails a day (new emails + follow-ups + replies)${why ? ': ' + why : ''}`); }
+  if (to !== from) { db.settings.emailLimitChanged = { at: now(), from, to, why: String(why).slice(0, 300), seenM: db.seq.M || 0, seenE: db.seq.E || 0 }; // reports up to these ids are handled
+    event(db, 'limit', null, agent, `email limit ${from} → ${to} a day${why ? ': ' + why : ''}`);
+    say(db, agent, 'abu', `Email limit ${from} → ${to} emails a day (new emails + follow-ups + replies)${why ? ': ' + why : ''}`, { kind: to < from ? 'alert' : 'msg' }); }
   return { from, to, min: EL().min, max: EL().max };
+}
+// Did all of today's (or yesterday's) emails fill the email limit? Then late email follow-ups are waiting for room.
+export function emailLimitHit(db) {
+  const limit = emailLimit(db), ch = db.settings?.emailLimitChanged, yday = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+  return emailUsage(db).total >= limit || emailUsage(db, yday).total >= (ch && ch.at.slice(0, 10) === today() ? ch.from : limit);
+}
+// The CRM Manager's check before changing the email limit (`emaillimit` prints it as "Advice: ...").
+// Lower by 10 on trouble: bounce rate above 5% over 7 days (at most once a day), or a sending problem or spam complaint
+// reported since the last change. Raise by `step`, at most once every 7 days, only when follow-ups wait for room
+// (the limit was full today or yesterday and a follow-up is 2+ days late) and the week was clean.
+export function emailLimitReview(db) {
+  const t = Date.now(), W = 7 * DAY, cfg = EL(), limit = emailLimit(db), ch = db.settings?.emailLimitChanged || null, lastAt = ch ? Date.parse(ch.at) : 0;
+  const recent = (iso) => t - Date.parse(iso) < W, emailLead = (id) => db.leads.find((l) => l.id === id)?.channel === 'email';
+  const sent7 = db.touches.filter((x) => x.channel === 'email' && x.dir === 'out' && x.kind === 'first' && recent(x.at)).length;
+  const bounces7 = db.events.filter((x) => x.kind === 'bounce' && recent(x.at)).length, rate = sent7 ? bounces7 / sent7 : bounces7 ? 1 : 0;
+  const problems = (db.chat || []).filter((m) => m.from === 'maps-outreach' && /^\s*SENDING PROBLEM\b/.test(m.text) && recent(m.at));
+  const spam = db.events.filter((x) => x.kind === 'dnc' && /spam/i.test(x.text || '') && emailLead(x.leadId) && recent(x.at));
+  const due = db.leads.filter((l) => !l.mergedInto && !l.demo && !l.dnc && !l.needsAbu && l.channel === 'email' && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
+  const oldestLate = Math.max(0, ...due.map((l) => Math.floor((t - Date.parse(l.nextDue)) / DAY))), hit = emailLimitHit(db);
+  const r = { limit, min: cfg.min, max: cfg.max, step: cfg.step, sent7, bounces7, bounceRate: Math.round(rate * 1000) / 10, problems: problems.length, spam: spam.length,
+    followupsDue: due.length, oldestLate, limitHit: hit, lastChange: ch, advice: 'keep', to: limit, why: '' };
+  const keep = (why) => ({ ...r, why });
+  const highBounce = sent7 >= 10 && rate > 0.05, num = (id) => Number(String(id).slice(1)),
+    fresh = !ch || problems.some((m) => num(m.id) > (ch.seenM ?? Infinity)) || spam.some((x) => num(x.id) > (ch.seenE ?? Infinity)) || [...problems, ...spam].some((x) => Date.parse(x.at) > lastAt);
+  const trouble = [highBounce && `bounce rate ${r.bounceRate}% over 7 days (above 5%)`, problems.length && `${problems.length} sending problem${problems.length > 1 ? 's' : ''} reported by the Gmail agent`,
+    spam.length && `${spam.length} spam complaint${spam.length > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+  if (trouble) {
+    const loweredToday = ch && ch.to < ch.from && t - lastAt < DAY;
+    if (fresh || (highBounce && !loweredToday)) return limit > cfg.min ? { ...r, advice: 'lower', to: Math.max(cfg.min, limit - 10), why: trouble } : keep(`${trouble}; already at the minimum (${cfg.min}): tell Abu`);
+    return keep(`${trouble} this week; no raise until 7 clean days`);
+  }
+  if (!hit || oldestLate < 2) return keep('follow-ups are not waiting for room');
+  if (limit >= cfg.max) return keep(`at the maximum (${cfg.max}) and follow-ups still wait for room: tell Abu (fewer follow-ups per lead, or a second sending address)`);
+  if (rate >= 0.03) return keep(`bounce rate ${r.bounceRate}% over 7 days (raise only under 3%)`);
+  if (ch && t - lastAt < W) return keep(`changed ${ch.at.slice(0, 10)}; next raise possible from ${new Date(lastAt + W).toISOString().slice(0, 10)}`);
+  return { ...r, advice: 'raise', to: Math.min(cfg.max, limit + cfg.step), why: `follow-ups waiting for room (oldest ${oldestLate} days late), clean week: bounces ${r.bounceRate}%, no sending problems or spam complaints` };
 }
 
 // ---------- claim: the single gate every outreach agent passes before a first message ----------

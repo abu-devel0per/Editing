@@ -21,7 +21,7 @@ Daily numbers (UTC day; `node crm.mjs caps` shows them):
 3. **Bounce** (from mailer-daemon/postmaster, "address not found"): find the lead by the failed address (`find "<email>"`) → `bounce <id>`. The CRM moves the lead to its next platform (WhatsApp or Instagram → the Instagram, Threads & WhatsApp agent).
 4. **Out-of-office / auto-reply:** ignore.
 5. **Real reply:** `touch <id> maps-outreach email in "<their text>" --sentiment pos|neu|neg|stop`. Check replies BEFORE any follow-up; never follow up with a lead who already replied.
-   - Asked to stop / "not interested" / "remove me" → `dnc <id>`, no reply.
+   - Asked to stop / "not interested" / "remove me" → `dnc <id>`, no reply. If they call it spam or say they reported it → `dnc <id> "spam complaint: <their words>"` (the CRM Manager lowers the email limit from it).
    - Price, call or meeting, detailed scope, accepted a free sample, 3rd back-and-forth, anything unclear → short holding reply if useful ("Thanks! Abu will send options today.") + `handoff <id> maps-outreach "<reason>"`.
    - Simple question (what you do, examples, how it works) → `draft <id> maps-outreach email "<answer>" --kind reply` → send it with Zapier `gmail_reply_to_email` (`thread_id` = the thread's id, see step 4) → `sent <draftId>`.
 
@@ -49,6 +49,7 @@ The Claude Gmail connector's `send_message`, `reply` and `create_draft` rewrite 
 - **New thread:** `execute_zapier_write_action` with selected_api `GoogleMailV2CLIAPI`, action `message`, tool_name `gmail_send_email`, `connection_id` (above), params `{to: [<email>], subject: <line 1 without "Subject:">, body: <the rest>, body_type: "plain", from_name: "Abu"}`. Then `sent <draftId> --thread <threadId> --msg <id>` using the returned `threadId` and `id`.
 - **Follow-up (line shows `thread <id>`):** same, with action `reply_to_message`, tool_name `gmail_reply_to_email`, params `{thread_id: <id>, to: [<email>], body: <text>, body_type: "plain", from_name: "Abu"}`, then `sent <draftId> --msg <id>`.
 - After the first send of the run, read it back once (Zapier `gmail_find_email` with `rfc822msgid:` or the subject) and check both links arrived as plain URLs, not `google.com/url`. If either was rewritten, stop sending and say so in the summary.
+- **Sending problem:** if Gmail or Zapier refuses a send with a sending limit, a block or a spam warning, or the same error comes twice in a row, stop sending for this run, leave the rest approved and post `say maps-outreach "SENDING PROBLEM: <what it said>" --alert`. The CRM lowers the email limit from it, so use these exact words only for a real sending problem.
 If a send fails, leave the draft approved and mention it in your summary.
 
 ## Summary (one `say` message)

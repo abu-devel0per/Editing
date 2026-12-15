@@ -76,8 +76,11 @@ const H = {
     out(`new emails today ${e.first}/${p.newTarget} · all emails today ${e.total}/${p.limit} (follow-ups ${e.followup}, replies ${e.reply}) · this run up to ${p.perRun}`);
     out(p.rows.length ? p.rows.map(({ d, l, c, status }) => `${d.id} ${l.id} ${l.ids.email} | ${d.kind === 'followup' ? 'follow-up ' + (l.touchCount || 1) : d.kind} | ${l.ids.gmailThread ? 'thread ' + l.ids.gmailThread : 'new thread'} | their time ${c.time} | ${status}`).join('\n') : 'nothing approved');
     out(`${p.now.total} to send now (replies ${p.now.reply}, new ${p.now.first}, follow-ups ${p.now.followup})${p.followupsWaiting ? ` · ${p.followupsWaiting} follow-ups wait for room` : ''}`); },
-  emaillimit: async () => { if (!pos[0]) { const db = await S.load(), e = C.emailUsage(db), L = C.CONFIG.emailLimit || {};
-      return out(`email limit ${C.emailLimit(db)} a day (all emails: new + follow-ups + replies), allowed range ${L.min}–${L.max} · today ${e.total} sent (new ${e.first}/${C.CONFIG.dailyCaps.email}, follow-ups ${e.followup}, replies ${e.reply}) · ${(() => { const ch = db.events.filter((x) => x.kind === 'limit').at(-1); return ch ? `last changed ${ch.at.slice(0, 10)}: ${ch.text}` : 'never changed'; })()}`); }
+  emaillimit: async () => { if (!pos[0]) { const db = await S.load(), e = C.emailUsage(db), r = C.emailLimitReview(db), ch = r.lastChange;
+      out(`email limit ${r.limit} a day (all emails: new + follow-ups + replies), allowed ${r.min}–${r.max} · today ${e.total} sent (new ${e.first}/${C.CONFIG.dailyCaps.email}, follow-ups ${e.followup}, replies ${e.reply}) · limit full today or yesterday: ${r.limitHit ? 'yes' : 'no'}`);
+      out(`last 7 days: ${r.sent7} new emails, ${r.bounces7} bounced (${r.bounceRate}%) · sending problems reported: ${r.problems} · spam complaints: ${r.spam} · email follow-ups due now: ${r.followupsDue}${r.followupsDue ? ` (oldest ${r.oldestLate} days late)` : ''}`);
+      out(ch ? `last change ${ch.at.slice(0, 16).replace('T', ' ')} UTC: ${ch.from} → ${ch.to}${ch.why ? ' (' + ch.why + ')' : ''}` : 'never changed');
+      return out(r.advice === 'keep' ? `Advice: keep ${r.limit} (${r.why})` : `Advice: ${r.advice} to ${r.to} (${r.why}). Run: node crm.mjs emaillimit ${r.to} --why "${r.why.replace(/"/g, "'")}"`); }
     const r = await S.tx((db) => C.setEmailLimit(db, pos[0], f.agent || 'crm-manager', f.why || ''));
     out(r.from === r.to ? `email limit stays ${r.to} (allowed ${r.min}–${r.max})` : `email limit ${r.from} → ${r.to} a day (allowed ${r.min}–${r.max})`); },
   // Gmail search queries that find replies and bounces from this agent's emailed leads (paste into search_threads).

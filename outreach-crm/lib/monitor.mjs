@@ -1,6 +1,6 @@
 // CRM Manager's eyes: agent health, CRM integrity (with safe auto-fixes) and analytics.
 // Used by the CLI (crm health / crm analytics) and the dashboard (/api/db → health, analytics).
-import { CONFIG, AGENTS, CHANNELS, HANDSEND, usage, handsendUsed, ownerFor, emailUsage, emailLimit } from './core.mjs';
+import { CONFIG, AGENTS, CHANNELS, HANDSEND, usage, handsendUsed, ownerFor, emailUsage, emailLimit, emailLimitHit } from './core.mjs';
 
 const H = 3600e3, DAY = 24 * H;
 const now = () => new Date().toISOString();
@@ -17,8 +17,9 @@ export function health(db, { fix = false } = {}) {
   const issue = (level, area, text, ids = []) => issues.push({ level, area, text, ids: ids.slice(0, 12), count: ids.length || undefined });
 
   // Agents: last run summary, last activity, backlog
-  // An email follow-up that is written and approved but waits for room under the email limit is not the agent's fault.
-  const waitsForRoom = (l) => l.channel === 'email' && db.drafts.some((d) => d.leadId === l.id && d.channel === 'email' && d.kind === 'followup' && d.status === 'approved');
+  // A late email follow-up is not the agent's fault when it is written and approved, or when the email limit was full today or yesterday.
+  const limitHit = emailLimitHit(db);
+  const waitsForRoom = (l) => l.channel === 'email' && (limitHit || db.drafts.some((d) => d.leadId === l.id && d.channel === 'email' && d.kind === 'followup' && d.status === 'approved'));
   const agents = {};
   for (const a of Object.keys(AGENTS)) {
     const lastSay = (db.chat || []).filter((m) => m.from === a && m.to !== a).at(-1)?.at || null;
@@ -57,8 +58,8 @@ export function health(db, { fix = false } = {}) {
   for (const c of CHANNELS) if (c !== 'email' && u[c] >= CONFIG.dailyCaps[c]) issue('info', 'sending', `${c} reached today's cap (${CONFIG.dailyCaps[c]}).`);
   if (e.first >= CONFIG.dailyCaps.email) issue('info', 'sending', `Today's ${CONFIG.dailyCaps.email} new emails are done.`);
   if (e.total >= lim) issue('info', 'sending', `Today's email limit (${lim} emails) is reached; the rest go tomorrow.`);
-  const fuWait = db.drafts.filter((d) => d.channel === 'email' && d.kind === 'followup' && d.status === 'approved'), room = Math.max(1, lim - CONFIG.dailyCaps.email);
-  if (fuWait.length > room) issue('warn', 'sending', `${fuWait.length} email follow-ups are waiting for room under the ${lim}-a-day email limit (about ${room} a day go out after the ${CONFIG.dailyCaps.email} new emails). A follow-up still unsent ${CONFIG.emailLimit?.dropFollowupAfterDays ?? 7} days after it was due is dropped. CRM Manager: raise the limit with \`emaillimit\` while bounces stay low.`, fuWait.map((d) => d.leadId));
+  const lateEmail = L.filter((l) => l.channel === 'email' && l.stage === 'contacted' && l.nextDue && t - Date.parse(l.nextDue) > DAY && !l.needsAbu && !l.dnc), room = Math.max(0, lim - CONFIG.dailyCaps.email);
+  if (lateEmail.length && limitHit) issue('warn', 'sending', `${lateEmail.length} email follow-up${lateEmail.length > 1 ? 's are' : ' is'} more than a day late because the ${lim}-a-day email limit is full (about ${room} a day go out after the ${CONFIG.dailyCaps.email} new emails). A follow-up still unsent ${CONFIG.emailLimit?.dropFollowupAfterDays ?? 7} days after it was due is dropped. CRM Manager: run \`emaillimit\` and follow its advice.`, lateEmail.map((l) => l.id));
   if (CONFIG.dailyCaps.handsend && handsendUsed(u) >= CONFIG.dailyCaps.handsend) issue('info', 'sending', `Instagram + Threads + WhatsApp reached today's ${CONFIG.dailyCaps.handsend}.`);
 
   // Integrity, with safe automatic fixes
