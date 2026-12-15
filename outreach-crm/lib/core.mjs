@@ -139,6 +139,24 @@ export function usage(db, day = today()) {
   return u;
 }
 export const handsendUsed = (u) => HANDSEND.reduce((s, c) => s + (u[c] || 0), 0);
+// Email: the daily 20 counts NEW emails only. Follow-ups and replies go on top, and every email together stays
+// under the email limit (config emailLimit), which the CRM Manager moves between min and max with `emaillimit`.
+export function emailUsage(db, day = today()) {
+  const e = { first: 0, followup: 0, reply: 0, total: 0 };
+  for (const t of db.touches) if (t.channel === 'email' && t.dir === 'out' && t.at.startsWith(day)) { e.total++; e[t.kind === 'first' || t.kind === 'reply' ? t.kind : 'followup']++; }
+  return e;
+}
+const EL = () => ({ start: 40, min: 20, max: 60, step: 5, perRun: 12, dropFollowupAfterDays: 7, ...(CONFIG.emailLimit || {}) });
+const clampLimit = (n) => Math.max(EL().min, Math.min(EL().max, Math.round(n)));
+export const emailLimit = (db) => clampLimit(db.settings?.emailLimit ?? EL().start);
+export function setEmailLimit(db, n, agent = 'crm-manager', why = '') {
+  if (!Number.isFinite(Number(n))) throw new Error('email limit must be a number');
+  const from = emailLimit(db), to = clampLimit(Number(n));
+  (db.settings ||= {}).emailLimit = to;
+  if (to !== from) { event(db, 'limit', null, agent, `email limit ${from} → ${to} a day${why ? ': ' + why : ''}`);
+    say(db, agent, 'abu', `Email limit ${from} → ${to} emails a day (new emails + follow-ups + replies)${why ? ': ' + why : ''}`); }
+  return { from, to, min: EL().min, max: EL().max };
+}
 
 // ---------- claim: the single gate every outreach agent passes before a first message ----------
 export function claim(db, id, agent, ch) {
@@ -151,7 +169,10 @@ export function claim(db, id, agent, ch) {
   if (l.channel && l.channel !== ch && agent !== 'crm-manager') return deny(`CRM assigned ${l.channel}; ask crm-manager to reassign`);
   if (!['new', 'no_response', 'nurture'].includes(l.stage) && l.channel === ch && l.owner === agent) return { ok: true, lead: l, note: 'already yours' };
   const u = usage(db);
-  if (u[ch] >= CONFIG.dailyCaps[ch]) return deny(`daily cap reached for ${ch}`);
+  if (ch === 'email') { const e = emailUsage(db);
+    if (e.first >= CONFIG.dailyCaps.email) return deny(`today's ${CONFIG.dailyCaps.email} new emails are done`);
+    if (e.total >= emailLimit(db)) return deny(`today's email limit (${emailLimit(db)} emails) is reached`);
+  } else if (u[ch] >= CONFIG.dailyCaps[ch]) return deny(`daily cap reached for ${ch}`);
   if (HANDSEND.includes(ch) && handsendUsed(u) >= (CONFIG.dailyCaps.handsend ?? Infinity)) return deny(`daily cap reached for Instagram + Threads + WhatsApp together (${CONFIG.dailyCaps.handsend})`);
   if ((l.channelsTried || []).length >= CONFIG.maxChannelsPerLead && !l.channelsTried.includes(ch)) return deny('max channels per lead reached');
   l.channel = ch; l.owner = agent; l.claimedAt = now();
@@ -203,7 +224,8 @@ export function touch(db, id, agent, ch, dir, text, extra = {}) {
 // Leads whose next follow-up is due for this agent
 export function due(db, agent) {
   const t = Date.now();
-  return db.leads.filter((l) => l.owner === agent && !l.demo && !l.dnc && !l.needsAbu && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
+  return db.leads.filter((l) => l.owner === agent && !l.demo && !l.dnc && !l.needsAbu && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t)
+    .sort((a, b) => (a.touchCount || 0) - (b.touchCount || 0) || a.nextDue.localeCompare(b.nextDue)); // first follow-ups first, oldest first
 }
 // First-contact queue for this agent
 export const queue = (db, agent) => db.leads.filter((l) => l.owner === agent && l.stage === 'new' && !l.demo && !l.dnc && !l.mergedInto && !l.needsAbu)
@@ -211,8 +233,14 @@ export const queue = (db, agent) => db.leads.filter((l) => l.owner === agent && 
 
 // Manager sweep: close exhausted sequences, rotate cooled-down leads to a second channel
 export function sweep(db) {
-  const t = Date.now(), out = [];
+  const t = Date.now(), out = [], drop = EL().dropFollowupAfterDays;
   for (const l of db.leads) {
+    // An email follow-up still unsent this many days after it was due (no room under the email limit) is dropped and the sequence ends.
+    if (drop && l.stage === 'contacted' && l.channel === 'email' && l.nextDue && t - Date.parse(l.nextDue) > drop * DAY) {
+      db.drafts.filter((d) => d.leadId === l.id && d.channel === 'email' && d.kind === 'followup' && ['pending', 'approved'].includes(d.status)).forEach((d) => { d.status = 'rejected'; d.decidedAt = now(); });
+      l.nextDue = null; l.sequenceEndsAt = new Date(t).toISOString();
+      event(db, 'skip', l.id, 'crm-manager', `email follow-up dropped: still unsent ${drop} days after it was due (email limit)`); out.push(`${l.id} email follow-up dropped (unsent ${drop}+ days after due)`);
+    }
     if (l.stage === 'contacted' && l.sequenceEndsAt && Date.parse(l.sequenceEndsAt) <= t) {
       l.stage = 'no_response'; l.closedAt = now(); event(db, 'stage', l.id, 'crm-manager', 'sequence finished without reply → no_response'); out.push(`${l.id} → no_response`);
     }
@@ -237,6 +265,34 @@ export function leadClock(l) {
   const tz = leadTz(l), d = new Date(), fmt = (o) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...o }).format(d);
   const h = Number(fmt({ hour: 'numeric', hourCycle: 'h23' })), wd = fmt({ weekday: 'short' }), [a, b] = CONFIG.sendWindowLocal;
   return { tz, time: fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), ok: h >= a && h < b && !['Sat', 'Sun'].includes(wd) };
+}
+// Which approved emails go out now. Order: replies, then new emails (best fit first, never more than 20 new a day),
+// then follow-ups (first follow-ups before later ones, oldest first) in the room left under the email limit.
+// Room for the day's remaining new emails is kept so follow-ups never crowd them out. At most perRun per run.
+export function emailPlan(db, agent) {
+  const e = emailUsage(db), limit = emailLimit(db), rank = (d) => (d.kind === 'reply' ? 0 : d.kind === 'first' ? 1 : 2);
+  const rows = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && (!agent || d.agent === agent))
+    .map((d) => ({ d, l: getLead(db, d.leadId) })).filter(({ l }) => l.ids.email && !l.dnc && !l.needsAbu)
+    .map((x) => ({ ...x, c: leadClock(x.l), step: x.l.touchCount || 0 }))
+    .sort((a, b) => rank(a.d) - rank(b.d) || (rank(a.d) === 1 ? (b.l.fit ?? 0) - (a.l.fit ?? 0) : rank(a.d) === 2 ? a.step - b.step || String(a.l.nextDue).localeCompare(String(b.l.nextDue)) : 0) || a.d.at.localeCompare(b.d.at));
+  let newLeft = Math.max(0, CONFIG.dailyCaps.email - e.first), room = Math.max(0, limit - e.total), run = EL().perRun;
+  let keep = Math.min(newLeft, rows.filter((r) => r.d.kind === 'first').length);
+  for (const r of rows) {
+    const k = r.d.kind;
+    if (k === 'reply') { r.status = 'SEND NOW'; room--; run--; continue; } // people who wrote back always get their answer
+    if (!r.c.ok) { r.status = 'wait: outside their 9-18 weekday hours'; continue; }
+    if (k === 'first') {
+      if (newLeft <= 0) r.status = `tomorrow: today's ${CONFIG.dailyCaps.email} new emails are done`;
+      else if (room <= 0) r.status = `tomorrow: email limit (${limit}) reached`;
+      else if (run <= 0) r.status = 'next run';
+      else { r.status = 'SEND NOW'; newLeft--; room--; run--; keep--; }
+    } else if (room - Math.max(0, keep) <= 0) r.status = room > 0 ? 'later: room kept for today\'s new emails' : `tomorrow: email limit (${limit}) reached`;
+    else if (run <= 0) r.status = 'next run';
+    else { r.status = 'SEND NOW'; room--; run--; }
+  }
+  const now = rows.filter((r) => r.status === 'SEND NOW'), n = (k) => now.filter((r) => (r.d.kind === 'first' || r.d.kind === 'reply' ? r.d.kind : 'followup') === k).length;
+  return { used: e, limit, newTarget: CONFIG.dailyCaps.email, perRun: EL().perRun, rows, now: { total: now.length, reply: n('reply'), first: n('first'), followup: n('followup') },
+    followupsWaiting: rows.filter((r) => r.d.kind !== 'first' && r.d.kind !== 'reply' && r.status !== 'SEND NOW').length };
 }
 // A bounced address: drop it, remember it, and move the lead to its next reachable channel.
 export function bounce(db, id, agent = 'maps-outreach') {
@@ -360,14 +416,14 @@ export function dedupeScan(db, merge = false) {
 // ---------- daily plan: 20 email + 20 LinkedIn + 30 Instagram/Threads/WhatsApp ----------
 // Leads not contacted yet carry over to the next day; Google Maps Leads collects only what is still missing.
 export function plan(db) {
-  const T = CONFIG.dailyTargets || {}, u = usage(db), live = db.leads.filter((l) => !l.mergedInto && !l.demo && !l.dnc);
+  const T = CONFIG.dailyTargets || {}, u = usage(db), e = emailUsage(db), live = db.leads.filter((l) => !l.mergedInto && !l.demo && !l.dnc);
   const ready = (f) => live.filter((l) => l.stage === 'new' && !l.needsAbu && l.channel && f(l)).length;
   const waiting = (f) => db.drafts.filter((d) => ['pending', 'approved'].includes(d.status) && f(d)).length;
   const p = {
     day: today(),
     targets: { email: T.email ?? 0, linkedin: T.linkedin ?? 0, handsend: T.handsend ?? 0 },
-    sent: { email: u.email, linkedin: u.linkedin, handsend: handsendUsed(u), instagram: u.instagram, threads: u.threads, whatsapp: u.whatsapp },
-    waiting: { email: waiting((d) => d.channel === 'email'), linkedin: waiting((d) => d.channel === 'linkedin'), handsend: waiting((d) => HANDSEND.includes(d.channel)) },
+    sent: { email: e.first, linkedin: u.linkedin, handsend: handsendUsed(u), instagram: u.instagram, threads: u.threads, whatsapp: u.whatsapp },
+    waiting: { email: waiting((d) => d.channel === 'email' && d.kind === 'first'), linkedin: waiting((d) => d.channel === 'linkedin'), handsend: waiting((d) => HANDSEND.includes(d.channel)) },
     ready: {
       email: ready((l) => l.channel === 'email'),
       mapsHandsend: ready((l) => HANDSEND.includes(l.channel) && l.source === 'maps-leads'),
@@ -376,6 +432,10 @@ export function plan(db) {
     },
   };
   p.collect = { email: Math.max(0, (T.mapsEmailLeads ?? p.targets.email) - p.ready.email), handsend: Math.max(0, (T.mapsHandsendLeads ?? 0) - p.ready.mapsHandsend) };
+  const t = Date.now(), emailLeads = live.filter((l) => l.channel === 'email' && l.stage === 'contacted' && !l.needsAbu && l.nextDue);
+  p.email = { ...e, limit: emailLimit(db), followupsDue: emailLeads.filter((l) => Date.parse(l.nextDue) <= t).length,
+    followupsWaiting: waiting((d) => d.channel === 'email' && d.kind === 'followup' && d.status === 'approved'),
+    oldestDueDays: Math.max(0, ...emailLeads.filter((l) => Date.parse(l.nextDue) <= t).map((l) => Math.floor((t - Date.parse(l.nextDue)) / DAY))) };
   return p;
 }
 
@@ -400,7 +460,7 @@ export function stats(db, days = 30) {
     channels: ch, variants, pipelineValue: L.filter((l) => ['interested', 'call', 'proposal'].includes(l.stage)).reduce((s, l) => s + (l.value || 0), 0),
     wonValue: L.filter((l) => l.stage === 'won').reduce((s, l) => s + (l.value || 0), 0),
     needsAbu: L.filter((l) => l.needsAbu).length, pendingDrafts: db.drafts.filter((d) => d.status === 'pending').length,
-    dupBlocked: db.events.filter((e) => e.kind === 'dedup').length, usageToday: usage(db), caps: CONFIG.dailyCaps,
+    dupBlocked: db.events.filter((e) => e.kind === 'dedup').length, usageToday: usage(db), caps: CONFIG.dailyCaps, emailToday: emailUsage(db), emailLimit: emailLimit(db),
   };
 }
 export function addReport(db, title, body, agent = 'crm-manager') { const r = { id: nextId(db, 'R'), at: now(), title, body, agent }; db.reports.push(r); return r; }

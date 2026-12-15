@@ -26,7 +26,8 @@ const H = {
   due    <agent>                     follow-ups due now
   tomessage <agent>                  LinkedIn leads who accepted and need their first DM
   accepted <id>                      mark a LinkedIn connection request as accepted
-  emailplan [agent]                  approved emails, who can get one now (their local 9-18, weekdays), cap left
+  emailplan [agent]                  approved emails and which go out now: replies, then up to 20 new a day, then follow-ups within the email limit (their local 9-18, weekdays)
+  emaillimit [<n> --why "<reason>"]  show or set the daily email limit (all emails: new + follow-ups + replies); CRM Manager only
   sent <draftId> [--thread <gmailThreadId>] [--msg <gmailMessageId>]   after sending an email, keep the thread for follow-ups
   inboxquery [agent] [--days 3]      Gmail queries for replies and bounces   bounce <id>   email bounced → next channel
   inbound <linkedin|whatsapp|instagram|threads> "<sender name or handle>" "<their message>"   log a reply found elsewhere (e.g. a LinkedIn email); "accepted your invitation" marks LinkedIn accepted
@@ -71,12 +72,14 @@ const H = {
   sent: async () => { const d = await S.tx((db) => { const d = C.setDraft(db, pos[0], 'sent'); const l = C.getLead(db, d.leadId);
     if (f.thread) l.ids.gmailThread = String(f.thread); if (f.msg) d.msgId = String(f.msg); return d; }); out(`SENT ${d.id} ${d.leadId}`); },
   // Approved email drafts ready to go now: lead's local time inside the send window (weekdays), under today's cap.
-  emailplan: async () => { const db = await S.load(), left = C.CONFIG.dailyCaps.email - C.usage(db).email;
-    const rows = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && (!pos[0] || d.agent === pos[0])).map((d) => ({ d, l: C.getLead(db, d.leadId) }))
-      .filter(({ l }) => l.ids.email && !l.dnc && !l.needsAbu).map((x) => ({ ...x, c: C.leadClock(x.l) }));
-    const now = rows.filter((r) => r.c.ok || r.d.kind === 'reply');
-    out(`cap left today: ${left}\n` + (rows.map(({ d, l, c }) => `${d.id} ${l.id} ${l.ids.email} | ${d.kind} | ${l.ids.gmailThread ? 'thread ' + l.ids.gmailThread : 'new thread'} | their time ${c.time} ${c.ok || d.kind === 'reply' ? 'SEND NOW' : 'wait'}`).join('\n') || 'nothing approved')
-      + `\n${Math.min(now.length, Math.max(0, left))} to send now`); },
+  emailplan: async () => { const p = C.emailPlan(await S.load(), pos[0]), e = p.used;
+    out(`new emails today ${e.first}/${p.newTarget} · all emails today ${e.total}/${p.limit} (follow-ups ${e.followup}, replies ${e.reply}) · this run up to ${p.perRun}`);
+    out(p.rows.length ? p.rows.map(({ d, l, c, status }) => `${d.id} ${l.id} ${l.ids.email} | ${d.kind === 'followup' ? 'follow-up ' + (l.touchCount || 1) : d.kind} | ${l.ids.gmailThread ? 'thread ' + l.ids.gmailThread : 'new thread'} | their time ${c.time} | ${status}`).join('\n') : 'nothing approved');
+    out(`${p.now.total} to send now (replies ${p.now.reply}, new ${p.now.first}, follow-ups ${p.now.followup})${p.followupsWaiting ? ` · ${p.followupsWaiting} follow-ups wait for room` : ''}`); },
+  emaillimit: async () => { if (!pos[0]) { const db = await S.load(), e = C.emailUsage(db), L = C.CONFIG.emailLimit || {};
+      return out(`email limit ${C.emailLimit(db)} a day (all emails: new + follow-ups + replies), allowed range ${L.min}–${L.max} · today ${e.total} sent (new ${e.first}/${C.CONFIG.dailyCaps.email}, follow-ups ${e.followup}, replies ${e.reply}) · ${(() => { const ch = db.events.filter((x) => x.kind === 'limit').at(-1); return ch ? `last changed ${ch.at.slice(0, 10)}: ${ch.text}` : 'never changed'; })()}`); }
+    const r = await S.tx((db) => C.setEmailLimit(db, pos[0], f.agent || 'crm-manager', f.why || ''));
+    out(r.from === r.to ? `email limit stays ${r.to} (allowed ${r.min}–${r.max})` : `email limit ${r.from} → ${r.to} a day (allowed ${r.min}–${r.max})`); },
   // Gmail search queries that find replies and bounces from this agent's emailed leads (paste into search_threads).
   inboxquery: async () => { const db = await S.load(); const L = db.leads.filter((l) => (!pos[0] || l.owner === pos[0]) && l.ids.email && ['contacted', 'replied', 'interested', 'call', 'proposal'].includes(l.stage) && (l.channelsTried || []).includes('email'));
     const q = []; for (let i = 0; i < L.length; i += 20) q.push(`from:(${L.slice(i, i + 20).map((l) => l.ids.email).join(' OR ')}) newer_than:${f.days || 3}d`);
@@ -106,11 +109,12 @@ const H = {
     out(`LAST ${a.days} DAYS\nfunnel: ${a.funnel.map(([k, v]) => k + ' ' + v).join(' → ')}\nmedian time to reply: ${a.medianHoursToReply ?? '-'}h · replies came after: ${Object.entries(a.replyAfter).map(([k, v]) => k + ' ' + v).join(', ') || '-'}\nopen pipeline $${a.pipeline.open} · won $${a.pipeline.won}\n`
       + `\nBY CHANNEL\n${tbl(a.byChannel)}\nBY SERVICE\n${tbl(a.byService)}\nBY REGION\n${tbl(a.byRegion)}\nBY MESSAGE STYLE\n${tbl(a.byVariant)}\nBY FINDER\n${tbl(a.bySource)}`
       + `\n\nLAST 7 DAYS found/sent/replies: ${a.daily.slice(-7).map((d) => d.day.slice(5) + ' ' + d.found + '/' + d.sent + '/' + d.replies).join(' · ')}\n\nRECOMMENDATIONS\n${a.recommendations.map((r) => '- ' + r).join('\n') || '- none yet'}`); },
-  caps: async () => { const db = await S.load(); const u = C.usage(db); out(C.CHANNELS.map((c) => `${c} ${u[c]}/${C.CONFIG.dailyCaps[c]}`).join(' | ') + ` | instagram+threads+whatsapp ${C.handsendUsed(u)}/${C.CONFIG.dailyCaps.handsend}`); },
+  caps: async () => { const db = await S.load(); const u = C.usage(db), e = C.emailUsage(db); out(C.CHANNELS.map((c) => c === 'email' ? `email new ${e.first}/${C.CONFIG.dailyCaps.email} (all emails ${e.total}/${C.emailLimit(db)})` : `${c} ${u[c]}/${C.CONFIG.dailyCaps[c]}`).join(' | ') + ` | instagram+threads+whatsapp ${C.handsendUsed(u)}/${C.CONFIG.dailyCaps.handsend}`); },
   plan: async () => { const p = C.plan(await S.load()); if (f.json) return out(p); const t = p.targets;
-    out(`Daily plan ${p.day} (UTC day). Target: ${t.email} email + ${t.linkedin} LinkedIn + ${t.handsend} Instagram/Threads/WhatsApp = ${t.email + t.linkedin + t.handsend} outreach`);
-    out(`Sent today: email ${p.sent.email}/${t.email} · LinkedIn ${p.sent.linkedin}/${t.linkedin} · Instagram/Threads/WhatsApp ${p.sent.handsend}/${t.handsend} (Instagram ${p.sent.instagram}, Threads ${p.sent.threads}, WhatsApp ${p.sent.whatsapp})`);
-    out(`Waiting to be sent: ${p.waiting.email} approved emails · ${p.waiting.linkedin} LinkedIn drafts · ${p.waiting.handsend} Instagram/Threads/WhatsApp drafts`);
+    out(`Daily plan ${p.day} (UTC day). Target: ${t.email} new emails + ${t.linkedin} LinkedIn + ${t.handsend} Instagram/Threads/WhatsApp = ${t.email + t.linkedin + t.handsend} outreach`);
+    out(`Sent today: new emails ${p.sent.email}/${t.email} · LinkedIn ${p.sent.linkedin}/${t.linkedin} · Instagram/Threads/WhatsApp ${p.sent.handsend}/${t.handsend} (Instagram ${p.sent.instagram}, Threads ${p.sent.threads}, WhatsApp ${p.sent.whatsapp})`);
+    out(`Email follow-ups (not part of the 20): sent today ${p.email.followup} · due ${p.email.followupsDue}${p.email.oldestDueDays ? ` (oldest ${p.email.oldestDueDays} days late)` : ''} · all emails today ${p.email.total}/${p.email.limit} (email limit, managed by the CRM Manager)`);
+    out(`Waiting to be sent: ${p.waiting.email} new emails · ${p.waiting.linkedin} LinkedIn drafts · ${p.waiting.handsend} Instagram/Threads/WhatsApp drafts`);
     out(`Leads ready, not contacted yet (carried over): email ${p.ready.email} · WhatsApp/Instagram from Maps ${p.ready.mapsHandsend} · Instagram/Threads found on the apps ${p.ready.socialHandsend} · LinkedIn ${p.ready.linkedin}`);
     out(`Google Maps Leads should collect today: ${p.collect.email} leads with an email, ${p.collect.handsend} leads with WhatsApp or Instagram but no email`); },
   report: async () => { const r = await S.tx((db) => C.addReport(db, pos[0], f.file ? fs.readFileSync(f.file, 'utf8') : pos[1])); out('SAVED ' + r.id); },

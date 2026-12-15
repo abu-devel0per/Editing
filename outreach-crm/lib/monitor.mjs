@@ -1,6 +1,6 @@
 // CRM Manager's eyes: agent health, CRM integrity (with safe auto-fixes) and analytics.
 // Used by the CLI (crm health / crm analytics) and the dashboard (/api/db → health, analytics).
-import { CONFIG, AGENTS, CHANNELS, HANDSEND, usage, handsendUsed, ownerFor } from './core.mjs';
+import { CONFIG, AGENTS, CHANNELS, HANDSEND, usage, handsendUsed, ownerFor, emailUsage, emailLimit } from './core.mjs';
 
 const H = 3600e3, DAY = 24 * H;
 const now = () => new Date().toISOString();
@@ -17,6 +17,8 @@ export function health(db, { fix = false } = {}) {
   const issue = (level, area, text, ids = []) => issues.push({ level, area, text, ids: ids.slice(0, 12), count: ids.length || undefined });
 
   // Agents: last run summary, last activity, backlog
+  // An email follow-up that is written and approved but waits for room under the email limit is not the agent's fault.
+  const waitsForRoom = (l) => l.channel === 'email' && db.drafts.some((d) => d.leadId === l.id && d.channel === 'email' && d.kind === 'followup' && d.status === 'approved');
   const agents = {};
   for (const a of Object.keys(AGENTS)) {
     const lastSay = (db.chat || []).filter((m) => m.from === a && m.to !== a).at(-1)?.at || null;
@@ -25,7 +27,7 @@ export function health(db, { fix = false } = {}) {
     const late = !last || t - Date.parse(last) > 2 * CADENCE[a] * H;
     const own = L.filter((l) => l.owner === a);
     const queue = own.filter((l) => l.stage === 'new' && !l.dnc && !l.needsAbu).length;
-    const overdue = own.filter((l) => l.stage === 'contacted' && l.nextDue && t - Date.parse(l.nextDue) > DAY && !l.needsAbu).map((l) => l.id);
+    const overdue = own.filter((l) => l.stage === 'contacted' && l.nextDue && t - Date.parse(l.nextDue) > DAY && !l.needsAbu && !waitsForRoom(l)).map((l) => l.id);
     const pending = db.drafts.filter((d) => d.agent === a && d.status === 'pending').length;
     const sent24 = db.touches.filter((x) => x.agent === a && x.dir === 'out' && t - Date.parse(x.at) < DAY).length;
     const found24 = db.leads.filter((l) => l.source === a && t - Date.parse(l.createdAt) < DAY).length;
@@ -45,14 +47,18 @@ export function health(db, { fix = false } = {}) {
   if (liWaiting.length >= 15) issue('info', 'abu', `${liWaiting.length} LinkedIn requests are open. If some were accepted, tap "They accepted" in Needs you → Requests.`);
 
   // Sending health
-  const stuckEmail = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && t - Date.parse(d.at) > 2 * DAY);
-  if (stuckEmail.length) issue('error', 'sending', `${stuckEmail.length} approved email${stuckEmail.length > 1 ? 's are' : ' is'} unsent after 2 days. Gmail Outreach may be off, Zapier Gmail may be disconnected, or today's 20-email cap was reached.`, stuckEmail.map((d) => d.leadId));
+  const stuckEmail = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && d.kind !== 'followup' && t - Date.parse(d.at) > 2 * DAY);
+  if (stuckEmail.length) issue('error', 'sending', `${stuckEmail.length} approved new email${stuckEmail.length > 1 ? 's or replies are' : ' or reply is'} unsent after 2 days. Gmail Outreach may be off, Zapier Gmail may be disconnected, or the daily email limit is too tight.`, stuckEmail.map((d) => d.leadId));
   const failed = db.drafts.filter((d) => d.status === 'failed' && t - Date.parse(d.decidedAt || d.at) < 7 * DAY);
   if (failed.length) issue('warn', 'sending', `${failed.length} message${failed.length > 1 ? 's' : ''} failed to send this week.`, failed.map((d) => d.leadId));
   const bounces = db.events.filter((e) => e.kind === 'bounce' && t - Date.parse(e.at) < 7 * DAY).length, emails7 = db.touches.filter((x) => x.channel === 'email' && x.dir === 'out' && x.kind === 'first' && t - Date.parse(x.at) < 7 * DAY).length;
   if (emails7 >= 10 && bounces / emails7 > 0.08) issue('error', 'sending', `Email bounce rate is ${pct(bounces, emails7)}% this week (keep it under 5%). Slow down and check the Maps email finder.`);
-  const u = usage(db);
-  for (const c of CHANNELS) if (u[c] >= CONFIG.dailyCaps[c]) issue('info', 'sending', `${c} reached today's cap (${CONFIG.dailyCaps[c]}).`);
+  const u = usage(db), e = emailUsage(db), lim = emailLimit(db);
+  for (const c of CHANNELS) if (c !== 'email' && u[c] >= CONFIG.dailyCaps[c]) issue('info', 'sending', `${c} reached today's cap (${CONFIG.dailyCaps[c]}).`);
+  if (e.first >= CONFIG.dailyCaps.email) issue('info', 'sending', `Today's ${CONFIG.dailyCaps.email} new emails are done.`);
+  if (e.total >= lim) issue('info', 'sending', `Today's email limit (${lim} emails) is reached; the rest go tomorrow.`);
+  const fuWait = db.drafts.filter((d) => d.channel === 'email' && d.kind === 'followup' && d.status === 'approved'), room = Math.max(1, lim - CONFIG.dailyCaps.email);
+  if (fuWait.length > room) issue('warn', 'sending', `${fuWait.length} email follow-ups are waiting for room under the ${lim}-a-day email limit (about ${room} a day go out after the ${CONFIG.dailyCaps.email} new emails). A follow-up still unsent ${CONFIG.emailLimit?.dropFollowupAfterDays ?? 7} days after it was due is dropped. CRM Manager: raise the limit with \`emaillimit\` while bounces stay low.`, fuWait.map((d) => d.leadId));
   if (CONFIG.dailyCaps.handsend && handsendUsed(u) >= CONFIG.dailyCaps.handsend) issue('info', 'sending', `Instagram + Threads + WhatsApp reached today's ${CONFIG.dailyCaps.handsend}.`);
 
   // Integrity, with safe automatic fixes

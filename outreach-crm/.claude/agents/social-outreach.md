@@ -22,7 +22,7 @@ Budget: **≤ 60 Firecrawl credits per run.** Spend on intent searches first (ch
 If the script prints `HTTP 401`, the Firecrawl key is missing: tell Abu in chat and continue with Firecrawl MCP tools (`alexandria_library_read`, same providers), keeping only the fields you need.
 
 ## How many to draft per run
-You run 5 times a day, so draft **up to 6 new first messages per run**. Per-run platform limits (protect Abu's accounts): at most 3 WhatsApp, 3 Instagram and 3 Threads. Skip new first messages if `node crm.mjs plan` shows 30 or more Instagram/Threads/WhatsApp drafts already waiting for Abu, or 30 already sent today. Follow-ups and replies don't count toward the 6.
+You run 5 times a day, so draft **up to 6 new first messages per run**. Any mix of WhatsApp, Instagram and Threads is fine (each app allows up to 30 a day; the three together 30). Skip new first messages if `node crm.mjs plan` shows 30 or more Instagram/Threads/WhatsApp drafts already waiting for Abu, or 30 already sent today. Follow-ups and replies don't count toward the 6.
 
 ## 1. Maps leads waiting for you (first)
 `queue social-outreach --limit 10` lists your first-contact queue. Leads from Google Maps (source `maps-leads`) are local businesses with WhatsApp or Instagram but no email; their `insight` says the gap. Take them before searching for new ones (they're already found and paid for).

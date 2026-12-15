@@ -6,8 +6,8 @@ All agents run in the cloud on a schedule; no computer needed. Email goes out by
 |---|---|---|
 | **CRM Manager** | every 3 hours | nothing to send |
 | **Google Maps Leads** | daily, 06:43 India time | nothing to send |
-| **Gmail Outreach** | every 2 hours | automatic, 20 emails a day |
-| **Instagram, Threads & WhatsApp** | 5 times a day | you (one tap + paste), 30 a day together |
+| **Gmail Outreach** | every 2 hours | automatic, 20 new emails a day + follow-ups |
+| **Instagram, Threads & WhatsApp** | 5 times a day | you (one tap + paste), 30 a day together, any mix |
 | **LinkedIn** | 5 times a day | you (one tap + paste), 20 a day |
 
 Every message carries two links: https://abu-portfolio-ten.vercel.app/ and the work page that fits the lead.
@@ -18,7 +18,7 @@ The team chat in the CRM is always online. Agents reply there instantly, and the
 
 ## 1. Gmail: email sending and replies (cloud)
 Emails are sent with **Zapier's Gmail action**, connected to abudigitalworks@gmail.com (the Claude Gmail connector turned the portfolio links into google.com redirects, so it is not used for sending).
-- The Gmail Outreach shifts use it to send, search for replies and answer them in the same thread. Emails go out only on the recipient's weekdays, 9:00–18:00 their time, max 20 a day including follow-ups; bounced addresses are dropped and the lead moves to WhatsApp or Instagram (the Instagram, Threads & WhatsApp agent).
+- The Gmail Outreach shifts use it to send, search for replies and answer them in the same thread. Emails go out only on the recipient's weekdays, 9:00–18:00 their time, 20 new emails a day; follow-ups go on top, and all emails together stay under the daily email limit the CRM Manager manages (40 to start, at most 60, raised only while bounces stay low); bounced addresses are dropped and the lead moves to WhatsApp or Instagram (the Instagram, Threads & WhatsApp agent).
 - **Recommended:** send cold email from a separate address on your own domain (for example `abu@yourstudio.com` on Google Workspace) and warm it up for 2 weeks. Cold email from your main Gmail can hurt its deliverability. Connect that account in Claude → Settings → Connectors → Gmail instead.
 
 ## 2. Google Maps: lead search (cloud)

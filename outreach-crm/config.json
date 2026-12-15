@@ -14,11 +14,19 @@
   },
   "dailyCaps": {
     "linkedin": 20,
-    "instagram": 15,
-    "threads": 20,
+    "instagram": 30,
+    "threads": 30,
     "email": 20,
-    "whatsapp": 15,
+    "whatsapp": 30,
     "handsend": 30
+  },
+  "emailLimit": {
+    "start": 40,
+    "min": 20,
+    "max": 60,
+    "step": 5,
+    "perRun": 12,
+    "dropFollowupAfterDays": 7
   },
   "dailyTargets": {
     "email": 20,
