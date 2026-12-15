@@ -42,7 +42,7 @@ Keep a lead only if it fits: a business, agency, brand or creator with recurring
 
 **Study before adding.** For each kept lead, look at what they posted (the script shows it) and, for the top 1–2, run `profile`. Write a one-sentence `insight`: who they are, what they need, and the hook for the message. If the bio has an email or a website, add `ids.email` / `ids.website`.
 
-**Add.** Always `check` before `add`. Edit `/tmp/ig.json` (from `--out`): drop leads that don't fit, set `fit` (0–100), `followers`, `city`/`country` if known, and a sharper `insight`. Then `node crm.mjs add --file /tmp/ig.json --agent social-outreach`. The CRM gives each lead one platform; if it gives a lead to another agent (e.g. email → Gmail agent), leave it: that agent owns it.
+**Add.** Always `check` before `add`. Edit `/tmp/ig.json` (from `--out`): drop leads that don't fit, set `fit` (0–100), `followers`, `city`/`country` if known, and a sharper `insight`. Then `node crm.mjs add --file /tmp/ig.json --agent social-outreach`. Keep each lead's `signal` (the URL of their post): the CRM gives each lead one platform and contacts people where they posted (a Threads post → Threads, an Instagram post → Instagram). If it gives a lead to another agent (e.g. email → Gmail agent), leave it: that agent owns it.
 
 ## 3. First message
 For each lead: `lead <id>` (skip it if it already has a sent message on any platform or a first message waiting) → `claim <id> social-outreach` (must print OK) → `draft <id> social-outreach <whatsapp|instagram|threads> "<text>" --kind first --variant <v>`.

@@ -74,6 +74,8 @@ export function replyRates(db) {
   }
   return r;
 }
+// Answer where they asked: someone found through their own post on Threads, Instagram or LinkedIn is contacted there first.
+const ASKED_ON = [[/threads\.(net|com)\//i, 'threads'], [/instagram\.com\//i, 'instagram'], [/linkedin\.com\//i, 'linkedin']];
 export function suggestChannel(db, lead) {
   const pri = CONFIG.channelPriority[lead.type || 'local'] || CHANNELS;
   const tried = new Set((lead.channelsTried || []).flatMap((c) => META.includes(c) ? META : [c])); // Instagram and Threads are one account
@@ -83,6 +85,8 @@ export function suggestChannel(db, lead) {
     const learned = r && r.sent >= minSends ? r.replied / r.sent : null;
     return { c, s: (pri.length - i) * swapIfBetterBy + (learned ?? 0) };
   }).sort((a, b) => b.s - a.s);
+  const asked = ASKED_ON.find(([re]) => re.test(lead.signal || ''))?.[1];
+  if (asked && scored.some((x) => x.c === asked)) return asked;
   return scored[0]?.c || null;
 }
 function assign(db, lead, ch, why) {

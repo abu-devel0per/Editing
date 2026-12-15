@@ -37,7 +37,7 @@ Anything at level `ERROR` goes to Abu immediately as an alert: `say crm-manager 
 ## 4. Duplicates, rotation, platforms
 1. `dedupe`: verify each pair is the same business (same name + city, same domain, same phone), then `dedupe --merge`. Different businesses sharing a key (a franchise phone, a shared booking domain) → leave them and note it.
 2. `sweep`: closes finished sequences and moves leads that got no reply, after a 21-day cooldown, to their second platform (max 2 platforms per lead, never two at once, never a lead that said stop).
-3. `list --stage new --limit 50`: fix weak platform choices with `assign <id> <channel> --why "<reason>"` (only for leads not contacted yet). Rules of thumb: creators & personal brands → Instagram > Threads > email · local businesses → business email > WhatsApp > Instagram > LinkedIn · B2B decision-makers → LinkedIn > email. Once `analytics` shows a platform with 20+ contacted leads clearly beating another for that lead type, prefer it.
+3. `list --stage new --limit 50`: fix weak platform choices with `assign <id> <channel> --why "<reason>"` (only for leads not contacted yet). Rules of thumb: someone found through their own post asking for help → the platform they posted on (the CRM does this by itself) · creators & personal brands → Instagram > Threads > email · local businesses → business email > WhatsApp > Instagram > LinkedIn · B2B decision-makers → LinkedIn > email. Once `analytics` shows a platform with 20+ contacted leads clearly beating another for that lead type, prefer it.
 
 ## 5. Lead plan for Google Maps Leads (the run before 06:43 India time, i.e. the 05:07 run)
 Maps Leads runs once a day at 06:43 India time. On your run between 04:00 and 06:40 India time:
