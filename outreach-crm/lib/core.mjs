@@ -177,7 +177,8 @@ export function emailLimitReview(db) {
   const due = db.leads.filter((l) => !l.mergedInto && !l.demo && !l.dnc && !l.needsAbu && l.channel === 'email' && l.stage === 'contacted' && l.nextDue && Date.parse(l.nextDue) <= t);
   const oldestLate = Math.max(0, ...due.map((l) => Math.floor((t - Date.parse(l.nextDue)) / DAY))), hit = emailLimitHit(db);
   const r = { limit, min: cfg.min, max: cfg.max, step: cfg.step, sent7, bounces7, bounceRate: Math.round(rate * 1000) / 10, problems: problems.length, spam: spam.length,
-    followupsDue: due.length, oldestLate, limitHit: hit, lastChange: ch, advice: 'keep', to: limit, why: '' };
+    followupsDue: due.length, oldestLate, dropped7: db.events.filter((x) => x.kind === 'skip' && /^email follow-up dropped/.test(x.text || '') && recent(x.at)).length,
+    limitHit: hit, lastChange: ch, advice: 'keep', to: limit, why: '' };
   const keep = (why) => ({ ...r, why });
   const highBounce = sent7 >= 10 && rate > 0.05, num = (id) => Number(String(id).slice(1)),
     fresh = !ch || problems.some((m) => num(m.id) > (ch.seenM ?? Infinity)) || spam.some((x) => num(x.id) > (ch.seenE ?? Infinity)) || [...problems, ...spam].some((x) => Date.parse(x.at) > lastAt);

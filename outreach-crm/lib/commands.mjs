@@ -78,7 +78,7 @@ const H = {
     out(`${p.now.total} to send now (replies ${p.now.reply}, new ${p.now.first}, follow-ups ${p.now.followup})${p.followupsWaiting ? ` · ${p.followupsWaiting} follow-ups wait for room` : ''}`); },
   emaillimit: async () => { if (!pos[0]) { const db = await S.load(), e = C.emailUsage(db), r = C.emailLimitReview(db), ch = r.lastChange;
       out(`email limit ${r.limit} a day (all emails: new + follow-ups + replies), allowed ${r.min}–${r.max} · today ${e.total} sent (new ${e.first}/${C.CONFIG.dailyCaps.email}, follow-ups ${e.followup}, replies ${e.reply}) · limit full today or yesterday: ${r.limitHit ? 'yes' : 'no'}`);
-      out(`last 7 days: ${r.sent7} new emails, ${r.bounces7} bounced (${r.bounceRate}%) · sending problems reported: ${r.problems} · spam complaints: ${r.spam} · email follow-ups due now: ${r.followupsDue}${r.followupsDue ? ` (oldest ${r.oldestLate} days late)` : ''}`);
+      out(`last 7 days: ${r.sent7} new emails, ${r.bounces7} bounced (${r.bounceRate}%) · sending problems reported: ${r.problems} · spam complaints: ${r.spam} · email follow-ups due now: ${r.followupsDue}${r.followupsDue ? ` (oldest ${r.oldestLate} days late)` : ''} · dropped unsent: ${r.dropped7}`);
       out(ch ? `last change ${ch.at.slice(0, 16).replace('T', ' ')} UTC: ${ch.from} → ${ch.to}${ch.why ? ' (' + ch.why + ')' : ''}` : 'never changed');
       return out(r.advice === 'keep' ? `Advice: keep ${r.limit} (${r.why})` : `Advice: ${r.advice} to ${r.to} (${r.why}). Run: node crm.mjs emaillimit ${r.to} --why "${r.why.replace(/"/g, "'")}"`); }
     const r = await S.tx((db) => C.setEmailLimit(db, pos[0], f.agent || 'crm-manager', f.why || ''));
