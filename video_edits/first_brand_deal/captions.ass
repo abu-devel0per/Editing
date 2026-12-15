@@ -1,0 +1,131 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter Display Black,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,5,3,5,30,30,0,1
+Style: Hook,Inter Display ExtraBold,46,&H00101010,&H00101010,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,16,0,8,40,40,70,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.09,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}DO{\r} YOU REMEMBER
+Dialogue: 0,0:00:00.09,0:00:00.19,Cap,,0,0,0,,{\pos(360,800)}DO {\c&H0000D7FF&\fscx112\fscy112}YOU{\r} REMEMBER
+Dialogue: 0,0:00:00.19,0:00:00.60,Cap,,0,0,0,,{\pos(360,800)}DO YOU {\c&H0000D7FF&\fscx112\fscy112}REMEMBER{\r}
+Dialogue: 0,0:00:00.60,0:00:00.74,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}HOW{\r} MUCH WE
+Dialogue: 0,0:00:00.74,0:00:00.90,Cap,,0,0,0,,{\pos(360,800)}HOW {\c&H0000D7FF&\fscx112\fscy112}MUCH{\r} WE
+Dialogue: 0,0:00:00.90,0:00:00.99,Cap,,0,0,0,,{\pos(360,800)}HOW MUCH {\c&H0000D7FF&\fscx112\fscy112}WE{\r}
+Dialogue: 0,0:00:00.99,0:00:01.15,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}GOT{\r} PAID FOR
+Dialogue: 0,0:00:01.15,0:00:01.45,Cap,,0,0,0,,{\pos(360,800)}GOT {\c&H0000D7FF&\fscx112\fscy112}PAID{\r} FOR
+Dialogue: 0,0:00:01.45,0:00:01.59,Cap,,0,0,0,,{\pos(360,800)}GOT PAID {\c&H0000D7FF&\fscx112\fscy112}FOR{\r}
+Dialogue: 0,0:00:01.59,0:00:01.70,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}OUR{\r} FIRST BRAND
+Dialogue: 0,0:00:01.70,0:00:02.05,Cap,,0,0,0,,{\pos(360,800)}OUR {\c&H0000D7FF&\fscx112\fscy112}FIRST{\r} BRAND
+Dialogue: 0,0:00:02.05,0:00:02.35,Cap,,0,0,0,,{\pos(360,800)}OUR FIRST {\c&H0000D7FF&\fscx112\fscy112}BRAND{\r}
+Dialogue: 0,0:00:02.35,0:00:02.53,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}DEAL{\r}
+Dialogue: 0,0:00:02.53,0:00:02.90,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}MAYBE{\r} LIKE 100
+Dialogue: 0,0:00:02.90,0:00:03.23,Cap,,0,0,0,,{\pos(360,800)}MAYBE {\c&H0000D7FF&\fscx112\fscy112}LIKE{\r} 100
+Dialogue: 0,0:00:03.23,0:00:03.64,Cap,,0,0,0,,{\pos(360,800)}MAYBE LIKE {\c&H0000D7FF&\fscx112\fscy112}100{\r}
+Dialogue: 0,0:00:03.64,0:00:04.11,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BUCKS{\r}
+Dialogue: 0,0:00:04.55,0:00:04.75,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}WE{\r} GOT PAID
+Dialogue: 0,0:00:04.75,0:00:04.99,Cap,,0,0,0,,{\pos(360,800)}WE {\c&H0000D7FF&\fscx112\fscy112}GOT{\r} PAID
+Dialogue: 0,0:00:04.99,0:00:05.26,Cap,,0,0,0,,{\pos(360,800)}WE GOT {\c&H0000D7FF&\fscx112\fscy112}PAID{\r}
+Dialogue: 0,0:00:05.26,0:00:06.08,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}$400{\r}
+Dialogue: 0,0:00:06.17,0:00:06.47,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}WHOA{\r}
+Dialogue: 0,0:00:06.47,0:00:06.81,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}THAT'S{\r} ACTUALLY
+Dialogue: 0,0:00:06.81,0:00:07.28,Cap,,0,0,0,,{\pos(360,800)}THAT'S {\c&H0000D7FF&\fscx112\fscy112}ACTUALLY{\r}
+Dialogue: 0,0:00:07.60,0:00:07.86,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}PRETTY{\r} GOOD
+Dialogue: 0,0:00:07.86,0:00:08.26,Cap,,0,0,0,,{\pos(360,800)}PRETTY {\c&H0000D7FF&\fscx112\fscy112}GOOD{\r}
+Dialogue: 0,0:00:08.37,0:00:08.45,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}I{\r} KNOW
+Dialogue: 0,0:00:08.45,0:00:08.86,Cap,,0,0,0,,{\pos(360,800)}I {\c&H0000D7FF&\fscx112\fscy112}KNOW{\r}
+Dialogue: 0,0:00:08.90,0:00:09.01,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}I{\r} ACTUALLY
+Dialogue: 0,0:00:09.01,0:00:09.37,Cap,,0,0,0,,{\pos(360,800)}I {\c&H0000D7FF&\fscx112\fscy112}ACTUALLY{\r}
+Dialogue: 0,0:00:09.37,0:00:09.77,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}REMEMBER{\r} GETTING
+Dialogue: 0,0:00:09.77,0:00:10.07,Cap,,0,0,0,,{\pos(360,800)}REMEMBER {\c&H0000D7FF&\fscx112\fscy112}GETTING{\r}
+Dialogue: 0,0:00:10.07,0:00:10.46,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}THAT{\r}
+Dialogue: 0,0:00:10.88,0:00:11.22,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BRAND{\r} DEAL AND
+Dialogue: 0,0:00:11.22,0:00:11.64,Cap,,0,0,0,,{\pos(360,800)}BRAND {\c&H0000D7FF&\fscx112\fscy112}DEAL{\r} AND
+Dialogue: 0,0:00:11.64,0:00:11.80,Cap,,0,0,0,,{\pos(360,800)}BRAND DEAL {\c&H0000D7FF&\fscx112\fscy112}AND{\r}
+Dialogue: 0,0:00:11.80,0:00:12.38,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}THINKING{\r}
+Dialogue: 0,0:00:12.45,0:00:12.75,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}HOLY{\r} {\c&H007AFF3C&}CRAP{\r}
+Dialogue: 0,0:00:12.75,0:00:13.13,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}HOLY{\r} {\c&H0000D7FF&\fscx112\fscy112}CRAP{\r}
+Dialogue: 0,0:00:13.13,0:00:13.25,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}WE{\r} CAN MAKE
+Dialogue: 0,0:00:13.25,0:00:13.43,Cap,,0,0,0,,{\pos(360,800)}WE {\c&H0000D7FF&\fscx112\fscy112}CAN{\r} MAKE
+Dialogue: 0,0:00:13.43,0:00:13.63,Cap,,0,0,0,,{\pos(360,800)}WE CAN {\c&H0000D7FF&\fscx112\fscy112}MAKE{\r}
+Dialogue: 0,0:00:13.63,0:00:13.89,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}MONEY{\r} FROM
+Dialogue: 0,0:00:13.89,0:00:14.07,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}MONEY{\r} {\c&H0000D7FF&\fscx112\fscy112}FROM{\r}
+Dialogue: 0,0:00:14.07,0:00:14.43,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}POSTING{\r} VIDEOS
+Dialogue: 0,0:00:14.43,0:00:14.83,Cap,,0,0,0,,{\pos(360,800)}POSTING {\c&H0000D7FF&\fscx112\fscy112}VIDEOS{\r}
+Dialogue: 0,0:00:14.83,0:00:15.37,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}ONLINE{\r}
+Dialogue: 0,0:00:15.50,0:00:15.75,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}IT'S{\r} ACTUALLY
+Dialogue: 0,0:00:15.75,0:00:16.20,Cap,,0,0,0,,{\pos(360,800)}IT'S {\c&H0000D7FF&\fscx112\fscy112}ACTUALLY{\r}
+Dialogue: 0,0:00:16.20,0:00:16.44,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}WILD{\r} TO REFLECT
+Dialogue: 0,0:00:16.44,0:00:16.54,Cap,,0,0,0,,{\pos(360,800)}WILD {\c&H0000D7FF&\fscx112\fscy112}TO{\r} REFLECT
+Dialogue: 0,0:00:16.54,0:00:16.99,Cap,,0,0,0,,{\pos(360,800)}WILD TO {\c&H0000D7FF&\fscx112\fscy112}REFLECT{\r}
+Dialogue: 0,0:00:16.99,0:00:17.24,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BACK{\r} ON BECAUSE
+Dialogue: 0,0:00:17.24,0:00:17.39,Cap,,0,0,0,,{\pos(360,800)}BACK {\c&H0000D7FF&\fscx112\fscy112}ON{\r} BECAUSE
+Dialogue: 0,0:00:17.39,0:00:17.91,Cap,,0,0,0,,{\pos(360,800)}BACK ON {\c&H0000D7FF&\fscx112\fscy112}BECAUSE{\r}
+Dialogue: 0,0:00:17.91,0:00:18.15,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}NOW{\r} WE'RE RUNNING
+Dialogue: 0,0:00:18.15,0:00:18.32,Cap,,0,0,0,,{\pos(360,800)}NOW {\c&H0000D7FF&\fscx112\fscy112}WE'RE{\r} RUNNING
+Dialogue: 0,0:00:18.32,0:00:18.75,Cap,,0,0,0,,{\pos(360,800)}NOW WE'RE {\c&H0000D7FF&\fscx112\fscy112}RUNNING{\r}
+Dialogue: 0,0:00:18.75,0:00:18.82,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}A{\r} {\c&H007AFF3C&}SIX-FIGURE{\r}
+Dialogue: 0,0:00:18.82,0:00:19.47,Cap,,0,0,0,,{\pos(360,800)}A {\c&H0000D7FF&\fscx112\fscy112}SIX-FIGURE{\r}
+Dialogue: 0,0:00:19.47,0:00:19.85,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}CONTENT{\r} CREATION
+Dialogue: 0,0:00:19.85,0:00:20.27,Cap,,0,0,0,,{\pos(360,800)}CONTENT {\c&H0000D7FF&\fscx112\fscy112}CREATION{\r}
+Dialogue: 0,0:00:20.27,0:00:20.57,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BUSINESS{\r}
+Dialogue: 0,0:00:20.80,0:00:20.47,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}AND{\r} WE'RE WORKING
+Dialogue: 0,0:00:20.47,0:00:20.67,Cap,,0,0,0,,{\pos(360,800)}AND {\c&H0000D7FF&\fscx112\fscy112}WE'RE{\r} WORKING
+Dialogue: 0,0:00:20.67,0:00:21.07,Cap,,0,0,0,,{\pos(360,800)}AND WE'RE {\c&H0000D7FF&\fscx112\fscy112}WORKING{\r}
+Dialogue: 0,0:00:21.07,0:00:21.27,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}WITH{\r} LIKE OUR
+Dialogue: 0,0:00:21.27,0:00:21.52,Cap,,0,0,0,,{\pos(360,800)}WITH {\c&H0000D7FF&\fscx112\fscy112}LIKE{\r} OUR
+Dialogue: 0,0:00:21.52,0:00:21.67,Cap,,0,0,0,,{\pos(360,800)}WITH LIKE {\c&H0000D7FF&\fscx112\fscy112}OUR{\r}
+Dialogue: 0,0:00:21.67,0:00:22.07,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}DREAM{\r} {\c&H007AFF3C&}BRANDS{\r} TOO
+Dialogue: 0,0:00:22.07,0:00:22.64,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}DREAM{\r} {\c&H0000D7FF&\fscx112\fscy112}BRANDS{\r} TOO
+Dialogue: 0,0:00:22.64,0:00:22.88,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}DREAM{\r} {\c&H007AFF3C&}BRANDS{\r} {\c&H0000D7FF&\fscx112\fscy112}TOO{\r}
+Dialogue: 0,0:00:22.88,0:00:23.07,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BUT{\r}
+Dialogue: 0,0:00:23.07,0:00:23.47,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}SOMETHING{\r} THAT
+Dialogue: 0,0:00:23.47,0:00:23.60,Cap,,0,0,0,,{\pos(360,800)}SOMETHING {\c&H0000D7FF&\fscx112\fscy112}THAT{\r}
+Dialogue: 0,0:00:23.60,0:00:23.73,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}I'VE{\r} BEEN
+Dialogue: 0,0:00:23.73,0:00:23.89,Cap,,0,0,0,,{\pos(360,800)}I'VE {\c&H0000D7FF&\fscx112\fscy112}BEEN{\r}
+Dialogue: 0,0:00:23.89,0:00:24.43,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}NOTICING{\r}
+Dialogue: 0,0:00:24.43,0:00:24.88,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}RECENTLY{\r} IS THAT
+Dialogue: 0,0:00:24.88,0:00:25.00,Cap,,0,0,0,,{\pos(360,800)}RECENTLY {\c&H0000D7FF&\fscx112\fscy112}IS{\r} THAT
+Dialogue: 0,0:00:25.00,0:00:25.16,Cap,,0,0,0,,{\pos(360,800)}RECENTLY IS {\c&H0000D7FF&\fscx112\fscy112}THAT{\r}
+Dialogue: 0,0:00:25.16,0:00:25.29,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}YOU{\r} DON'T NEED
+Dialogue: 0,0:00:25.29,0:00:25.57,Cap,,0,0,0,,{\pos(360,800)}YOU {\c&H0000D7FF&\fscx112\fscy112}DON'T{\r} NEED
+Dialogue: 0,0:00:25.57,0:00:25.72,Cap,,0,0,0,,{\pos(360,800)}YOU DON'T {\c&H0000D7FF&\fscx112\fscy112}NEED{\r}
+Dialogue: 0,0:00:25.72,0:00:25.87,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}A{\r} {\c&H007AFF3C&}BIG{\r} {\c&H007AFF3C&}FOLLOWING{\r}
+Dialogue: 0,0:00:25.87,0:00:26.13,Cap,,0,0,0,,{\pos(360,800)}A {\c&H0000D7FF&\fscx112\fscy112}BIG{\r} {\c&H007AFF3C&}FOLLOWING{\r}
+Dialogue: 0,0:00:26.13,0:00:26.69,Cap,,0,0,0,,{\pos(360,800)}A {\c&H007AFF3C&}BIG{\r} {\c&H0000D7FF&\fscx112\fscy112}FOLLOWING{\r}
+Dialogue: 0,0:00:26.69,0:00:26.88,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}TO{\r} MAKE {\c&H007AFF3C&}MONEY{\r}
+Dialogue: 0,0:00:26.88,0:00:27.16,Cap,,0,0,0,,{\pos(360,800)}TO {\c&H0000D7FF&\fscx112\fscy112}MAKE{\r} {\c&H007AFF3C&}MONEY{\r}
+Dialogue: 0,0:00:27.16,0:00:27.49,Cap,,0,0,0,,{\pos(360,800)}TO MAKE {\c&H0000D7FF&\fscx112\fscy112}MONEY{\r}
+Dialogue: 0,0:00:27.49,0:00:27.75,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}FROM{\r} CONTENT
+Dialogue: 0,0:00:27.75,0:00:28.20,Cap,,0,0,0,,{\pos(360,800)}FROM {\c&H0000D7FF&\fscx112\fscy112}CONTENT{\r}
+Dialogue: 0,0:00:28.20,0:00:28.62,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}CREATION{\r}
+Dialogue: 0,0:00:28.62,0:00:29.19,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}100%{\r}
+Dialogue: 0,0:00:29.22,0:00:29.52,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}IT'S{\r} MORE ABOUT
+Dialogue: 0,0:00:29.52,0:00:29.87,Cap,,0,0,0,,{\pos(360,800)}IT'S {\c&H0000D7FF&\fscx112\fscy112}MORE{\r} ABOUT
+Dialogue: 0,0:00:29.87,0:00:30.22,Cap,,0,0,0,,{\pos(360,800)}IT'S MORE {\c&H0000D7FF&\fscx112\fscy112}ABOUT{\r}
+Dialogue: 0,0:00:30.22,0:00:30.37,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}THE{\r} {\c&H007AFF3C&}QUALITY{\r} OF
+Dialogue: 0,0:00:30.37,0:00:30.72,Cap,,0,0,0,,{\pos(360,800)}THE {\c&H0000D7FF&\fscx112\fscy112}QUALITY{\r} OF
+Dialogue: 0,0:00:30.72,0:00:30.81,Cap,,0,0,0,,{\pos(360,800)}THE {\c&H007AFF3C&}QUALITY{\r} {\c&H0000D7FF&\fscx112\fscy112}OF{\r}
+Dialogue: 0,0:00:30.81,0:00:31.37,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}CONTENT{\r} AND THEN
+Dialogue: 0,0:00:31.37,0:00:31.50,Cap,,0,0,0,,{\pos(360,800)}CONTENT {\c&H0000D7FF&\fscx112\fscy112}AND{\r} THEN
+Dialogue: 0,0:00:31.50,0:00:31.81,Cap,,0,0,0,,{\pos(360,800)}CONTENT AND {\c&H0000D7FF&\fscx112\fscy112}THEN{\r}
+Dialogue: 0,0:00:31.81,0:00:32.13,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}ALSO{\r} HAVING THE
+Dialogue: 0,0:00:32.13,0:00:32.45,Cap,,0,0,0,,{\pos(360,800)}ALSO {\c&H0000D7FF&\fscx112\fscy112}HAVING{\r} THE
+Dialogue: 0,0:00:32.45,0:00:32.54,Cap,,0,0,0,,{\pos(360,800)}ALSO HAVING {\c&H0000D7FF&\fscx112\fscy112}THE{\r}
+Dialogue: 0,0:00:32.54,0:00:32.93,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}BALLS{\r} TO REACH
+Dialogue: 0,0:00:32.93,0:00:33.03,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}BALLS{\r} {\c&H0000D7FF&\fscx112\fscy112}TO{\r} REACH
+Dialogue: 0,0:00:33.03,0:00:33.29,Cap,,0,0,0,,{\pos(360,800)}{\c&H007AFF3C&}BALLS{\r} TO {\c&H0000D7FF&\fscx112\fscy112}REACH{\r}
+Dialogue: 0,0:00:33.29,0:00:33.43,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}OUT{\r} TO {\c&H007AFF3C&}BRANDS{\r}
+Dialogue: 0,0:00:33.43,0:00:33.47,Cap,,0,0,0,,{\pos(360,800)}OUT {\c&H0000D7FF&\fscx112\fscy112}TO{\r} {\c&H007AFF3C&}BRANDS{\r}
+Dialogue: 0,0:00:33.47,0:00:34.00,Cap,,0,0,0,,{\pos(360,800)}OUT TO {\c&H0000D7FF&\fscx112\fscy112}BRANDS{\r}
+Dialogue: 0,0:00:34.00,0:00:34.21,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}AND{\r} LIKE PITCH
+Dialogue: 0,0:00:34.21,0:00:34.47,Cap,,0,0,0,,{\pos(360,800)}AND {\c&H0000D7FF&\fscx112\fscy112}LIKE{\r} PITCH
+Dialogue: 0,0:00:34.47,0:00:34.86,Cap,,0,0,0,,{\pos(360,800)}AND LIKE {\c&H0000D7FF&\fscx112\fscy112}PITCH{\r}
+Dialogue: 0,0:00:34.86,0:00:35.51,Cap,,0,0,0,,{\pos(360,800)}{\fscx85\fscy85\t(0,90,\fscx100\fscy100)}{\c&H0000D7FF&\fscx112\fscy112}YOURSELF{\r}
+Dialogue: 1,0:00:00.00,0:00:04.30,Hook,,0,0,0,,{\fad(150,200)\fscx80\fscy80\t(0,150,\fscx100\fscy100)}OUR FIRST BRAND DEAL\NPAID US HOW MUCH?
