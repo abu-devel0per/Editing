@@ -11,9 +11,13 @@ export const AGENTS = {
   'crm-manager': { label: 'CRM Manager', channels: CHANNELS },
   'linkedin-outreach': { label: 'LinkedIn Outreach', channels: ['linkedin'] },
   'maps-leads': { label: 'Google Maps Leads', channels: [] },
-  'maps-outreach': { label: 'Maps Outreach', channels: ['email', 'whatsapp', 'instagram'] },
-  'social-outreach': { label: 'Instagram & Threads', channels: ['instagram', 'threads'] },
+  'maps-outreach': { label: 'Gmail Outreach', channels: ['email'] },
+  'social-outreach': { label: 'Instagram, Threads & WhatsApp', channels: ['instagram', 'threads', 'whatsapp'] },
 };
+// Instagram, Threads and WhatsApp are sent by Abu by hand: one shared daily target and cap (dailyCaps.handsend).
+export const HANDSEND = ['instagram', 'threads', 'whatsapp'];
+const META = ['instagram', 'threads'];
+const family = (c) => META.includes(c) ? 'meta' : c;
 const FREE_MAIL = /^(gmail|yahoo|hotmail|outlook|icloud|live|aol|proton|protonmail|zoho|gmx|yandex|rediffmail)\./;
 const DAY = 864e5;
 const now = () => new Date().toISOString();
@@ -59,9 +63,8 @@ export function findMatch(db, cand) {
 }
 
 // ---------- channel arbitration ----------
-const ownerFor = (ch, lead) => ch === 'linkedin' ? 'linkedin-outreach'
-  : ch === 'email' || ch === 'whatsapp' ? 'maps-outreach'
-  : lead.source === 'maps-leads' ? 'maps-outreach' : 'social-outreach';
+// One owner per channel: LinkedIn agent → LinkedIn, Gmail agent → email, Instagram/Threads/WhatsApp agent → the hand-send apps.
+export const ownerFor = (ch) => ch === 'linkedin' ? 'linkedin-outreach' : ch === 'email' ? 'maps-outreach' : 'social-outreach';
 const hasId = (l, ch) => { const i = l.ids || {}; return ch === 'whatsapp' ? !!(i.phone && i.whatsapp !== false) : !!i[ch]; };
 export function replyRates(db) {
   const r = {};
@@ -73,7 +76,7 @@ export function replyRates(db) {
 }
 export function suggestChannel(db, lead) {
   const pri = CONFIG.channelPriority[lead.type || 'local'] || CHANNELS;
-  const tried = new Set(lead.channelsTried || []);
+  const tried = new Set((lead.channelsTried || []).flatMap((c) => META.includes(c) ? META : [c])); // Instagram and Threads are one account
   const rates = replyRates(db), { minSends, swapIfBetterBy } = CONFIG.learnFromReplies;
   const scored = pri.filter((c) => hasId(lead, c) && !tried.has(c)).map((c, i) => {
     const r = rates[(lead.type || 'local') + '|' + c];
@@ -131,6 +134,7 @@ export function usage(db, day = today()) {
   for (const t of db.touches) if (t.dir === 'out' && t.at.startsWith(day)) u[t.channel]++;
   return u;
 }
+export const handsendUsed = (u) => HANDSEND.reduce((s, c) => s + (u[c] || 0), 0);
 
 // ---------- claim: the single gate every outreach agent passes before a first message ----------
 export function claim(db, id, agent, ch) {
@@ -142,7 +146,9 @@ export function claim(db, id, agent, ch) {
   if (l.owner && l.owner !== agent && agent !== 'crm-manager') return deny(`owned by ${l.owner} on ${l.channel}`);
   if (l.channel && l.channel !== ch && agent !== 'crm-manager') return deny(`CRM assigned ${l.channel}; ask crm-manager to reassign`);
   if (!['new', 'no_response', 'nurture'].includes(l.stage) && l.channel === ch && l.owner === agent) return { ok: true, lead: l, note: 'already yours' };
-  if (usage(db)[ch] >= CONFIG.dailyCaps[ch]) return deny(`daily cap reached for ${ch}`);
+  const u = usage(db);
+  if (u[ch] >= CONFIG.dailyCaps[ch]) return deny(`daily cap reached for ${ch}`);
+  if (HANDSEND.includes(ch) && handsendUsed(u) >= (CONFIG.dailyCaps.handsend ?? Infinity)) return deny(`daily cap reached for Instagram + Threads + WhatsApp together (${CONFIG.dailyCaps.handsend})`);
   if ((l.channelsTried || []).length >= CONFIG.maxChannelsPerLead && !l.channelsTried.includes(ch)) return deny('max channels per lead reached');
   l.channel = ch; l.owner = agent; l.claimedAt = now();
   event(db, 'claim', l.id, agent, `claimed on ${ch}`);
@@ -239,6 +245,33 @@ export function bounce(db, id, agent = 'maps-outreach') {
   return l;
 }
 
+// ---------- portfolio links: every message to a lead carries two ----------
+// 1) the portfolio home page, 2) the work page for the service the lead most likely needs (config.json → portfolioLinks).
+const LINKS = CONFIG.portfolioLinks || {};
+const HOME_RE = /https?:\/\/abu-portfolio-ten\.vercel\.app\/?(?![\w/-])/i;
+const WORK_RE = /https?:\/\/abu-portfolio-ten\.vercel\.app\/work\/[a-z-]+\.html/i;
+const SERVICE_WORDS = [['websites', /\b(websites?|homepage|landing pages?|web ?apps?|web design)\b/i], ['automation', /\b(automat\w*|booking bots?|chat ?bots?|ai agents?|workflows?|n8n|zapier)\b/i],
+  ['ai-ads', /\b(ads?|ad creatives?|ugc|commercials?)\b/i], ['editing', /\b(edit\w*|reels?|shorts|videos?|youtube|podcasts?)\b/i]];
+export function workLink(lead, text = '') {
+  const s = (lead?.services || []).find((x) => LINKS[x]);
+  if (s) return LINKS[s];
+  return LINKS[SERVICE_WORDS.find(([, re]) => re.test(text))?.[0] || 'editing'];
+}
+const eol = (t, i) => { const j = t.indexOf('\n', i); return j < 0 ? t.length : j; };
+export function withLinks(text, lead, sep = '\n\n') {
+  if (!LINKS.home) return text;
+  const t = String(text).replace(/(abu-portfolio-ten\.vercel\.app\/work\/[a-z-]+)(?![a-z-]|\.html)/gi, '$1.html'); // /work/ pages 404 without .html
+  const home = HOME_RE.exec(t), work = WORK_RE.exec(t);
+  if (home && work) return t;
+  if (home) { const i = eol(t, home.index); return t.slice(0, i) + '\n' + workLink(lead, t) + t.slice(i); } // work page on the line after the home link
+  if (work) { const i = t.lastIndexOf('\n', work.index) + 1; return t.slice(0, i) + LINKS.home + '\n' + t.slice(i); } // home link on the line before
+  const block = LINKS.home + '\n' + workLink(lead, t);
+  const opt = t.search(/\n[^\n]*\bnot relevant\?/i); // email: links right under the sign-off, the opt-out line stays last
+  if (opt >= 0) return t.slice(0, opt).trimEnd() + '\n' + block + '\n' + t.slice(opt);
+  return t.trimEnd() + sep + block;
+}
+export const hasLinks = (text) => HOME_RE.test(text) && WORK_RE.test(text);
+
 // ---------- drafts (approval queue) ----------
 // Instagram and Threads are 'manual': the agent drafts, Abu taps Send in the CRM (copies the text and opens the chat).
 export const sendModeOf = (ch) => CONFIG.sendMode[ch] || 'approve';
@@ -251,9 +284,19 @@ export function addDraft(db, id, agent, ch, text, kind = 'first', variant = null
   if (ch === 'linkedin') {
     how ||= l.liConnectedAt ? 'message' : 'connect';
     if (!LI_HOW.includes(how)) throw new Error('--how must be connect, comment or message');
-    if (how === 'connect' && text.length > 200) throw new Error(`connection note is ${text.length} characters; LinkedIn allows 200 on free accounts`);
     if (how === 'comment' && !/linkedin\.com\/(posts|feed)\//.test(l.signal || '')) throw new Error('comment needs the lead\'s LinkedIn post URL in signal');
   } else how = null;
+  // One first contact per lead: no second first message on the same platform (follow-ups and replies are fine).
+  if (kind === 'first' && agent !== 'seed') {
+    const step = (x) => family(x.channel) === family(ch) && (ch !== 'linkedin' || (x.how || 'message') === how);
+    const waiting = db.drafts.find((d) => d.leadId === l.id && d.kind === 'first' && ['pending', 'approved'].includes(d.status) && step(d));
+    if (waiting) throw new Error(`${l.id} already has a first message waiting (${waiting.id}); one first contact per lead`);
+    const sent = db.touches.find((x) => x.leadId === l.id && x.dir === 'out' && step(x));
+    if (sent) throw new Error(`${l.id} was already contacted on ${sent.channel}${ch === 'linkedin' ? ' (' + how + ')' : ''} on ${sent.at.slice(0, 10)}; write a follow-up (--kind followup) instead`);
+  }
+  // Every message carries both portfolio links (home page + the lead's service page); missing ones are added here.
+  text = withLinks(text, l, how === 'connect' ? '\n' : '\n\n');
+  if (how === 'connect' && text.length > 200) throw new Error(`connection note is ${text.length} characters with the two portfolio links (they take about 100 of LinkedIn's 200); keep your own words to about 95 characters`);
   const mode = sendModeOf(ch);
   const d = { id: nextId(db, 'D'), leadId: l.id, agent, channel: ch, kind, text, variant, how, status: mode === 'auto' ? 'approved' : 'pending', mode, at: now() };
   db.drafts.push(d);
@@ -268,7 +311,8 @@ export function setDraft(db, did, status, text, via) {
   const social = ['instagram', 'threads'];
   if (status === 'sent' && via && via !== d.channel && social.includes(via) && social.includes(d.channel)) { const l = getLead(db, d.leadId); d.channel = via; l.channel = via; if (via === 'threads' && !l.ids.threads) l.ids.threads = l.ids.instagram; }
   d.status = status; d.decidedAt = now();
-  if (status === 'sent') { touch(db, d.leadId, d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant, how: d.how }); }
+  if (status === 'sent') { const l = getLead(db, d.leadId); // a lead may have moved to another agent since the draft was written
+    touch(db, d.leadId, l.owner && l.owner !== d.agent ? l.owner : d.agent, d.channel, 'out', d.text, { kind: d.kind, variant: d.variant, how: d.how }); }
   return d;
 }
 
@@ -309,6 +353,28 @@ export function dedupeScan(db, merge = false) {
   return pairs.map(([a, b, k]) => `${b.id} = ${a.id} (${k})`);
 }
 
+// ---------- daily plan: 20 email + 20 LinkedIn + 30 Instagram/Threads/WhatsApp ----------
+// Leads not contacted yet carry over to the next day; Google Maps Leads collects only what is still missing.
+export function plan(db) {
+  const T = CONFIG.dailyTargets || {}, u = usage(db), live = db.leads.filter((l) => !l.mergedInto && !l.demo && !l.dnc);
+  const ready = (f) => live.filter((l) => l.stage === 'new' && !l.needsAbu && l.channel && f(l)).length;
+  const waiting = (f) => db.drafts.filter((d) => ['pending', 'approved'].includes(d.status) && f(d)).length;
+  const p = {
+    day: today(),
+    targets: { email: T.email ?? 0, linkedin: T.linkedin ?? 0, handsend: T.handsend ?? 0 },
+    sent: { email: u.email, linkedin: u.linkedin, handsend: handsendUsed(u), instagram: u.instagram, threads: u.threads, whatsapp: u.whatsapp },
+    waiting: { email: waiting((d) => d.channel === 'email'), linkedin: waiting((d) => d.channel === 'linkedin'), handsend: waiting((d) => HANDSEND.includes(d.channel)) },
+    ready: {
+      email: ready((l) => l.channel === 'email'),
+      mapsHandsend: ready((l) => HANDSEND.includes(l.channel) && l.source === 'maps-leads'),
+      socialHandsend: ready((l) => HANDSEND.includes(l.channel) && l.source !== 'maps-leads'),
+      linkedin: ready((l) => l.channel === 'linkedin'),
+    },
+  };
+  p.collect = { email: Math.max(0, (T.mapsEmailLeads ?? p.targets.email) - p.ready.email), handsend: Math.max(0, (T.mapsHandsendLeads ?? 0) - p.ready.mapsHandsend) };
+  return p;
+}
+
 // ---------- analytics ----------
 export function stats(db, days = 30) {
   const since = Date.now() - days * DAY, L = db.leads.filter((l) => !l.mergedInto);
@@ -342,9 +408,9 @@ export function say(db, from, to, text, { kind = 'msg', leadId = null } = {}) {
   db.chat.push(m); if (db.chat.length > 2000) db.chat.splice(0, db.chat.length - 2000);
   return m;
 }
-// Messages from Abu an agent has not read yet (addressed to it or to everyone). Marks them read.
+// Messages an agent has not read yet: from Abu (to it or to everyone) or from the CRM Manager to it (e.g. today's lead plan). Marks them read.
 export function unread(db, agent) {
-  const m = (db.chat || []).filter((x) => x.from === 'abu' && (x.to === 'all' || x.to === agent) && !x.readBy.includes(agent));
+  const m = (db.chat || []).filter((x) => ((x.from === 'abu' && (x.to === 'all' || x.to === agent)) || (x.from === 'crm-manager' && x.to === agent && agent !== 'crm-manager')) && !x.readBy.includes(agent));
   m.forEach((x) => x.readBy.push(agent)); return m;
 }
 export function clearDemo(db) {

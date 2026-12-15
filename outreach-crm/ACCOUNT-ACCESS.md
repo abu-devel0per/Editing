@@ -5,18 +5,20 @@ All agents run in the cloud on a schedule; no computer needed. Email goes out by
 | Agent | Runs | Who presses send |
 |---|---|---|
 | **CRM Manager** | every 3 hours | nothing to send |
-| **Google Maps Leads** | daily | nothing to send |
-| **Maps Outreach** | hourly | email: automatic · Instagram/WhatsApp: you |
-| **Instagram & Threads** | hourly | you (one tap + paste) |
-| **LinkedIn** | hourly | you (one tap + paste) |
+| **Google Maps Leads** | daily, 06:43 India time | nothing to send |
+| **Gmail Outreach** | every 2 hours | automatic, 20 emails a day |
+| **Instagram, Threads & WhatsApp** | 5 times a day | you (one tap + paste), 30 a day together |
+| **LinkedIn** | 5 times a day | you (one tap + paste), 20 a day |
 
-The team chat in the CRM is always online. Agents reply there instantly, and the CRM Manager can change leads from the chat. The outreach work itself happens in the scheduled shifts, so a lead's reply is answered within about an hour.
+Every message carries two links: https://abu-portfolio-ten.vercel.app/ and the work page that fits the lead.
+
+The team chat in the CRM is always online. Agents reply there instantly, and the CRM Manager can change leads from the chat. The outreach work itself happens in the scheduled shifts, so a lead's reply is answered within a few hours.
 
 ---
 
 ## 1. Gmail: email sending and replies (cloud)
-Already connected: the **Gmail connector** on your Claude account (abudigitalworks@gmail.com).
-- The scheduled cloud shifts use it to send, search for replies and answer them in the same thread. Emails go out only on the recipient's weekdays, 9:00–18:00 their time, max 40 a day; bounced addresses are dropped and the lead moves to WhatsApp or Instagram.
+Emails are sent with **Zapier's Gmail action**, connected to abudigitalworks@gmail.com (the Claude Gmail connector turned the portfolio links into google.com redirects, so it is not used for sending).
+- The Gmail Outreach shifts use it to send, search for replies and answer them in the same thread. Emails go out only on the recipient's weekdays, 9:00–18:00 their time, max 20 a day including follow-ups; bounced addresses are dropped and the lead moves to WhatsApp or Instagram (the Instagram, Threads & WhatsApp agent).
 - **Recommended:** send cold email from a separate address on your own domain (for example `abu@yourstudio.com` on Google Workspace) and warm it up for 2 weeks. Cold email from your main Gmail can hurt its deliverability. Connect that account in Claude → Settings → Connectors → Gmail instead.
 
 ## 2. Google Maps: lead search (cloud)
@@ -38,7 +40,7 @@ LinkedIn has no free API for messages, and you can only message people you're co
 4. **They accepted:** when LinkedIn tells you, open **Needs you → Requests** and tap **They accepted**. The agent writes the first message straight away; tap **Message on LinkedIn**, paste, send. Follow-ups come 3, 7 and 14 days later the same way.
 5. **Replies:** LinkedIn emails you about new messages and accepted requests, and the agent reads those from Gmail and logs them itself. If one is missed, open the lead, paste the reply and tap **Log reply**. The answer is drafted within seconds, or you're flagged for price, calls and samples.
 
-Keep it to about 20 connection requests a day (`dailyCaps.linkedin`), well under LinkedIn's weekly limit. Your account only does what you tap, so there's no automation risk.
+LinkedIn outreach is capped at 20 a day (`dailyCaps.linkedin`: connection requests, comments and messages together), with at most about 12 connection requests, well under LinkedIn's weekly limit. Your account only does what you tap, so there's no automation risk.
 
 ## 4. WhatsApp
 - **Default (free, safe):** agents write the WhatsApp message and you tap **Send on WhatsApp** in *Needs you → To send*: WhatsApp opens on that business with the message already typed; tap send. Unlike Instagram and LinkedIn, no pasting needed. Automating cold WhatsApp messages to numbers from Maps breaks WhatsApp's rules and gets numbers banned, so this stays one tap.

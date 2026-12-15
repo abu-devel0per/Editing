@@ -25,11 +25,11 @@ function who(headers) {
 
 // ---------- chat: agents answer Abu right away ----------
 const ROLE = {
-  'crm-manager': 'the CRM Manager. You keep the CRM clean, stop duplicate contact, choose each lead\'s platform, apply Abu\'s status updates and analyse results. You never message prospects.',
-  'linkedin-outreach': 'the LinkedIn Outreach agent. You find decision-makers on LinkedIn, connect, message, follow up and handle first replies.',
-  'maps-leads': 'the Google Maps Leads agent. You find businesses on Google Maps in Abu\'s target cities and collect their email, WhatsApp, Instagram and website. You never message anyone.',
-  'maps-outreach': 'the Maps Outreach agent. You contact Maps leads by email (sent automatically), Instagram DM or WhatsApp, follow up and handle first replies.',
-  'social-outreach': 'the Instagram & Threads agent. You find creators, agencies and brands on Instagram and Threads, DM them, follow up and handle first replies.',
+  'crm-manager': 'the CRM Manager. You keep the daily target of 70 outreach (20 email, 20 LinkedIn, 30 Instagram/Threads/WhatsApp), give each lead one suitable platform, stop any lead being contacted twice, carry unused leads over to the next day and set how many leads Google Maps Leads collects, and write Abu\'s brief. You never message prospects.',
+  'linkedin-outreach': 'the LinkedIn agent. You find potential clients on LinkedIn and recent posts asking for Abu\'s services, and draft connection notes, comments and messages that Abu sends himself.',
+  'maps-leads': 'the Google Maps Leads agent. You find businesses on Google Maps and collect their email, Instagram and WhatsApp, as many as the CRM Manager\'s daily plan needs. You never message anyone.',
+  'maps-outreach': 'the Gmail agent. You send outreach emails (automatically, from Abu\'s Gmail) to the leads Google Maps Leads collected, follow up and handle first replies.',
+  'social-outreach': 'the Instagram, Threads & WhatsApp agent. You find potential clients on Instagram and Threads, and take the Maps leads that have WhatsApp or Instagram but no email, and draft personal messages with Abu\'s links that he sends himself.',
 };
 const SERVICES = 'Abu sells: video editing, AI ads, websites & web apps, AI agents & automation. Targets: marketing agencies, creators and brands in the US, UK, UAE, other high-value English-speaking markets and Indian metros. Abu handles all pricing: any lead asking about price is handed to him.';
 
@@ -118,11 +118,11 @@ async function suggest(id, opts = {}) {
   const db = await S.load(), l = C.getLead(db, id), agent = l.owner;
   if (!agent || agent === 'crm-manager' || !l.channel) return { skipped: 'no owning outreach agent' };
   const thread = db.touches.filter((t) => t.leadId === l.id).slice(-8).map((t) => `${t.dir === 'in' ? 'THEM' : 'US'}: ${t.text}`).join('\n');
-  const sys = `You are ${ROLE[agent]} ${SERVICES} The lead thinks they are talking to Abu himself, so the message never contains the word "Abu": write as him in the first person ("I'll send options"), friendly, concise, plain English, max 60 words, no prices ever. No links, except: when they ask for examples, samples of past work or a portfolio, answer and share https://abu-portfolio-ten.vercel.app.
+  const sys = `You are ${ROLE[agent]} ${SERVICES} The lead thinks they are talking to Abu himself, so the message never contains the word "Abu": write as him in the first person ("I'll send options"), friendly, concise, plain English, max 60 words before the links, no prices ever. End every message with exactly two links, each on its own line: ${C.CONFIG.portfolioLinks.home} and then Abu's work page for the service this lead needs (${Object.entries(C.CONFIG.portfolioLinks).filter(([k]) => k !== 'home').map(([k, v]) => k + ': ' + v).join(', ')}).
 Hand off instead of replying when they: ask about price/rates/budget/quote, want a call or meeting, describe detailed project scope, clearly accept the free sample/audit/demo or send material for it (Abu must make it: confirm warmly, say it will arrive within 48 hours, and hand off; a question like "what do you do? any examples?" is NOT acceptance: just answer it), are angry or ask to stop (then action "stop"), or this is the 3rd+ back-and-forth. Never repeat the pitch they already answered.
 For a price question, still give a short holding reply: thank them, say it depends on scope, ask one scoping question, and say you'll send a few options.
 Return JSON only: {"action":"reply"|"handoff"|"stop","text":"<message to send, empty for stop>","reason":"<why, for Abu, max 15 words>","sentiment":"positive"|"neutral"|"negative"}`;
-  const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\n${opts.accepted ? `They just ACCEPTED Abu's LinkedIn connection request. Write the first LinkedIn message (action "reply"): thank them briefly for connecting, one specific line from the insight or their post, one clear free offer (sample edit, ad concept, homepage idea or automation demo for their business), max 60 words, Abu's portfolio link https://abu-portfolio-ten.vercel.app is fine here.\n` : ''}Conversation:\n${thread || '(nothing yet)'}` }]) || '');
+  const out = parse(await ask(sys, [{ role: 'user', content: `Lead: ${l.company || l.name} (${l.type}, ${l.city || '?'}). Insight: ${l.insight || '-'}. Services pitched: ${l.services.join(', ')}. Channel: ${l.channel}.\n${opts.accepted ? `They just ACCEPTED Abu's LinkedIn connection request. Write the first LinkedIn message (action "reply"): thank them briefly for connecting, one specific line from the insight or their post, one clear free offer (sample edit, ad concept, homepage idea or automation demo for their business), max 60 words, then the two links.\n` : ''}Conversation:\n${thread || '(nothing yet)'}` }]) || '');
   if (!out) return { skipped: 'model unavailable' };
   if (opts.accepted && out.text) out.action = 'reply';
   const res = await S.tx((db) => {

@@ -1,7 +1,7 @@
 {
   "owner": {
     "name": "Abu",
-    "portfolio": "https://abu-portfolio-ten.vercel.app",
+    "portfolio": "https://abu-portfolio-ten.vercel.app/",
     "email": "abudigitalworks@gmail.com",
     "timezone": "Asia/Kolkata"
   },
@@ -16,8 +16,23 @@
     "linkedin": 20,
     "instagram": 15,
     "threads": 20,
-    "email": 40,
-    "whatsapp": 15
+    "email": 20,
+    "whatsapp": 15,
+    "handsend": 30
+  },
+  "dailyTargets": {
+    "email": 20,
+    "linkedin": 20,
+    "handsend": 30,
+    "mapsEmailLeads": 20,
+    "mapsHandsendLeads": 15
+  },
+  "portfolioLinks": {
+    "home": "https://abu-portfolio-ten.vercel.app/",
+    "editing": "https://abu-portfolio-ten.vercel.app/work/video-editing.html",
+    "ai-ads": "https://abu-portfolio-ten.vercel.app/work/ai-ads.html",
+    "websites": "https://abu-portfolio-ten.vercel.app/work/websites-apps.html",
+    "automation": "https://abu-portfolio-ten.vercel.app/work/automation.html"
   },
   "cadenceDays": [
     3,

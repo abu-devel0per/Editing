@@ -1,5 +1,11 @@
 # Message starters (personalise line 1; keep the structure)
 
+Every message ends with the two links, each on its own line (email: right under "Abu"):
+```
+https://abu-portfolio-ten.vercel.app/
+https://abu-portfolio-ten.vercel.app/work/<video-editing | ai-ads | websites-apps | automation>.html
+```
+
 **v1-compliment** — Hi {first}, {specific observation about their content/business}. I {service one-liner}. Would a free {sample} for {company} be useful?
 **v2-free-sample** — Hi {first}, I made a quick {15s re-edit / ad concept / homepage idea} based on {their thing}. Want me to send it over?
 **v3-loom-audit** — Hi {first}, I recorded a 60-sec walkthrough of 3 quick wins for {company}'s {site/ads/DMs}. Okay to share?

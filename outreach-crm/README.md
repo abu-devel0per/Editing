@@ -3,17 +3,19 @@
 Five Claude Code agents find leads and contact them for Abu's four services (video editing, AI ads, websites & web apps, AI agents & automation). They all write to **one CRM**. The CRM makes sure the same business is never contacted twice or on two platforms at the same time.
 
 ```
- Maps Leads ─┐                       ┌─ Maps Outreach  (email · Instagram · WhatsApp)
- LinkedIn ───┼─ find → CRM MANAGER ──┼─ LinkedIn Outreach
- Insta/Threads┘   dedup · pick channel└─ Instagram & Threads Outreach
-                  one owner per lead         │ replies
-                                             └→ Needs you (Abu) → back to the agent
+ Google Maps Leads ── email, WhatsApp, Instagram ─┐
+ LinkedIn (finds + drafts) ───────────────────────┼─→ CRM MANAGER ──┬─ Gmail agent: sends 20 emails a day
+ Instagram & Threads (finds + drafts) ────────────┘   one lead,      ├─ LinkedIn: 20 drafts a day, Abu sends
+                                                      one platform   └─ Instagram/Threads/WhatsApp: 30 drafts a day, Abu sends
+                                                         │ replies → Needs you (Abu) → back to the agent
 ```
 
 ## Live CRM
 **https://abu-outreach-crm.vercel.app** (password-protected). It's hosted on Vercel with data in the Supabase project `outreach-crm`.
 - **Team chat:** a WhatsApp-style group with you and the 5 agents. "Everyone" gets a reply from all of them; a private thread gets a reply from that agent. The CRM Manager can update leads straight from chat ("mark Saffron Table won, $900"). Agents read your messages at the start of every shift and post alerts when they need you.
-- **Always-on:** the cloud shifts (CRM Manager every 4h, email outreach every 2h, Maps leads daily) run as Claude scheduled tasks. LinkedIn, Instagram and Threads run on your computer. See **ACCOUNT-ACCESS.md**.
+- **Always-on:** all five agents run as Claude scheduled tasks in the cloud: CRM Manager every 3h, Gmail Outreach every 2h, LinkedIn and Instagram/Threads/WhatsApp 5 times a day, Google Maps Leads once a day. See **ACCOUNT-ACCESS.md**.
+- **Daily target: 70 outreach.** 20 Gmail (sent automatically), 20 LinkedIn and 30 Instagram/Threads/WhatsApp in any mix (drafted for Abu to send). `node crm.mjs plan` shows the day's progress, the leads carried over and how many new leads Google Maps Leads should collect.
+- **Two links in every message:** https://abu-portfolio-ten.vercel.app/ and the work page that fits the lead. The CRM adds whichever is missing when a draft is saved.
 - Agents use the live CRM by setting `CRM_URL` and `CRM_AGENT_TOKEN`.
 
 ## Run it locally
@@ -40,11 +42,11 @@ Requires Node 20 or newer. There are no packages to install. The data is stored 
 
 | Agent | Model | Job |
 |---|---|---|
-| `crm-manager` | Sonnet | Merges duplicates, decides each lead's platform, rotates leads that never replied, applies your updates, writes briefs. Never messages anyone. |
-| `linkedin-outreach` | Sonnet | Finds decision-makers, sends connection requests and messages, follows up, handles first replies |
-| `maps-leads` | Haiku | Mines Google Maps by region and category and enriches each lead with email, WhatsApp, Instagram and website. Finds leads only. |
-| `maps-outreach` | Sonnet | Contacts Maps leads by Gmail, Instagram DM or WhatsApp, follows up and handles replies |
-| `social-outreach` | Sonnet | Finds creators and brands on Instagram and Threads, DMs them, follows up and handles replies |
+| `crm-manager` | Sonnet | Keeps the day at 70 outreach (20 Gmail, 20 LinkedIn, 30 Instagram/Threads/WhatsApp), gives each lead one platform, blocks second first-contacts, merges duplicates, rotates leads with no reply after 21 days, carries unused leads over and tells Google Maps Leads how many to collect, applies your updates, writes briefs. Never messages anyone. |
+| `maps-leads` | Haiku | Google Maps Leads: mines Google Maps by region and category for each lead's email, WhatsApp and Instagram. Collects only what today's plan still needs. Finds leads only. |
+| `maps-outreach` | Sonnet | Gmail Outreach: emails the Maps leads that have an email (20 a day, follow-ups included) through Zapier Gmail and answers email replies |
+| `linkedin-outreach` | Sonnet | Finds people on LinkedIn to message and recent posts asking for Abu's services, and drafts connection notes, comments and messages for Abu to send |
+| `social-outreach` | Sonnet | Instagram, Threads & WhatsApp: drafts messages for Maps leads with no email (WhatsApp/Instagram) and for clients it finds on Instagram and Threads; Abu sends them |
 
 All agents share `playbook/services.md` (what you sell, who buys it, buying signals, proof), `playbook/rules.md` (the protocol) and `playbook/messages.md` (message variants).
 

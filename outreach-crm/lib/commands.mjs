@@ -40,12 +40,13 @@ const H = {
   stage  <id> <stage> [--value 500] [--note "..."]     stages: ${C.STAGES.join(',')}
   note   <id> "<text>"   assign <id> <channel>   dnc <id> ["reason"]
   sweep                              close finished sequences, rotate cooled-down leads
+  plan [--json]                      today's 70 outreach: targets, sent, waiting, leads carried over, how many leads Google Maps Leads should collect
   health [--fix]                     agents running? backlog, sending and integrity problems (--fix repairs the safe ones)
   analytics [--days 30]              funnel, reply rates by channel/service/region/message style, recommendations
   dedupe [--merge]                   full duplicate scan
   stats  [--days 30]   caps   report "<title>" --file report.md
   find   "<text>"                    search leads   list [--stage x] [--owner a] [--limit n]
-  chat <agent>  (new instructions from Abu)   pinned <agent>   say <agent> "<text>" [--to abu|all|<agent>] [--lead <id>] [--alert]
+  chat <agent>  (new instructions from Abu, and from the CRM Manager)   pinned <agent>   say <agent> "<text>" [--to abu|all|<agent>] [--lead <id>] [--alert]
   export > leads.csv   seed   reset --yes`),
 
   check: async () => { const db = await S.load(); const m = C.findMatch(db, { ids: idsFromFlags(), company: f.company, city: f.city });
@@ -105,14 +106,20 @@ const H = {
     out(`LAST ${a.days} DAYS\nfunnel: ${a.funnel.map(([k, v]) => k + ' ' + v).join(' → ')}\nmedian time to reply: ${a.medianHoursToReply ?? '-'}h · replies came after: ${Object.entries(a.replyAfter).map(([k, v]) => k + ' ' + v).join(', ') || '-'}\nopen pipeline $${a.pipeline.open} · won $${a.pipeline.won}\n`
       + `\nBY CHANNEL\n${tbl(a.byChannel)}\nBY SERVICE\n${tbl(a.byService)}\nBY REGION\n${tbl(a.byRegion)}\nBY MESSAGE STYLE\n${tbl(a.byVariant)}\nBY FINDER\n${tbl(a.bySource)}`
       + `\n\nLAST 7 DAYS found/sent/replies: ${a.daily.slice(-7).map((d) => d.day.slice(5) + ' ' + d.found + '/' + d.sent + '/' + d.replies).join(' · ')}\n\nRECOMMENDATIONS\n${a.recommendations.map((r) => '- ' + r).join('\n') || '- none yet'}`); },
-  caps: async () => { const db = await S.load(); const u = C.usage(db); out(C.CHANNELS.map((c) => `${c} ${u[c]}/${C.CONFIG.dailyCaps[c]}`).join(' | ')); },
+  caps: async () => { const db = await S.load(); const u = C.usage(db); out(C.CHANNELS.map((c) => `${c} ${u[c]}/${C.CONFIG.dailyCaps[c]}`).join(' | ') + ` | instagram+threads+whatsapp ${C.handsendUsed(u)}/${C.CONFIG.dailyCaps.handsend}`); },
+  plan: async () => { const p = C.plan(await S.load()); if (f.json) return out(p); const t = p.targets;
+    out(`Daily plan ${p.day} (UTC day). Target: ${t.email} email + ${t.linkedin} LinkedIn + ${t.handsend} Instagram/Threads/WhatsApp = ${t.email + t.linkedin + t.handsend} outreach`);
+    out(`Sent today: email ${p.sent.email}/${t.email} · LinkedIn ${p.sent.linkedin}/${t.linkedin} · Instagram/Threads/WhatsApp ${p.sent.handsend}/${t.handsend} (Instagram ${p.sent.instagram}, Threads ${p.sent.threads}, WhatsApp ${p.sent.whatsapp})`);
+    out(`Waiting to be sent: ${p.waiting.email} approved emails · ${p.waiting.linkedin} LinkedIn drafts · ${p.waiting.handsend} Instagram/Threads/WhatsApp drafts`);
+    out(`Leads ready, not contacted yet (carried over): email ${p.ready.email} · WhatsApp/Instagram from Maps ${p.ready.mapsHandsend} · Instagram/Threads found on the apps ${p.ready.socialHandsend} · LinkedIn ${p.ready.linkedin}`);
+    out(`Google Maps Leads should collect today: ${p.collect.email} leads with an email, ${p.collect.handsend} leads with WhatsApp or Instagram but no email`); },
   report: async () => { const r = await S.tx((db) => C.addReport(db, pos[0], f.file ? fs.readFileSync(f.file, 'utf8') : pos[1])); out('SAVED ' + r.id); },
   find: async () => { const q = pos.join(' ').toLowerCase(); const r = (await S.load()).leads.filter((l) => JSON.stringify([l.name, l.company, l.ids, l.city]).toLowerCase().includes(q)); out(r.length ? lim(r).map(line).join('\n') : 'no match'); },
   list: async () => { const r = (await S.load()).leads.filter((l) => !l.mergedInto && (!f.stage || l.stage === f.stage) && (!f.owner || l.owner === f.owner) && (!f.flag || l.needsAbu)); out(lim(r).map(line).join('\n') || 'empty'); },
   export: async () => { const L = (await S.load()).leads; const cols = ['id', 'name', 'company', 'type', 'city', 'country', 'stage', 'channel', 'owner', 'value'];
     out(cols.concat('email', 'phone', 'instagram', 'linkedin', 'website').join(','));
     L.forEach((l) => out([...cols.map((c) => l[c]), l.ids.email, l.ids.phone, l.ids.instagram, l.ids.linkedin, l.ids.website].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))); },
-  chat: async () => { const m = await S.tx((db) => C.unread(db, pos[0])); out(m.length ? m.map((x) => `${x.id} ${x.at.slice(0, 16)} Abu→${x.to}: ${x.text}`).join('\n') : 'no new messages from Abu'); },
+  chat: async () => { const m = await S.tx((db) => C.unread(db, pos[0])); out(m.length ? m.map((x) => `${x.id} ${x.at.slice(0, 16)} ${x.from === 'abu' ? 'Abu' : C.AGENTS[x.from]?.label || x.from}→${x.to}: ${x.text}`).join('\n') : 'no new messages from Abu or the CRM Manager'); },
   pinned: async () => { const db = await S.load(); const m = (db.chat || []).filter((x) => x.from === 'abu' && (x.to === 'all' || x.to === pos[0])).slice(-Number(f.limit || 12)); out(m.length ? m.map((x) => `${x.at.slice(0, 10)} ${x.text}`).join('\n') : 'none'); },
   say: async () => { const m = await S.tx((db) => C.say(db, pos[0], f.to || 'abu', pos[1], { kind: f.alert ? 'alert' : 'msg', leadId: f.lead || null })); out('POSTED ' + m.id); },
   seed: async () => { const { buildDemo } = await import('./seed.mjs'); await S.reset(); await S.tx((db) => buildDemo(db)); out('Seeded demo data (' + S.backend + ')'); },

@@ -1,13 +1,13 @@
 // CRM Manager's eyes: agent health, CRM integrity (with safe auto-fixes) and analytics.
 // Used by the CLI (crm health / crm analytics) and the dashboard (/api/db → health, analytics).
-import { CONFIG, AGENTS, CHANNELS, usage } from './core.mjs';
+import { CONFIG, AGENTS, CHANNELS, HANDSEND, usage, handsendUsed, ownerFor } from './core.mjs';
 
 const H = 3600e3, DAY = 24 * H;
 const now = () => new Date().toISOString();
 // How often each agent is meant to run (hours). An agent is "late" after 2× this without a run summary.
 // Hours between scheduled runs. LinkedIn and Instagram & Threads run 5 times in Abu's day (8:00–20:00 IST), so up to a 12h night gap: counted as 7h, late after 14h.
 export const CADENCE = { 'crm-manager': 3, 'maps-leads': 24, 'maps-outreach': 2, 'social-outreach': 7, 'linkedin-outreach': 7 };
-const ownerOf = (ch, l) => ch === 'linkedin' ? 'linkedin-outreach' : ch === 'email' || ch === 'whatsapp' ? 'maps-outreach' : l.source === 'maps-leads' ? 'maps-outreach' : 'social-outreach';
+const ownerOf = (ch) => ownerFor(ch);
 const ago = (iso) => { if (!iso) return 'never'; const m = Math.round((Date.now() - Date.parse(iso)) / 60e3); return m < 60 ? `${m}m ago` : m < 2880 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
@@ -46,13 +46,14 @@ export function health(db, { fix = false } = {}) {
 
   // Sending health
   const stuckEmail = db.drafts.filter((d) => d.channel === 'email' && d.status === 'approved' && t - Date.parse(d.at) > 2 * DAY);
-  if (stuckEmail.length) issue('error', 'sending', `${stuckEmail.length} approved email${stuckEmail.length > 1 ? 's are' : ' is'} unsent after 2 days. Maps Outreach may be off, or Gmail may be disconnected.`, stuckEmail.map((d) => d.leadId));
+  if (stuckEmail.length) issue('error', 'sending', `${stuckEmail.length} approved email${stuckEmail.length > 1 ? 's are' : ' is'} unsent after 2 days. Gmail Outreach may be off, Zapier Gmail may be disconnected, or today's 20-email cap was reached.`, stuckEmail.map((d) => d.leadId));
   const failed = db.drafts.filter((d) => d.status === 'failed' && t - Date.parse(d.decidedAt || d.at) < 7 * DAY);
   if (failed.length) issue('warn', 'sending', `${failed.length} message${failed.length > 1 ? 's' : ''} failed to send this week.`, failed.map((d) => d.leadId));
   const bounces = db.events.filter((e) => e.kind === 'bounce' && t - Date.parse(e.at) < 7 * DAY).length, emails7 = db.touches.filter((x) => x.channel === 'email' && x.dir === 'out' && x.kind === 'first' && t - Date.parse(x.at) < 7 * DAY).length;
   if (emails7 >= 10 && bounces / emails7 > 0.08) issue('error', 'sending', `Email bounce rate is ${pct(bounces, emails7)}% this week (keep it under 5%). Slow down and check the Maps email finder.`);
   const u = usage(db);
   for (const c of CHANNELS) if (u[c] >= CONFIG.dailyCaps[c]) issue('info', 'sending', `${c} reached today's cap (${CONFIG.dailyCaps[c]}).`);
+  if (CONFIG.dailyCaps.handsend && handsendUsed(u) >= CONFIG.dailyCaps.handsend) issue('info', 'sending', `Instagram + Threads + WhatsApp reached today's ${CONFIG.dailyCaps.handsend}.`);
 
   // Integrity, with safe automatic fixes
   const dead = db.drafts.filter((d) => ['pending', 'approved'].includes(d.status) && (() => { const l = db.leads.find((x) => x.id === d.leadId); return !l || l.dnc || l.mergedInto || ['won', 'lost'].includes(l.stage); })());
@@ -63,7 +64,8 @@ export function health(db, { fix = false } = {}) {
   if (dupDrafts.length) { if (fix) { dupDrafts.forEach((d) => { d.status = 'rejected'; d.decidedAt = now(); d.error = 'older duplicate draft'; }); fixed.push(`withdrew ${dupDrafts.length} older duplicate draft(s)`); }
     else { const ids = [...new Set(dupDrafts.map((d) => d.leadId))]; issue('warn', 'integrity', `${ids.length} lead(s) have two drafts queued at once (would double-message).`, ids); } }
   const wrongOwner = L.filter((l) => l.channel && l.owner !== ownerOf(l.channel, l));
-  if (wrongOwner.length) { if (fix) { wrongOwner.forEach((l) => { l.owner = ownerOf(l.channel, l); }); fixed.push(`fixed the owner of ${wrongOwner.length} lead(s)`); }
+  if (wrongOwner.length) { if (fix) { wrongOwner.forEach((l) => { l.owner = ownerOf(l.channel, l);
+      db.drafts.forEach((d) => { if (d.leadId === l.id && ['pending', 'approved'].includes(d.status)) d.agent = l.owner; }); }); fixed.push(`fixed the owner of ${wrongOwner.length} lead(s)`); }
     else issue('error', 'integrity', `${wrongOwner.length} lead(s) are owned by an agent that doesn't work their channel.`, wrongOwner.map((l) => l.id)); }
   const unreachable = L.filter((l) => !l.channel && l.stage === 'new' && !l.dnc);
   if (unreachable.length) issue('info', 'integrity', `${unreachable.length} lead(s) have no way to contact them. Add an email, handle or phone, or let them go.`, unreachable.map((l) => l.id));
@@ -71,6 +73,8 @@ export function health(db, { fix = false } = {}) {
     && !db.drafts.some((d) => d.leadId === l.id && ['pending', 'approved'].includes(d.status)));
   if (stuck.length) { if (fix) { stuck.forEach((l) => { l.sequenceEndsAt = new Date(t + 4 * DAY).toISOString(); }); fixed.push(`closed the sequence of ${stuck.length} stuck lead(s) in 4 days`); }
     else issue('warn', 'integrity', `${stuck.length} contacted lead(s) have no next step scheduled.`, stuck.map((l) => l.id)); }
+  const twoAtOnce = L.filter((l) => new Set(db.drafts.filter((d) => d.leadId === l.id && ['pending', 'approved'].includes(d.status)).map((d) => HANDSEND.includes(d.channel) && d.channel !== 'whatsapp' ? 'meta' : d.channel)).size > 1);
+  if (twoAtOnce.length) issue('error', 'integrity', `${twoAtOnce.length} lead(s) have messages queued on two platforms at once.`, twoAtOnce.map((l) => l.id));
   const overChan = L.filter((l) => (l.channelsTried || []).length > CONFIG.maxChannelsPerLead);
   if (overChan.length) issue('error', 'integrity', `${overChan.length} lead(s) were contacted on more than ${CONFIG.maxChannelsPerLead} platforms.`, overChan.map((l) => l.id));
   const noReplyAfterIn = L.filter((l) => { if (!['replied', 'contacted'].includes(l.stage)) return false; const last = db.touches.filter((x) => x.leadId === l.id).at(-1); return last?.dir === 'in' && !l.needsAbu && !l.dnc && t - Date.parse(last.at) > 12 * H
