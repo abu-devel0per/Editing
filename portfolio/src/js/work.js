@@ -41,7 +41,7 @@ grid.innerHTML = page.projects.map((p, i) => {
   const icon = p.video ? play : p.shots ? viewIc : openIc;
   const hint = p.placeholder ? `<span class="up">${p.video ? 'Your video goes here' : 'Your project goes here'}</span>` : '';
   const inner = `<div class="th">${media}<span class="fmt">${p.format}</span>${p.concept || p.badge ? `<span class="concept">${p.badge || 'Concept'}</span>` : ''}<span class="pl">${icon}</span>${hint}</div><h3>${p.title}${p.link ? '<span class="ext" aria-hidden="true">↗</span>' : ''}</h3><p>${p.client}</p>${p.desc ? `<p class="desc">${p.desc}</p>` : ''}`;
-  const action = (typeof p.video === 'string') ? `<button type="button" class="open" data-video="${p.video}" aria-label="Play ${p.title}">${inner}</button>`
+  const action = (typeof p.video === 'string') ? `<button type="button" class="open" data-video="${p.video}"${p.size === 'tall' ? ' data-tall' : ''} aria-label="Play ${p.title}">${inner}</button>`
     : p.shots ? `<button type="button" class="open" data-shots="${i}" aria-label="View ${p.title}">${inner}</button>`
     : p.link ? `<a class="open" href="${p.link}" target="_blank" rel="noopener" aria-label="Open ${p.title}">${inner}</a>` : `<div>${inner}</div>`;
   return `<article class="proj ${p.size || 'square'}" data-type="${p.type}">${action}</article>`;
@@ -75,13 +75,13 @@ function showShot(n) {
   cap.innerHTML = `<span>${it.alt}</span><b class="mono">${String(si + 1).padStart(2, '0')} / ${String(shots.length).padStart(2, '0')}</b>`;
   if (!reduced) gsap.fromTo(box.firstElementChild, { opacity: 0 }, { opacity: 1, duration: .35 });
 }
-function close() { modal.classList.remove('open', 'gallery'); box.innerHTML = ''; cap.innerHTML = ''; shots = []; lastFocus?.focus(); }
+function close() { modal.classList.remove('open', 'gallery', 'tall'); box.innerHTML = ''; cap.innerHTML = ''; shots = []; lastFocus?.focus(); }
 // the open player or gallery is one history step: Back (or a back swipe) closes it
 const step = layer(close);
 grid.addEventListener('click', e => {
   const b = e.target.closest('[data-video],[data-shots]'); if (!b) return;
   lastFocus = b;
-  if (b.dataset.video) box.innerHTML = embed(b.dataset.video);
+  if (b.dataset.video) { box.innerHTML = embed(b.dataset.video); modal.classList.toggle('tall', 'tall' in b.dataset); }
   else {
     const p = page.projects[b.dataset.shots];
     shots = p.shots; modal.classList.add('gallery'); showShot(0);

@@ -23,7 +23,9 @@ export const PAGES = {
     intro: 'Reels, Shorts, YouTube, podcasts and ads, cut for pace, sound and story.',
     filters: ['Reels & Shorts', 'YouTube', 'Ads', 'Podcasts', 'Motion'],
     projects: [
-      { placeholder: true, title: '[Project title]', client: '[Client] · Instagram Reel', type: 'Reels & Shorts', format: '9:16 · REEL', size: 'tall', video: true },
+      { title: 'Let it hurt', client: 'Talking-head reel · animated captions', type: 'Reels & Shorts', format: '9:16 · REEL', size: 'tall',
+        thumb: '/work/edit/heartbreak-reel.webp?v=1', video: '/work/edit/heartbreak-reel.mp4?v=1',
+        desc: 'A reel on getting over a breakup, with captions built as phone UI: a search bar, a toggle and a healing progress bar.' },
       { placeholder: true, title: '[Project title]', client: '[Client] · YouTube Short', type: 'Reels & Shorts', format: '9:16 · SHORT', size: 'tall', video: true },
       { placeholder: true, title: '[Project title]', client: '[Client] · YouTube video', type: 'YouTube', format: '16:9 · YOUTUBE', size: 'wide', video: true },
       { placeholder: true, title: '[Project title]', client: '[Client] · Launch ad', type: 'Ads', format: '16:9 · AD', size: 'wide', video: true },
