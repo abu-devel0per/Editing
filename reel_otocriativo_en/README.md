@@ -4,20 +4,31 @@ A 27.7 s vertical reel (1080×1920, 30 fps) that rebuilds the Portuguese OtoCria
 
 ## Open it in Alight Motion
 
-Two packages, same reel:
+`alight/AbuReel.zip` holds one folder, `AbuReel`, with:
 
-| File | Layers |
+| File | What it is |
 |---|---|
-| `alight/Reel_English_Abu.amproj` | 22 video layers (one per scene) + voiceover + music/SFX bed |
-| `alight/Reel_English_Abu_one_layer.amproj` | the whole reel as 1 video layer + voiceover + music/SFX bed |
+| `Reel_English_Abu.xml` | the Alight scene: 115 native text layers + 1 elements video layer + 2 audio layers |
+| `abu_reel_elements.mp4` | every moving element of the reel (cards, coins, icons, backgrounds, ground changes), with the text left out |
+| `abu_reel_voiceover.mp3` | English voiceover |
+| `abu_reel_music_sfx.mp3` | original music + sound effects |
 
-1. Copy the `.amproj` to your phone and tap it, or in Alight Motion use **Import** from the Projects list.
-2. If a layer says *"The original media file used for this layer is missing"*, relink it: save the files from
-   `alight/media_for_relink/` to the phone's gallery, select the layer, then **Color & Fill → Media** and pick the file with
-   the same name. In the one-layer package that is one video (`reel_english_video.mp4`) plus, if asked, the two `.mp3` files.
+Every word on screen is a real Alight text layer (Poppins, from Alight's own font list): you can retype it, recolour it or
+move it. Each one has its own keyframes for position, scale, rotation, opacity and colour, plus a Gaussian Blur effect
+where the word blurs in or out. They were sampled frame by frame from the animation, so the timing matches the video.
+The text sits on top of the elements video. Five faint echo copies ("Creatives" ×3 behind the play card and the last
+"Professional" behind the speech bubble) pass behind an element, so they stay part of the elements video.
 
-`alight/*.xml` is the scene XML on its own, without media.
-Rebuild after changing the animation: `node tools/render.cjs video && python3 tools/make_timeline.py && python3 tools/make_alight.py && python3 tools/make_alight.py --single`.
+1. On the phone, extract `AbuReel.zip` into **Internal storage → Download**, so the files sit in
+   `Download/AbuReel/` (full path `/storage/emulated/0/Download/AbuReel/`). Keep the file names unchanged.
+2. In Alight Motion, import `Download/AbuReel/Reel_English_Abu.xml`.
+3. The XML points its media at `file:///storage/emulated/0/Download/AbuReel/<file>`. If Alight still marks the video or
+   an audio layer as missing, relink it once: select the layer, then **Color & Fill → Media** (for audio, the layer's
+   media/replace option), and pick the file with the same name from `Download/AbuReel`. There are only 3 media files.
+
+`alight/Reel_English_Abu.xml` is a copy of the same XML.
+Rebuild after changing the animation:
+`node tools/render.cjs video && node tools/export_alight.cjs && python3 tools/make_alight_xml.py && python3 tools/make_timeline.py`.
 
 ## Open it in a desktop editor
 
@@ -94,4 +105,4 @@ The voiceover comes from `tools_vo.py` (needs the Kokoro TTS model files; it als
 - Brand: the original creator's name and eyes logo are replaced with the wordmark "Abu" and a neutral two-eye mark. Change `brand` in `src/config.js`.
 - Price: kept as R$180,00 to match the original. Set `currency`, `price` and `cents` in `src/config.js` for another market. The voiceover says "starting at just 180" with no currency word.
 - Voiceover line 3 is reworded from the earlier kit ("…ads with editing that's professional, dynamic, and top quality") so the spoken order matches the order the cards appear.
-- Fonts: Urbanist (close to the original's geometric sans) and Noto Color Emoji, both bundled in `src/fonts/` under the SIL Open Font License.
+- Fonts: Poppins (close to the original's geometric sans, and one of Alight Motion's built-in fonts, so the text layers match) and Noto Color Emoji, both bundled in `src/fonts/` under the SIL Open Font License.

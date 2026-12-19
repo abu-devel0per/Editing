@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <title>Reel: English recreation in the OtoCriativo style</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/poppins.css">
 <script src="config.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
-  body { font-family: 'Urbanist', sans-serif; -webkit-font-smoothing: antialiased; }
+  body { font-family: 'Poppins', sans-serif; -webkit-font-smoothing: antialiased; }
   .emoji { font-family: 'Noto Color Emoji', sans-serif; font-weight: 400; }
   #stage { position: absolute; inset: 0; background: #fff; overflow: hidden; }
   .sc { position: absolute; inset: 0; display: none; overflow: hidden; }
@@ -172,7 +173,7 @@
     <div id="pro_l2" class="abs" style="left:0;right:0;top:960px;text-align:center;font-size:96px;font-weight:800;color:#a7a7ab;letter-spacing:-2px">Professional</div>
     <div id="pro_l3" class="abs" style="left:0;right:0;top:1050px;text-align:center;font-size:84px;font-weight:800;color:#dcdcdf;letter-spacing:-2px">Professional</div>
     <div id="pro_bub" class="abs" style="left:50%;top:1170px;margin-left:-160px;width:320px;height:96px;border-radius:22px;background:#1b1b1d;color:#fff;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 40px rgba(0,0,0,.18)">
-      Professional
+      <span>Professional</span>
       <div class="abs" style="left:136px;bottom:-22px;width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-top:26px solid #1b1b1d"></div>
     </div>
   </div></section>
@@ -726,7 +727,7 @@ window.render = function (t) {
   FLASH.forEach(([a, b, c]) => { if (t >= a && t < b) { fl.style.background = c; fl.style.opacity = Math.sin(P(t, a, b) * Math.PI); } });
 };
 
-document.fonts.ready.then(() => Promise.all([document.fonts.load('700 40px Urbanist'), document.fonts.load('600 40px Urbanist'), document.fonts.load('800 40px Urbanist'), document.fonts.load('40px "Noto Color Emoji"', '💸🔊✨🤩✅🔒🔑👀')]))
+document.fonts.ready.then(() => Promise.all([document.fonts.load('700 40px Poppins'), document.fonts.load('600 40px Poppins'), document.fonts.load('800 40px Poppins'), document.fonts.load('500 40px Poppins'), document.fonts.load('40px "Noto Color Emoji"', '💸🔊✨🤩✅🔒🔑👀')]))
   .then(() => { build(); render(0); window.READY = true; });
 </script>
 </body>
