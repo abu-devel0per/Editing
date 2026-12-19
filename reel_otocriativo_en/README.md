@@ -4,19 +4,20 @@ A 27.7 s vertical reel (1080×1920, 30 fps) that rebuilds the Portuguese OtoCria
 
 ## Open it in Alight Motion
 
-1. Copy `alight/Reel_English_Abu.amproj` to your phone (Drive, USB, WhatsApp to yourself, anything).
-2. Tap the file and choose **Alight Motion**, or in Alight Motion open the Projects list and use **Import** to pick it.
-3. The project opens at 1080×1920, 30 fps, 27.7 s, with everything inside the package: no relinking.
+Two packages, same reel:
 
-What's in the project:
-
-| Layers | Content |
+| File | Layers |
 |---|---|
-| 22 video layers | One per scene, back to back, each carrying its English text, animation and transition out |
-| Audio | `English voiceover` and `Music + SFX bed` (the original's music and effects with the Portuguese voice removed) |
+| `alight/Reel_English_Abu.amproj` | 22 video layers (one per scene) + voiceover + music/SFX bed |
+| `alight/Reel_English_Abu_one_layer.amproj` | the whole reel as 1 video layer + voiceover + music/SFX bed |
 
-`alight/Reel_English_Abu.xml` is the same scene XML on its own. It has no media inside, so import the `.amproj`, not the XML.
-To rebuild the package after changing the animation: `node tools/render.cjs video && python3 tools/make_timeline.py && python3 tools/make_alight.py`.
+1. Copy the `.amproj` to your phone and tap it, or in Alight Motion use **Import** from the Projects list.
+2. If a layer says *"The original media file used for this layer is missing"*, relink it: save the files from
+   `alight/media_for_relink/` to the phone's gallery, select the layer, then **Color & Fill → Media** and pick the file with
+   the same name. In the one-layer package that is one video (`reel_english_video.mp4`) plus, if asked, the two `.mp3` files.
+
+`alight/*.xml` is the scene XML on its own, without media.
+Rebuild after changing the animation: `node tools/render.cjs video && python3 tools/make_timeline.py && python3 tools/make_alight.py && python3 tools/make_alight.py --single`.
 
 ## Open it in a desktop editor
 

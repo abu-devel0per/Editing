@@ -21,8 +21,8 @@ FPS, TOTAL, W, H = 30, 832, 1080, 1920
 TITLE = "Reel English (Abu)"
 OUT = os.path.join(ROOT, "alight")
 STAGE = os.path.join(OUT, "_package")
-# A real Alight Motion release string and its build number; newer app versions open projects written by older ones.
-AM, AMVER, FFVER = "com.alightcreative.motion/4.2.0", "594", "105"
+# Header copied from a real Alight Motion 5 project export (release string, build number, file-format version).
+AM, AMVER, FFVER = "com.alightcreative.motion/5.0.161.106019", "106019", "106"
 
 def ms(frame): return (frame * 1000) // FPS           # floor, so every frame time falls inside exactly one layer
 def sha1(path):
@@ -34,7 +34,12 @@ def duration_us(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", path], capture_output=True, text=True).stdout
     return round(float(json.loads(out)["format"]["duration"]) * 1_000_000)
 
+import sys
+SINGLE = "--single" in sys.argv
+BASENAME = "Reel_English_Abu_one_layer" if SINGLE else "Reel_English_Abu"
 scenes = json.load(open(os.path.join(ROOT, "timeline/scenes.json")))
+if SINGLE:  # the whole reel as one video layer: if Alight asks for the media, there is only one file to relink
+    scenes = [dict(f0=0, f1=TOTAL, rel="out/reel_silent.mp4", text="Reel (English, all scenes)")]
 os.makedirs(STAGE, exist_ok=True)
 for f in os.listdir(STAGE): os.remove(os.path.join(STAGE, f))
 
@@ -62,11 +67,11 @@ def add_media(path, name, mime, video):
 # ---- video: one full-frame layer per scene clip, back to back ----
 starts = [ms(s["f0"]) for s in scenes] + [ms(TOTAL)]
 for i, s in enumerate(scenes):
-    name = add_media(os.path.join(ROOT, s["rel"]), os.path.basename(s["rel"]), "video/mp4", True)
+    name = add_media(os.path.join(ROOT, s["rel"]), "reel_english_video.mp4" if SINGLE else os.path.basename(s["rel"]), "video/mp4", True)
     st, en = starts[i], starts[i + 1] - 1 if i + 1 < len(scenes) else ms(TOTAL)
     layers.append(
         f'  <shape id="{next_id}" label={quoteattr(f"{i + 1:02d} " + s["text"][:60])} startTime="{st}" endTime="{en}" '
-        f'fillType="media" fillVideo="amproj:{escape(name)}" inTime="0" outTime="{en - st}" s=".rect">\n'
+        f'fillType="media" fillVideo="amproj:{escape(name)}" outTime="{en - st}" s=".rect">\n'
         f'    <transform>\n      <location value="{W / 2:.6f},{H / 2:.6f},0.000000" />\n    </transform>\n'
         f'    <property name="size" type="vec2" value="{W / 2:.6f},{H / 2:.6f}" />\n  </shape>')
     next_id += 1
@@ -76,7 +81,7 @@ for src, name, label in [("media/audio/vo_english.wav", "vo_english.mp3", "Engli
                          ("media/audio/music_sfx_bed.wav", "music_sfx_bed.mp3", "Music + SFX bed")]:
     add_media(os.path.join(ROOT, src), name, "audio/mpeg", False)
     dur = min(duration_us(os.path.join(STAGE, name)) // 1000, ms(TOTAL))
-    layers.append(f'  <audio id="{next_id}" label="{label}" startTime="0" endTime="{dur}" src="amproj:{name}" inTime="0" outTime="{dur}" />')
+    layers.append(f'  <audio id="{next_id}" label="{label}" startTime="0" endTime="{dur}" src="amproj:{name}" outTime="{dur}" />')
     next_id += 1
 
 xml = ("<?xml version='1.0' encoding='UTF-8' ?>\n"
@@ -86,12 +91,16 @@ xml = ("<?xml version='1.0' encoding='UTF-8' ?>\n"
        + "\n".join(media) + "\n" + "\n".join(layers) + "\n</scene>\n")
 
 xml_name = f"{uuid.uuid4()}.xml"
-open(os.path.join(OUT, "Reel_English_Abu.xml"), "w", encoding="utf-8").write(xml)
-pkg = os.path.join(OUT, "Reel_English_Abu.amproj")
+open(os.path.join(OUT, BASENAME + ".xml"), "w", encoding="utf-8").write(xml)
+pkg = os.path.join(OUT, BASENAME + ".amproj")
+media_dir = os.path.join(OUT, "media_for_relink")   # the same files, loose, to save to the phone's gallery if Alight asks to relink
+os.makedirs(media_dir, exist_ok=True)
+for name, _ in files:
+    import shutil; shutil.copy(os.path.join(STAGE, name), os.path.join(media_dir, name))
 with zipfile.ZipFile(pkg, "w") as z:
     z.writestr(zipfile.ZipInfo(xml_name, time.localtime()[:6]), xml.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
     z.writestr("manifest.txt", "".join(f"{sig}:{name}\n" for name, sig in files), compress_type=zipfile.ZIP_DEFLATED)
     for name, _ in files: z.write(os.path.join(STAGE, name), name, compress_type=zipfile.ZIP_STORED)
 for f in os.listdir(STAGE): os.remove(os.path.join(STAGE, f))
 os.rmdir(STAGE)
-print(f"{len(scenes)} video layers, 2 audio layers -> {pkg} ({os.path.getsize(pkg) / 1e6:.1f} MB)")
+print(f"{len(scenes)} video layer(s), 2 audio layers -> {pkg} ({os.path.getsize(pkg) / 1e6:.1f} MB)")

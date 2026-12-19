@@ -1,161 +1,161 @@
 <?xml version='1.0' encoding='UTF-8' ?>
-<scene title="Reel English (Abu)" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ffffffff" totalTime="27733" fps="30" modifiedTime="1797698721164" amver="594" ffver="105" am="com.alightcreative.motion/4.2.0" amplatform="android" retime="freeze" retimeAdaptFPS="false">
-  <media uri="amproj:01_need_ad.mp4" filename="01_need_ad.mp4" title="01_need_ad.mp4" type="video/mp4" duration="666667" size="34326" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="48EDBC396CF6E4354575A837ED76F9744EFF32A7" />
-  <media uri="amproj:02_creatives_echo_payment_chain.mp4" filename="02_creatives_echo_payment_chain.mp4" title="02_creatives_echo_payment_chain.mp4" type="video/mp4" duration="1633333" size="272979" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="04618B6708EA2C9831C23F5764801AFC433A6315" />
-  <media uri="amproj:03_then_youre_in_the.mp4" filename="03_then_youre_in_the.mp4" title="03_then_youre_in_the.mp4" type="video/mp4" duration="500000" size="14246" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="0E476348C2F5130421843501BE8ADD239D0879D8" />
-  <media uri="amproj:04_right_place.mp4" filename="04_right_place.mp4" title="04_right_place.mp4" type="video/mp4" duration="1000000" size="49320" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="A6241A75E280CDAAC6A22B4F78807E0495F27E97" />
-  <media uri="amproj:05_creatives_starting_at_price.mp4" filename="05_creatives_starting_at_price.mp4" title="05_creatives_starting_at_price.mp4" type="video/mp4" duration="1933333" size="1194434" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="46184813628284B802573454D821EFCA11CCCBCB" />
-  <media uri="amproj:06_you_get_ads.mp4" filename="06_you_get_ads.mp4" title="06_you_get_ads.mp4" type="video/mp4" duration="900000" size="89375" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="5FB113CE03F97638BEB5D137D5709837E3309233" />
-  <media uri="amproj:07_with_editing.mp4" filename="07_with_editing.mp4" title="07_with_editing.mp4" type="video/mp4" duration="566667" size="31266" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="4DEBB1E18A8E0160532F079E18F87B0FA6FBF3F7" />
-  <media uri="amproj:08_cards_professional_dynamic_top_quality.mp4" filename="08_cards_professional_dynamic_top_quality.mp4" title="08_cards_professional_dynamic_top_quality.mp4" type="video/mp4" duration="2266667" size="340412" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="8BBFFC08E07B557A570AB72BDE4AFC16044C5CE8" />
-  <media uri="amproj:09_all_in_apple_style.mp4" filename="09_all_in_apple_style.mp4" title="09_all_in_apple_style.mp4" type="video/mp4" duration="1033333" size="42721" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="26FEA4F6775FEFE62CF09FC72F16F735AD42A22B" />
-  <media uri="amproj:10_exclusive_sound_effects.mp4" filename="10_exclusive_sound_effects.mp4" title="10_exclusive_sound_effects.mp4" type="video/mp4" duration="1300000" size="99959" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="13D891A9AB036B381F423C5905BFB0ABBDCDD3C0" />
-  <media uri="amproj:11_script_card.mp4" filename="11_script_card.mp4" title="11_script_card.mp4" type="video/mp4" duration="466667" size="172700" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="2A3B6345AD67E6BF577206F02789110D72FA1F9B" />
-  <media uri="amproj:12_and_voiceover_included.mp4" filename="12_and_voiceover_included.mp4" title="12_and_voiceover_included.mp4" type="video/mp4" duration="1000000" size="141092" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="B23717143DB725C5F69F2047EC32503F713DBE8B" />
-  <media uri="amproj:13_to_make_your_project_even_more.mp4" filename="13_to_make_your_project_even_more.mp4" title="13_to_make_your_project_even_more.mp4" type="video/mp4" duration="1366667" size="48070" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="0140E44281C7CBEA97792A9631787CA4E02D5602" />
-  <media uri="amproj:14_professional_echo_bubble.mp4" filename="14_professional_echo_bubble.mp4" title="14_professional_echo_bubble.mp4" type="video/mp4" duration="800000" size="147354" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="945867A4875A327DCDA80B249BDC31E5903A8A1B" />
-  <media uri="amproj:15_and_the_best_part.mp4" filename="15_and_the_best_part.mp4" title="15_and_the_best_part.mp4" type="video/mp4" duration="633333" size="27004" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="092862963CC806B8F5B86DF4D31E3AF3E87A867B" />
-  <media uri="amproj:16_imessage_finished_creative.mp4" filename="16_imessage_finished_creative.mp4" title="16_imessage_finished_creative.mp4" type="video/mp4" duration="2233333" size="293367" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="D73D20AC75BD8AAD7D453F6A3CD85944DD15177E" />
-  <media uri="amproj:17_affordable_price_quality_reliability.mp4" filename="17_affordable_price_quality_reliability.mp4" title="17_affordable_price_quality_reliability.mp4" type="video/mp4" duration="2100000" size="122045" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="42CB155BE2B05829E05F76CDA0A2CFC52318D7DC" />
-  <media uri="amproj:18_learn_more_button.mp4" filename="18_learn_more_button.mp4" title="18_learn_more_button.mp4" type="video/mp4" duration="766667" size="41318" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="371B2C9FCABE0E3840CF03A12DA1CBD4248908DD" />
-  <media uri="amproj:19_and_come_get_your_creative_made.mp4" filename="19_and_come_get_your_creative_made.mp4" title="19_and_come_get_your_creative_made.mp4" type="video/mp4" duration="1400000" size="77395" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="4A45B9B60DA91C8747D70EF5D56728D23145CE39" />
-  <media uri="amproj:20_ill_be_waiting_for_you_here.mp4" filename="20_ill_be_waiting_for_you_here.mp4" title="20_ill_be_waiting_for_you_here.mp4" type="video/mp4" duration="1066667" size="40090" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="4E4A9168842B5BE71048CA6FA886040752D9ADF5" />
-  <media uri="amproj:21_logo_mark.mp4" filename="21_logo_mark.mp4" title="21_logo_mark.mp4" type="video/mp4" duration="1966667" size="41658" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="F0C626890B000208A4AF6BF8A39714D411FE5654" />
-  <media uri="amproj:22_wordmark_end.mp4" filename="22_wordmark_end.mp4" title="22_wordmark_end.mp4" type="video/mp4" duration="2133333" size="24849" fps="30.00" orientation="0" infoUpdated="1797698721164" width="1080" height="1920" sig="4E374825CB9379F764C1E108A3243B93C72E0E95" />
-  <media uri="amproj:vo_english.mp3" filename="vo_english.mp3" title="vo_english.mp3" type="audio/mpeg" duration="28029388" size="897820" orientation="0" infoUpdated="1797698721164" sig="B367663D65D7209C6D6C6834E7EA14B62AD08864" />
-  <media uri="amproj:music_sfx_bed.mp3" filename="music_sfx_bed.mp3" title="music_sfx_bed.mp3" type="audio/mpeg" duration="27794286" size="890297" orientation="0" infoUpdated="1797698721164" sig="FD61C57C89003CB67490F39C3B730210E7000722" />
-  <shape id="20000001" label="01 Need ad (zoom-settle, blur-out)" startTime="0" endTime="665" fillType="media" fillVideo="amproj:01_need_ad.mp4" inTime="0" outTime="665" s=".rect">
+<scene title="Reel English (Abu)" width="1080" height="1920" exportWidth="1080" exportHeight="1920" precompose="dynamicResolution" bgcolor="#ffffffff" totalTime="27733" fps="30" modifiedTime="1797699137409" amver="106019" ffver="106" am="com.alightcreative.motion/5.0.161.106019" amplatform="android" retime="freeze" retimeAdaptFPS="false">
+  <media uri="amproj:01_need_ad.mp4" filename="01_need_ad.mp4" title="01_need_ad.mp4" type="video/mp4" duration="666667" size="34326" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="48EDBC396CF6E4354575A837ED76F9744EFF32A7" />
+  <media uri="amproj:02_creatives_echo_payment_chain.mp4" filename="02_creatives_echo_payment_chain.mp4" title="02_creatives_echo_payment_chain.mp4" type="video/mp4" duration="1633333" size="272979" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="04618B6708EA2C9831C23F5764801AFC433A6315" />
+  <media uri="amproj:03_then_youre_in_the.mp4" filename="03_then_youre_in_the.mp4" title="03_then_youre_in_the.mp4" type="video/mp4" duration="500000" size="14246" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="0E476348C2F5130421843501BE8ADD239D0879D8" />
+  <media uri="amproj:04_right_place.mp4" filename="04_right_place.mp4" title="04_right_place.mp4" type="video/mp4" duration="1000000" size="49320" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="A6241A75E280CDAAC6A22B4F78807E0495F27E97" />
+  <media uri="amproj:05_creatives_starting_at_price.mp4" filename="05_creatives_starting_at_price.mp4" title="05_creatives_starting_at_price.mp4" type="video/mp4" duration="1933333" size="1194434" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="46184813628284B802573454D821EFCA11CCCBCB" />
+  <media uri="amproj:06_you_get_ads.mp4" filename="06_you_get_ads.mp4" title="06_you_get_ads.mp4" type="video/mp4" duration="900000" size="89375" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="5FB113CE03F97638BEB5D137D5709837E3309233" />
+  <media uri="amproj:07_with_editing.mp4" filename="07_with_editing.mp4" title="07_with_editing.mp4" type="video/mp4" duration="566667" size="31266" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="4DEBB1E18A8E0160532F079E18F87B0FA6FBF3F7" />
+  <media uri="amproj:08_cards_professional_dynamic_top_quality.mp4" filename="08_cards_professional_dynamic_top_quality.mp4" title="08_cards_professional_dynamic_top_quality.mp4" type="video/mp4" duration="2266667" size="340412" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="8BBFFC08E07B557A570AB72BDE4AFC16044C5CE8" />
+  <media uri="amproj:09_all_in_apple_style.mp4" filename="09_all_in_apple_style.mp4" title="09_all_in_apple_style.mp4" type="video/mp4" duration="1033333" size="42721" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="26FEA4F6775FEFE62CF09FC72F16F735AD42A22B" />
+  <media uri="amproj:10_exclusive_sound_effects.mp4" filename="10_exclusive_sound_effects.mp4" title="10_exclusive_sound_effects.mp4" type="video/mp4" duration="1300000" size="99959" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="13D891A9AB036B381F423C5905BFB0ABBDCDD3C0" />
+  <media uri="amproj:11_script_card.mp4" filename="11_script_card.mp4" title="11_script_card.mp4" type="video/mp4" duration="466667" size="172700" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="2A3B6345AD67E6BF577206F02789110D72FA1F9B" />
+  <media uri="amproj:12_and_voiceover_included.mp4" filename="12_and_voiceover_included.mp4" title="12_and_voiceover_included.mp4" type="video/mp4" duration="1000000" size="141092" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="B23717143DB725C5F69F2047EC32503F713DBE8B" />
+  <media uri="amproj:13_to_make_your_project_even_more.mp4" filename="13_to_make_your_project_even_more.mp4" title="13_to_make_your_project_even_more.mp4" type="video/mp4" duration="1366667" size="48070" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="0140E44281C7CBEA97792A9631787CA4E02D5602" />
+  <media uri="amproj:14_professional_echo_bubble.mp4" filename="14_professional_echo_bubble.mp4" title="14_professional_echo_bubble.mp4" type="video/mp4" duration="800000" size="147354" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="945867A4875A327DCDA80B249BDC31E5903A8A1B" />
+  <media uri="amproj:15_and_the_best_part.mp4" filename="15_and_the_best_part.mp4" title="15_and_the_best_part.mp4" type="video/mp4" duration="633333" size="27004" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="092862963CC806B8F5B86DF4D31E3AF3E87A867B" />
+  <media uri="amproj:16_imessage_finished_creative.mp4" filename="16_imessage_finished_creative.mp4" title="16_imessage_finished_creative.mp4" type="video/mp4" duration="2233333" size="293367" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="D73D20AC75BD8AAD7D453F6A3CD85944DD15177E" />
+  <media uri="amproj:17_affordable_price_quality_reliability.mp4" filename="17_affordable_price_quality_reliability.mp4" title="17_affordable_price_quality_reliability.mp4" type="video/mp4" duration="2100000" size="122045" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="42CB155BE2B05829E05F76CDA0A2CFC52318D7DC" />
+  <media uri="amproj:18_learn_more_button.mp4" filename="18_learn_more_button.mp4" title="18_learn_more_button.mp4" type="video/mp4" duration="766667" size="41318" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="371B2C9FCABE0E3840CF03A12DA1CBD4248908DD" />
+  <media uri="amproj:19_and_come_get_your_creative_made.mp4" filename="19_and_come_get_your_creative_made.mp4" title="19_and_come_get_your_creative_made.mp4" type="video/mp4" duration="1400000" size="77395" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="4A45B9B60DA91C8747D70EF5D56728D23145CE39" />
+  <media uri="amproj:20_ill_be_waiting_for_you_here.mp4" filename="20_ill_be_waiting_for_you_here.mp4" title="20_ill_be_waiting_for_you_here.mp4" type="video/mp4" duration="1066667" size="40090" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="4E4A9168842B5BE71048CA6FA886040752D9ADF5" />
+  <media uri="amproj:21_logo_mark.mp4" filename="21_logo_mark.mp4" title="21_logo_mark.mp4" type="video/mp4" duration="1966667" size="41658" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="F0C626890B000208A4AF6BF8A39714D411FE5654" />
+  <media uri="amproj:22_wordmark_end.mp4" filename="22_wordmark_end.mp4" title="22_wordmark_end.mp4" type="video/mp4" duration="2133333" size="24849" fps="30.00" orientation="0" infoUpdated="1797699137409" width="1080" height="1920" sig="4E374825CB9379F764C1E108A3243B93C72E0E95" />
+  <media uri="amproj:vo_english.mp3" filename="vo_english.mp3" title="vo_english.mp3" type="audio/mpeg" duration="28029388" size="897820" orientation="0" infoUpdated="1797699137409" sig="B367663D65D7209C6D6C6834E7EA14B62AD08864" />
+  <media uri="amproj:music_sfx_bed.mp3" filename="music_sfx_bed.mp3" title="music_sfx_bed.mp3" type="audio/mpeg" duration="27794286" size="890297" orientation="0" infoUpdated="1797699137409" sig="FD61C57C89003CB67490F39C3B730210E7000722" />
+  <shape id="20000001" label="01 Need ad (zoom-settle, blur-out)" startTime="0" endTime="665" fillType="media" fillVideo="amproj:01_need_ad.mp4" outTime="665" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000002" label="02 Creatives (echo stack) / play card -&gt; pause -&gt; green square " startTime="666" endTime="2299" fillType="media" fillVideo="amproj:02_creatives_echo_payment_chain.mp4" inTime="0" outTime="1633" s=".rect">
+  <shape id="20000002" label="02 Creatives (echo stack) / play card -&gt; pause -&gt; green square " startTime="666" endTime="2299" fillType="media" fillVideo="amproj:02_creatives_echo_payment_chain.mp4" outTime="1633" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000003" label="03 Then you're in the" startTime="2300" endTime="2799" fillType="media" fillVideo="amproj:03_then_youre_in_the.mp4" inTime="0" outTime="499" s=".rect">
+  <shape id="20000003" label="03 Then you're in the" startTime="2300" endTime="2799" fillType="media" fillVideo="amproj:03_then_youre_in_the.mp4" outTime="499" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000004" label="04 right place (black, loader arc)" startTime="2800" endTime="3799" fillType="media" fillVideo="amproj:04_right_place.mp4" inTime="0" outTime="999" s=".rect">
+  <shape id="20000004" label="04 right place (black, loader arc)" startTime="2800" endTime="3799" fillType="media" fillVideo="amproj:04_right_place.mp4" outTime="999" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000005" label="05 Creatives / Starting at: / R$180,00 (green glow)" startTime="3800" endTime="5732" fillType="media" fillVideo="amproj:05_creatives_starting_at_price.mp4" inTime="0" outTime="1932" s=".rect">
+  <shape id="20000005" label="05 Creatives / Starting at: / R$180,00 (green glow)" startTime="3800" endTime="5732" fillType="media" fillVideo="amproj:05_creatives_starting_at_price.mp4" outTime="1932" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000006" label="06 You get ads (ghost phones)" startTime="5733" endTime="6632" fillType="media" fillVideo="amproj:06_you_get_ads.mp4" inTime="0" outTime="899" s=".rect">
+  <shape id="20000006" label="06 You get ads (ghost phones)" startTime="5733" endTime="6632" fillType="media" fillVideo="amproj:06_you_get_ads.mp4" outTime="899" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000007" label="07 With editing" startTime="6633" endTime="7199" fillType="media" fillVideo="amproj:07_with_editing.mp4" inTime="0" outTime="566" s=".rect">
+  <shape id="20000007" label="07 With editing" startTime="6633" endTime="7199" fillType="media" fillVideo="amproj:07_with_editing.mp4" outTime="566" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000008" label="08 Professional / Dynamic / Top quality (carousel)" startTime="7200" endTime="9465" fillType="media" fillVideo="amproj:08_cards_professional_dynamic_top_quality.mp4" inTime="0" outTime="2265" s=".rect">
+  <shape id="20000008" label="08 Professional / Dynamic / Top quality (carousel)" startTime="7200" endTime="9465" fillType="media" fillVideo="amproj:08_cards_professional_dynamic_top_quality.mp4" outTime="2265" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000009" label="09 All in Apple style" startTime="9466" endTime="10499" fillType="media" fillVideo="amproj:09_all_in_apple_style.mp4" inTime="0" outTime="1033" s=".rect">
+  <shape id="20000009" label="09 All in Apple style" startTime="9466" endTime="10499" fillType="media" fillVideo="amproj:09_all_in_apple_style.mp4" outTime="1033" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000010" label="10 EXCLUSIVE / Sound effects (toggles)" startTime="10500" endTime="11799" fillType="media" fillVideo="amproj:10_exclusive_sound_effects.mp4" inTime="0" outTime="1299" s=".rect">
+  <shape id="20000010" label="10 EXCLUSIVE / Sound effects (toggles)" startTime="10500" endTime="11799" fillType="media" fillVideo="amproj:10_exclusive_sound_effects.mp4" outTime="1299" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000011" label="11 Script by: &lt;brand&gt; + PDF" startTime="11800" endTime="12265" fillType="media" fillVideo="amproj:11_script_card.mp4" inTime="0" outTime="465" s=".rect">
+  <shape id="20000011" label="11 Script by: &lt;brand&gt; + PDF" startTime="11800" endTime="12265" fillType="media" fillVideo="amproj:11_script_card.mp4" outTime="465" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000012" label="12 and voiceover included (waveform)" startTime="12266" endTime="13265" fillType="media" fillVideo="amproj:12_and_voiceover_included.mp4" inTime="0" outTime="999" s=".rect">
+  <shape id="20000012" label="12 and voiceover included (waveform)" startTime="12266" endTime="13265" fillType="media" fillVideo="amproj:12_and_voiceover_included.mp4" outTime="999" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000013" label="13 To make your project / even more.." startTime="13266" endTime="14632" fillType="media" fillVideo="amproj:13_to_make_your_project_even_more.mp4" inTime="0" outTime="1366" s=".rect">
+  <shape id="20000013" label="13 To make your project / even more.." startTime="13266" endTime="14632" fillType="media" fillVideo="amproj:13_to_make_your_project_even_more.mp4" outTime="1366" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000014" label="14 Professional (echo stack + bubble)" startTime="14633" endTime="15432" fillType="media" fillVideo="amproj:14_professional_echo_bubble.mp4" inTime="0" outTime="799" s=".rect">
+  <shape id="20000014" label="14 Professional (echo stack + bubble)" startTime="14633" endTime="15432" fillType="media" fillVideo="amproj:14_professional_echo_bubble.mp4" outTime="799" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000015" label="15 And the best part" startTime="15433" endTime="16065" fillType="media" fillVideo="amproj:15_and_the_best_part.mp4" inTime="0" outTime="632" s=".rect">
+  <shape id="20000015" label="15 And the best part" startTime="15433" endTime="16065" fillType="media" fillVideo="amproj:15_and_the_best_part.mp4" outTime="632" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000016" label="16 iMessage: Uploading now.. / ALREADY? WOW / Finished_Creative" startTime="16066" endTime="18299" fillType="media" fillVideo="amproj:16_imessage_finished_creative.mp4" inTime="0" outTime="2233" s=".rect">
+  <shape id="20000016" label="16 iMessage: Uploading now.. / ALREADY? WOW / Finished_Creative" startTime="16066" endTime="18299" fillType="media" fillVideo="amproj:16_imessage_finished_creative.mp4" outTime="2233" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000017" label="17 Affordable price / Quality / Reliability" startTime="18300" endTime="20399" fillType="media" fillVideo="amproj:17_affordable_price_quality_reliability.mp4" inTime="0" outTime="2099" s=".rect">
+  <shape id="20000017" label="17 Affordable price / Quality / Reliability" startTime="18300" endTime="20399" fillType="media" fillVideo="amproj:17_affordable_price_quality_reliability.mp4" outTime="2099" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000018" label="18 Learn more (button + tap)" startTime="20400" endTime="21165" fillType="media" fillVideo="amproj:18_learn_more_button.mp4" inTime="0" outTime="765" s=".rect">
+  <shape id="20000018" label="18 Learn more (button + tap)" startTime="20400" endTime="21165" fillType="media" fillVideo="amproj:18_learn_more_button.mp4" outTime="765" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000019" label="19 And come get / your creative made (arrow)" startTime="21166" endTime="22565" fillType="media" fillVideo="amproj:19_and_come_get_your_creative_made.mp4" inTime="0" outTime="1399" s=".rect">
+  <shape id="20000019" label="19 And come get / your creative made (arrow)" startTime="21166" endTime="22565" fillType="media" fillVideo="amproj:19_and_come_get_your_creative_made.mp4" outTime="1399" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000020" label="20 I'll be waiting for you here 👀" startTime="22566" endTime="23632" fillType="media" fillVideo="amproj:20_ill_be_waiting_for_you_here.mp4" inTime="0" outTime="1066" s=".rect">
+  <shape id="20000020" label="20 I'll be waiting for you here 👀" startTime="22566" endTime="23632" fillType="media" fillVideo="amproj:20_ill_be_waiting_for_you_here.mp4" outTime="1066" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000021" label="21 Brand mark" startTime="23633" endTime="25599" fillType="media" fillVideo="amproj:21_logo_mark.mp4" inTime="0" outTime="1966" s=".rect">
+  <shape id="20000021" label="21 Brand mark" startTime="23633" endTime="25599" fillType="media" fillVideo="amproj:21_logo_mark.mp4" outTime="1966" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <shape id="20000022" label="22 Brand wordmark, fade to black" startTime="25600" endTime="27733" fillType="media" fillVideo="amproj:22_wordmark_end.mp4" inTime="0" outTime="2133" s=".rect">
+  <shape id="20000022" label="22 Brand wordmark, fade to black" startTime="25600" endTime="27733" fillType="media" fillVideo="amproj:22_wordmark_end.mp4" outTime="2133" s=".rect">
     <transform>
       <location value="540.000000,960.000000,0.000000" />
     </transform>
     <property name="size" type="vec2" value="540.000000,960.000000" />
   </shape>
-  <audio id="20000023" label="English voiceover" startTime="0" endTime="27733" src="amproj:vo_english.mp3" inTime="0" outTime="27733" />
-  <audio id="20000024" label="Music + SFX bed" startTime="0" endTime="27733" src="amproj:music_sfx_bed.mp3" inTime="0" outTime="27733" />
+  <audio id="20000023" label="English voiceover" startTime="0" endTime="27733" src="amproj:vo_english.mp3" outTime="27733" />
+  <audio id="20000024" label="Music + SFX bed" startTime="0" endTime="27733" src="amproj:music_sfx_bed.mp3" outTime="27733" />
 </scene>
