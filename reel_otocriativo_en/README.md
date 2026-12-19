@@ -2,7 +2,23 @@
 
 A 27.7 s vertical reel (1080×1920, 30 fps) that rebuilds the Portuguese OtoCriativo ad shot for shot in English: same scenes, elements, word-by-word text style and transitions, timed to a new English voiceover.
 
-## Open it in your editor
+## Open it in Alight Motion
+
+1. Copy `alight/Reel_English_Abu.amproj` to your phone (Drive, USB, WhatsApp to yourself, anything).
+2. Tap the file and choose **Alight Motion**, or in Alight Motion open the Projects list and use **Import** to pick it.
+3. The project opens at 1080×1920, 30 fps, 27.7 s, with everything inside the package: no relinking.
+
+What's in the project:
+
+| Layers | Content |
+|---|---|
+| 22 video layers | One per scene, back to back, each carrying its English text, animation and transition out |
+| Audio | `English voiceover` and `Music + SFX bed` (the original's music and effects with the Portuguese voice removed) |
+
+`alight/Reel_English_Abu.xml` is the same scene XML on its own. It has no media inside, so import the `.amproj`, not the XML.
+To rebuild the package after changing the animation: `node tools/render.cjs video && python3 tools/make_timeline.py && python3 tools/make_alight.py`.
+
+## Open it in a desktop editor
 
 | Editor | File |
 |---|---|
@@ -16,7 +32,7 @@ To write absolute paths instead (Final Cut needs these), run `python3 tools/make
 
 | Track | Content |
 |---|---|
-| V1 | 23 scene clips (`media/video/NN_<scene>.mp4`), cut on the original's scene changes. Each clip already contains its own animation and its transition out (blur zoom, grey dip, shrink). A marker at every scene names its English text. |
+| V1 | 22 scene clips (`media/video/NN_<scene>.mp4`), cut on the original's scene changes. Each clip already contains its own animation and its transition out (blur zoom, grey dip, shrink). A marker at every scene names its English text. |
 | A1–A2 | English voiceover (`media/audio/vo_english_48k.wav`) |
 | A3–A4 | Music and sound-effects bed from the original, with the Portuguese voice removed (`music_sfx_bed_48k.wav`) |
 | A5–A10 | The 19 sound effects as separate clips at their original moments, **switched off**: the bed already contains them. Turn them on only if you replace the bed with clean music. |
@@ -27,29 +43,28 @@ To write absolute paths instead (Final Cut needs these), run `python3 tools/make
 
 | # | Time | English on screen | Original (PT) | Transition out |
 |---|---|---|---|---|
-| 01 | 0:00.00 | Need ad | Tá precisando | blur zoom |
-| 02 | 0:00.45 | Ad creatives (echo stack + pause card) | Criativos | blur zoom |
-| 03 | 0:01.05 | Payment sent · R$11→R$91 · About this transaction | Pix enviado · Sobre a transação | blur zoom |
-| 04 | 0:02.25 | Then you're in the | Então você chegou no | dip to dark grey |
-| 05 | 0:02.79 | right place (black, loader arc) | lugar certo | blur out |
-| 06 | 0:03.80 | Creatives · Starting at: · R$180,00 (green glow, grid) | Criativos · A partir de: · R$180,00 | dip to grey |
-| 07 | 0:05.74 | You get ads (ghost phones) | Você garante anúncios | blur zoom |
-| 08 | 0:06.62 | With editing | Com edição | shrink + blur |
-| 09 | 0:07.20 | Professional · Dynamic · Top quality (carousel, 66→80 SALES) | Profissional · Dinâmica · Extrema qualidade (VENDAS) | blur zoom |
-| 10 | 0:09.46 | All in Apple style | Tudo no estilo Apple | blur zoom |
-| 11 | 0:10.50 | EXCLUSIVE · Sound effects (toggles) | Efeitos sonoros exclusivos | blur zoom |
-| 12 | 0:11.80 | Script by: Abu · PDF | Roteiro por: OtoCriativo · PDF | blur zoom |
-| 13 | 0:12.27 | and voiceover included (waveform) | e narração já inclusos | blur zoom |
-| 14 | 0:13.26 | To make your project / even more.. | Pra deixar o seu projeto ainda mais.. | dip to grey |
-| 15 | 0:14.62 | Professional (echo stack + speech bubble) | Profissional | blur zoom |
-| 16 | 0:15.43 | And the best part | E o melhor | blur zoom |
-| 17 | 0:16.05 | iMessage: Uploading now.. · ALREADY? WOW · Finished_Creative.mp4 | Upando agr.. · MAIS JÁ? OXE · Criativo Completo.mp4 | shrink out |
-| 18 | 0:18.30 | Affordable price 💸 · Quality ✅ · Reliability 🔒🔑 | Preço acessível · Qualidade · Segurança | blur |
-| 19 | 0:20.40 | Learn more (button, ring, tap) | Saiba mais | blur zoom |
-| 20 | 0:21.16 | And come get / your creative made (arrow) | E venha fazer o seu criativo | blur zoom |
-| 21 | 0:22.56 | I'll be waiting for you here 👀 | Tô te esperando aqui 👀 | cut |
-| 22 | 0:23.64 | Brand mark | OtoCriativo eyes logo | cut |
-| 23 | 0:25.60 | Brand wordmark, fade to black | OtoCriativo | end |
+| 01 | 0:00.00 | Need ad (zoom-settle 157%→100%, slow shrink) | Tá precisando | blur out |
+| 02 | 0:00.68 | Creatives echo stack · play card → pause → green square → pill → dash → check · Payment sent R$0→R$91 · About this transaction | Criativos · Pix enviado · Sobre a transação | fade to white |
+| 03 | 0:02.30 | Then you're in the | Então você chegou no | ground through grey to black |
+| 04 | 0:02.79 | right place (black, loader arc) | lugar certo | blur out |
+| 05 | 0:03.80 | Creatives · Starting at: · R$180,00 (green glow, grid) | Criativos · A partir de: · R$180,00 | dip to grey |
+| 06 | 0:05.74 | You get ads (ghost phones) | Você garante anúncios | blur zoom |
+| 07 | 0:06.62 | With editing | Com edição | shrink + blur |
+| 08 | 0:07.20 | Professional · Dynamic · Top quality (carousel, 66→80 SALES) | Profissional · Dinâmica · Extrema qualidade (VENDAS) | blur zoom |
+| 09 | 0:09.46 | All in Apple style | Tudo no estilo Apple | blur zoom |
+| 10 | 0:10.50 | EXCLUSIVE · Sound effects (toggles) | Efeitos sonoros exclusivos | blur zoom |
+| 11 | 0:11.80 | Script by: Abu · PDF | Roteiro por: OtoCriativo · PDF | blur zoom |
+| 12 | 0:12.27 | and voiceover included (waveform) | e narração já inclusos | blur zoom |
+| 13 | 0:13.26 | To make your project / even more.. | Pra deixar o seu projeto ainda mais.. | dip to grey |
+| 14 | 0:14.62 | Professional (echo stack + speech bubble) | Profissional | blur zoom |
+| 15 | 0:15.43 | And the best part | E o melhor | blur zoom |
+| 16 | 0:16.05 | iMessage: Uploading now.. · ALREADY? WOW · Finished_Creative.mp4 | Upando agr.. · MAIS JÁ? OXE · Criativo Completo.mp4 | shrink out |
+| 17 | 0:18.30 | Affordable price 💸 · Quality ✅ · Reliability 🔒🔑 | Preço acessível · Qualidade · Segurança | blur |
+| 18 | 0:20.40 | Learn more (button, ring, tap) | Saiba mais | blur zoom |
+| 19 | 0:21.16 | And come get / your creative made (arrow) | E venha fazer o seu criativo | blur zoom |
+| 20 | 0:22.56 | I'll be waiting for you here 👀 | Tô te esperando aqui 👀 | cut |
+| 21 | 0:23.64 | Brand mark | OtoCriativo eyes logo | cut |
+| 22 | 0:25.60 | Brand wordmark, fade to black | OtoCriativo | end |
 
 ## Change the text, brand or price
 
@@ -62,6 +77,16 @@ python3 tools/make_timeline.py       # re-cuts the scene clips and rewrites both
 
 `node tools/render.cjs stills 1.5,7.7,20.9` renders single frames to `out/stills/` for a quick look.
 The voiceover comes from `tools_vo.py` (needs the Kokoro TTS model files; it also rewrites `src/vo_timing.json`, the word timings the text follows).
+
+## Motion rules used (from the OtoCriativo reference, measured at 30 fps)
+
+- **Word arrival:** a word appears at about 60% size, raised and faint, pops to 108% while dropping onto the line, settles by frame 7, and its grey hands over to ink when the next word lands. The whole line keeps shrinking slowly while it holds.
+- **Zoom-settle:** 157% → 100% in 6 frames, blur 12 → 0 and opacity 35% → 100% in 5, then a slow shrink; blur-out exit in 4 frames.
+- **Object chain:** frames 21–69 match the original frame for frame, including the counter climbing 2 to 4 per frame and coins at three depths.
+- **Pop:** 37% → 130% in 5 frames, back to 100% in 6, falling into place as it grows (bubbles, emoji circles, check, logo).
+- **Speech-bubble swing:** −13°, +17° peak, −2°, rest, with a 2-frame 3D flip and a sideways slide.
+- **Wave settle** on "Creatives" and **letter rise** on "And the best part" (one letter per frame).
+- **Grounds change through grey** (white → mid grey → dark grey → black in 4 frames) instead of flashes.
 
 ## Notes
 

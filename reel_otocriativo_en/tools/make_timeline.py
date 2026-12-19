@@ -17,10 +17,9 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else None
 
 # scene id, start (s), English on-screen text, transition into the next scene (as built into the clips)
 SCENES = [
-    ("need", 0.00, "Need ad", "blur zoom-in exit"),
-    ("ad_creatives_echo", 0.45, "Ad creatives (echo stack + pause card)", "blur zoom-in exit"),
-    ("payment_sent", 1.05, "Payment sent / R$11→R$91 / About this transaction", "blur zoom-in exit"),
-    ("then_youre_in_the", 2.25, "Then you're in the", "dip to dark grey"),
+    ("need_ad", 0.00, "Need ad (zoom-settle, blur-out)", "blur out"),
+    ("creatives_echo_payment_chain", 0.68, "Creatives (echo stack) / play card -> pause -> green square -> pill -> dash -> check / Payment sent R$0->R$91", "fade out to white"),
+    ("then_youre_in_the", 2.30, "Then you're in the", "ground through grey to black"),
     ("right_place", 2.79, "right place (black, loader arc)", "blur out"),
     ("creatives_starting_at_price", 3.80, "Creatives / Starting at: / R$180,00 (green glow)", "dip to grey"),
     ("you_get_ads", 5.74, "You get ads (ghost phones)", "blur zoom-in exit"),
