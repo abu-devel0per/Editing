@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aero Strata 01 — ÉTAGE</title><link rel="stylesheet" href="shared.css">
+<style>
+body{background:#e8e8eb}.nav{background:rgba(232,232,235,.8)}
+.pdp{display:grid;grid-template-columns:110px 1fr 440px;gap:40px;padding-bottom:90px}
+.thumbs{display:flex;flex-direction:column;gap:12px;padding-top:20px}
+.thumbs span{width:110px;height:110px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid transparent}
+.thumbs span.on{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .v{display:grid;place-items:center;background:var(--ink);color:#fff;font:600 11px Manrope;letter-spacing:.1em}
+.stage{position:relative;height:760px;border-radius:32px;background:radial-gradient(ellipse 70% 60% at 50% 42%,#f4f4f6,#e3e3e7 70%,#dadade);overflow:hidden}
+.stage .big{position:absolute;left:30px;bottom:20px;font-size:430px;color:rgba(0,0,0,.045);line-height:.8}
+.stage .shoe{position:absolute;left:50%;top:60px;width:880px;transform:translateX(-50%);mix-blend-mode:multiply}
+.stage .shoe img{mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent)}
+.stage .sh{position:absolute;left:50%;top:560px;width:420px;height:36px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.22),transparent);filter:blur(5px)}
+.stage .tl{position:absolute;left:28px;top:26px;display:flex;gap:8px}
+.stage .tl span{background:#fff;border-radius:999px;padding:8px 14px;font:600 11px Manrope;letter-spacing:.1em;text-transform:uppercase}
+.stage .tl span.dk{background:var(--ink);color:#fff}
+.stage .tr{position:absolute;right:28px;top:26px;display:flex;gap:8px}.stage .tr span{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.scrub{position:absolute;left:60px;right:60px;bottom:40px;display:flex;align-items:center;gap:20px;font:500 11px 'JetBrains Mono';letter-spacing:.1em}
+.scrub .tk{flex:1;height:30px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 1px,transparent 1px 12px);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);position:relative}
+.scrub .tk i{position:absolute;left:36%;top:-8px;width:3px;height:46px;border-radius:2px;background:var(--ink)}
+.scrub .tk b{position:absolute;left:36%;top:-34px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:4px 8px;font-weight:500}
+.info{padding-top:20px}
+.info .eyebrow{color:#66666c}
+.info h1{font-size:96px;margin:14px 0 16px}
+.info .rt{display:flex;gap:12px;align-items:center;font:500 13px Manrope;color:#55555b}
+.info .pr{display:flex;align-items:baseline;gap:14px;margin:26px 0;font:700 30px Manrope}.info .pr s{font-weight:400;font-size:17px;color:var(--mute)}.info .pr em{font:600 11px Manrope;font-style:normal;background:#d6ff3d;border-radius:999px;padding:5px 10px;letter-spacing:.08em}
+.lab{display:flex;justify-content:space-between;font:600 12px Manrope;letter-spacing:.12em;text-transform:uppercase;margin:24px 0 12px}.lab span{color:var(--mute);text-transform:none;letter-spacing:0;font-weight:500}
+.cw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cw span{aspect-ratio:1;border-radius:14px;background:#fff;overflow:hidden;border:1.5px solid transparent}.cw span.on{border-color:var(--ink)}
+.cw img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.sz{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sz span{height:50px;border-radius:12px;background:#fff;display:grid;place-items:center;font:600 14px Manrope}
+.sz span.on{background:var(--ink);color:#fff}.sz span.x{color:#b5b5ba;text-decoration:line-through;background:rgba(255,255,255,.4)}
+.cta{display:flex;gap:10px;margin-top:26px}.cta .btn{flex:1;height:60px}.cta .w{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
+.perks{margin-top:22px;border-top:1px solid var(--line)}.perks div{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line);font:500 14px Manrope}.perks span{color:var(--mute)}
+/* anatomy */
+.anat{background:#0d0d0f;color:#ecebe7;padding:130px 0;position:relative;overflow:hidden}
+.anat h2{font-size:150px;text-align:center;color:#ecebe7}
+.anat .sub{text-align:center;font:400 16px Manrope;color:#8a8a90;margin-top:16px}
+.anat .fig{position:relative;height:640px;margin-top:20px}
+.anat .fig img{position:absolute;left:50%;top:40px;width:880px;transform:translateX(-50%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent);-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent);filter:brightness(.92) contrast(1.1)}
+.anat .co{position:absolute;width:250px;font:400 13px/1.55 Manrope;color:#9b9ba1}
+.anat .co b{display:block;font:600 12px Manrope;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin-bottom:6px}
+.anat .co i{display:block;font-style:normal;font-size:44px;color:#d6ff3d;margin-bottom:6px}
+.anat .co::before{content:"";position:absolute;top:22px;width:120px;height:1px;background:rgba(255,255,255,.35)}
+.anat .co.l{text-align:right}.anat .co.l::before{right:-140px}.anat .co.r::before{left:-140px}
+.anat .co::after{content:"";position:absolute;top:18px;width:9px;height:9px;border-radius:50%;background:#d6ff3d}
+.anat .co.l::after{right:-150px}.anat .co.r::after{left:-150px}
+.complete{padding:120px 0}
+.complete h2{font:300 64px 'Cormorant Garamond';margin-bottom:40px}
+.complete .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.mini{background:#0b0b0c;color:#7d7a74;padding:40px 0;font:500 12px Manrope;text-align:center;letter-spacing:.1em}
+@media(max-width:820px){.pdp{grid-template-columns:1fr}.thumbs{flex-direction:row;order:2}.thumbs span{width:70px;height:70px}.stage{height:440px}.stage .shoe{width:560px;top:40px}.stage .big{font-size:220px}.info h1{font-size:64px}.anat h2{font-size:80px}.anat .co{display:none}.anat .fig img{width:520px}.complete .grid{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header class="nav"><div class="wrap"><nav class="l"><a>New in</a><a class="on">Sneakers</a><a>Timepieces</a><a>Apparel</a><a>Audio</a><a>Skincare</a></nav><div class="logo">ÉTAGE</div><div class="r"><a class="hide">Search</a><a class="hide">Account</a><a class="hide">Wishlist</a><a class="bag">Bag <i>2</i></a></div></div></header>
+<div class="wrap">
+ <div class="crumb">Home &nbsp;/&nbsp; Sneakers &nbsp;/&nbsp; Running &nbsp;/&nbsp; <b>Aero Strata 01</b></div>
+ <div class="pdp">
+  <div class="thumbs">
+   <span class="on"><img data-u="photo-1710553455491-482fa1751dc4" data-w="300"></span>
+   <span><img data-u="photo-1710643301117-4d738aeb1e69" data-w="300"></span>
+   <span><img data-u="photo-1786379582231-f4a593cacf2d" data-w="300"></span>
+   <span><img data-u="photo-1625860191460-10a66c7384fb" data-w="300"></span>
+   <span class="v">▶ FILM</span>
+  </div>
+  <div class="stage">
+   <div class="big cd">01</div>
+   <div class="tl"><span class="dk">360° view</span><span>Detail</span><span>On foot</span></div>
+   <div class="tr"><span>♡</span><span>⤢</span></div>
+   <div class="sh"></div>
+   <div class="shoe"><img data-u="photo-1710553455491-482fa1751dc4" data-w="2000" alt="Aero Strata 01"></div>
+   <div class="scrub"><span>0°</span><div class="tk"><i></i><b>128°</b></div><span>360°</span></div>
+  </div>
+  <div class="info">
+   <div class="eyebrow">ÉTAGE Running · Drop 04</div>
+   <h1 class="cd">Aero Strata 01</h1>
+   <div class="rt"><span class="stars">★★★★★</span>4.9 · 312 reviews</div>
+   <div class="pr">$240 <s>$280</s><em>Members −15%</em></div>
+   <div class="lab">Colourway <span>Graphite / Ember</span></div>
+   <div class="cw"><span class="on"><img data-u="photo-1710553455491-482fa1751dc4" data-w="240"></span><span><img data-u="photo-1786379582231-f4a593cacf2d" data-w="240"></span><span><img data-u="photo-1710643301117-4d738aeb1e69" data-w="240"></span><span><img data-u="photo-1625860191460-10a66c7384fb" data-w="240"></span></div>
+   <div class="lab">Size (EU) <span>Size guide ↗</span></div>
+   <div class="sz"><span>39</span><span>40</span><span class="x">41</span><span>42</span><span class="on">43</span><span>44</span><span>45</span><span class="x">46</span></div>
+   <div class="cta"><a class="btn dark">Add to bag — $240</a><span class="w">♡</span></div>
+   <div class="perks"><div>Free express delivery<span>Thu, 12 Dec</span></div><div>Try at home for 30 days<span>Free returns</span></div><div>Details &amp; materials<span>+</span></div></div>
+  </div>
+ </div>
+</div>
+<section class="anat"><div class="wrap">
+ <h2 class="cd">Anatomy of a stride</h2><p class="sub">Four layers, one purpose: to make every kilometre feel like the first.</p>
+ <div class="fig"><img data-u="photo-1559050993-d4e4fbf11769" data-w="1800">
+  <div class="co l" style="left:40px;top:90px"><i class="cd">3D</i><b>Engineered knit</b>A single-piece upper, breathable where you run hot, locked down where you need it.</div>
+  <div class="co l" style="left:40px;top:380px"><i class="cd">48mm</i><b>Supercritical foam</b>Nitrogen-infused midsole for 87% energy return.</div>
+  <div class="co r" style="right:40px;top:130px"><i class="cd">Carbon</i><b>Full-length plate</b>A curved plate that snaps you into the next stride.</div>
+  <div class="co r" style="right:40px;top:420px"><i class="cd">212g</i><b>Grip rubber</b>Zoned outsole for wet streets and track alike.</div>
+ </div>
+</div></section>
+<section class="complete"><div class="wrap"><h2>Complete the stage</h2><div class="grid">
+ <div class="card"><div class="im"><img data-u="photo-1710643301117-4d738aeb1e69" data-w="700"><span class="plus">+</span></div><div class="meta"><div>Strata Glacier<small>Running</small></div><b>$240</b></div></div>
+ <div class="card"><div class="im" style="background:#fff"><img class="blend" data-u="photo-1786379582231-f4a593cacf2d" data-w="700"><span class="plus">+</span></div><div class="meta"><div>Strata Night<small>Running</small></div><b>$240</b></div></div>
+ <div class="card"><div class="im"><img data-u="photo-1625860191460-10a66c7384fb" data-w="700"><span class="plus">+</span></div><div class="meta"><div>Court Blanc<small>Court</small></div><b>$190</b></div></div>
+ <div class="card"><div class="im"><img data-u="photo-1599669454699-248893623440" data-w="700"><span class="plus">+</span></div><div class="meta"><div>Halo Studio Noir<small>Audio</small></div><b>$449</b></div></div>
+</div></div></section>
+<div class="mini">ÉTAGE — THE CONSIDERED STORE &nbsp; · &nbsp; © 2026</div>
+<script src="shared.js"></script></body></html>

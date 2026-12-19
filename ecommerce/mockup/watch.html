@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nocturne Automatic — ÉTAGE</title><link rel="stylesheet" href="shared.css">
+<style>
+body{background:#060607;color:#ece8df}
+.crumb{color:#6f6c65}.crumb b{color:#ece8df}
+.hero{position:relative;height:900px;overflow:hidden}
+.hero .w{position:absolute;left:54%;top:-20px;width:1240px;transform:translateX(-50%)}
+.hero .w img{mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,#000 55%,transparent);-webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 50%,#000 55%,transparent);filter:contrast(1.08) brightness(1.06)}
+.hero .tt{position:absolute;left:56px;top:110px;width:420px;z-index:3}
+.hero .tt .ref{font:500 11px Manrope;letter-spacing:.22em;color:#c9a96a}
+.hero h1{font:300 96px/.92 'Cormorant Garamond';margin:18px 0 22px}.hero h1 i{color:#c9a96a}
+.hero .tt p{font:300 15px/1.8 Manrope;color:#8f8b82}
+.hero .lens{position:absolute;left:690px;top:340px;width:200px;height:200px;border-radius:50%;overflow:hidden;border:1px solid rgba(236,232,223,.7);box-shadow:0 30px 60px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6);z-index:4}
+.hero .lens img{position:absolute;max-width:none}
+.hero .lens::after{content:"3×";position:absolute;right:22px;bottom:26px;font:500 10px 'JetBrains Mono';color:#c9a96a}
+.hero .buy{position:absolute;right:56px;top:110px;width:370px;z-index:3;background:rgba(22,22,24,.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:30px}
+.buy .pr{font:300 46px 'Cormorant Garamond'}.buy .pr small{font:500 11px Manrope;letter-spacing:.14em;color:#8f8b82;display:block;margin-top:4px}
+.buy .lab{font:600 11px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#8f8b82;margin:26px 0 12px}
+.buy .opts{display:flex;flex-direction:column;gap:8px}
+.buy .opts span{display:flex;justify-content:space-between;border:1px solid #2b2b2e;border-radius:12px;padding:14px 16px;font:500 13px Manrope}.buy .opts span.on{border-color:#c9a96a}.buy .opts span em{font-style:normal;color:#8f8b82}
+.buy .btn{width:100%;margin-top:22px;height:56px}.buy .btn.gold{background:#c9a96a;color:#111}.buy .btn.ghost{margin-top:10px;color:#ece8df;border-color:#3a3a3d}
+.buy .note{font:400 12px Manrope;color:#6f6c65;text-align:center;margin-top:16px}
+.hero .bottom{position:absolute;left:56px;right:56px;bottom:46px;display:flex;justify-content:space-between;align-items:flex-end;z-index:3}
+.hero .facts{display:flex;gap:56px}.hero .facts div{font:500 11px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#6f6c65}.hero .facts b{display:block;font:300 34px 'Cormorant Garamond';letter-spacing:0;text-transform:none;color:#ece8df;margin-top:6px}
+.hero .scroll{font:500 11px Manrope;letter-spacing:.2em;color:#6f6c65}
+/* movement */
+.mv{display:grid;grid-template-columns:1fr 1fr;min-height:820px;border-top:1px solid #1a1a1c}
+.mv .im{position:relative;overflow:hidden}.mv .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.1)}
+.mv .tx{padding:120px 90px}
+.mv h2{font:300 74px/.95 'Cormorant Garamond';margin:20px 0 26px}.mv h2 i{color:#c9a96a}
+.mv p{font:300 15px/1.9 Manrope;color:#8f8b82;max-width:440px}
+.mv .grid{display:grid;grid-template-columns:1fr 1fr;margin-top:56px;border-top:1px solid #222}
+.mv .grid div{padding:26px 0;border-bottom:1px solid #222;font:500 11px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#6f6c65}
+.mv .grid b{display:block;font:300 40px 'Cormorant Garamond';color:#ece8df;letter-spacing:0;text-transform:none;margin-top:6px}
+/* specs */
+.specs{padding:130px 0;display:grid;grid-template-columns:1fr 1.4fr;gap:80px}
+.specs h2{font:300 64px/1 'Cormorant Garamond'}
+.specs table{width:100%;border-collapse:collapse}.specs td{padding:20px 0;border-bottom:1px solid #1f1f22;font:300 19px 'Cormorant Garamond'}
+.specs td:first-child{font:500 11px Manrope;letter-spacing:.18em;text-transform:uppercase;color:#6f6c65;width:40%}
+/* collection */
+.coll{padding:0 0 130px}
+.coll .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px}.coll h2{font:300 64px 'Cormorant Garamond'}
+.coll .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.wc{background:#0e0e10;border:1px solid #1c1c1f;border-radius:24px;overflow:hidden}
+.wc .im{height:440px;position:relative}.wc .im img{width:100%;height:100%;object-fit:cover}
+.wc .m{padding:24px;display:flex;justify-content:space-between;align-items:flex-end}
+.wc .m b{font:300 28px 'Cormorant Garamond';display:block}.wc .m small{font:500 11px Manrope;letter-spacing:.14em;color:#6f6c65;text-transform:uppercase}
+.wc .m span{font:300 22px 'Cormorant Garamond';color:#c9a96a}
+.mini{border-top:1px solid #1a1a1c;color:#5d5a55;padding:40px 0;font:500 12px Manrope;text-align:center;letter-spacing:.1em}
+@media(max-width:820px){.hero{height:auto;padding-bottom:30px}.hero .w{position:relative;left:-30%;width:160%;transform:none;top:0;margin-top:120px}.hero .tt{position:absolute;left:18px;top:20px;width:auto}.hero h1{font-size:56px}.hero .tt p{display:none}.hero .lens{left:auto;right:20px;top:330px;width:140px;height:140px}.hero .buy{position:relative;right:auto;top:auto;width:auto;margin:0 18px}.hero .bottom{display:none}.mv{grid-template-columns:1fr}.mv .im{height:420px}.mv .tx{padding:60px 18px}.mv h2{font-size:48px}.specs{grid-template-columns:1fr;padding:70px 18px;gap:30px}.coll .grid{grid-template-columns:1fr}}
+</style></head><body>
+<header class="nav dark"><div class="wrap"><nav class="l"><a>New in</a><a>Sneakers</a><a class="on">Timepieces</a><a>Apparel</a><a>Audio</a><a>Skincare</a></nav><div class="logo">ÉTAGE</div><div class="r"><a class="hide">Search</a><a class="hide">Book a viewing</a><a class="hide">Wishlist</a><a class="bag">Bag <i>2</i></a></div></div></header>
+<div class="wrap"><div class="crumb">Home &nbsp;/&nbsp; Timepieces &nbsp;/&nbsp; Maison ÉTAGE &nbsp;/&nbsp; <b>Nocturne Automatic</b></div></div>
+<section class="hero">
+ <div class="w"><img data-u="photo-1636639818651-d97365346a5c" data-w="2600" alt="Nocturne Automatic"></div>
+ <div class="lens"><img data-u="photo-1636639818651-d97365346a5c" data-w="3200" alt=""></div>
+ <div class="tt"><div class="ref">REF. ET-4021 · LIMITED TO 250</div><h1>Nocturne<br><i>Automatic</i></h1><p>A midnight sunburst dial under domed sapphire. Hand-brushed steel, a 72-hour self-winding calibre, and nothing that doesn't need to be there.</p></div>
+ <div class="buy"><div class="pr">$4,850<small>INCLUDING DUTIES · FREE INSURED DELIVERY</small></div>
+  <div class="lab">Bracelet</div><div class="opts"><span class="on">Steel three-link<em>Included</em></span><span>Midnight alligator<em>+ $0</em></span><span>Black rubber<em>+ $0</em></span></div>
+  <div class="lab">Case size</div><div class="opts" style="flex-direction:row"><span class="on" style="flex:1;justify-content:center">40mm</span><span style="flex:1;justify-content:center">38mm</span></div>
+  <a class="btn gold">Add to bag</a><a class="btn ghost">Book a private viewing</a><div class="note">5-year warranty · Complimentary engraving</div></div>
+ <div class="bottom"><div class="facts"><div>Case<b>40mm steel</b></div><div>Reserve<b>72 hours</b></div><div>Water<b>100m</b></div></div><div class="scroll">SCROLL TO DISCOVER ↓</div></div>
+</section>
+<section class="mv"><div class="im"><img data-u="photo-1634140704051-58a787556cd1" data-w="1600"></div>
+ <div class="tx"><div class="eyebrow" style="color:#c9a96a">The movement</div><h2>Calibre ET-21, <i>finished by hand</i></h2><p>Two hundred and forty components, decorated with Geneva stripes and perlage under the loupe. You'll see every one of them through the sapphire caseback.</p>
+ <div class="grid"><div>Frequency<b>28,800 vph</b></div><div>Jewels<b>26</b></div><div>Power reserve<b>72 hours</b></div><div>Accuracy<b>−2/+4 s/day</b></div></div></div></section>
+<div class="wrap"><section class="specs"><h2>Specifications</h2><table>
+ <tr><td>Case</td><td>40mm, hand-brushed 316L steel, 11.2mm thick</td></tr><tr><td>Dial</td><td>Midnight-blue sunburst, applied indices, Super-LumiNova</td></tr><tr><td>Crystal</td><td>Domed sapphire, anti-reflective coating on both sides</td></tr><tr><td>Movement</td><td>ET-21 self-winding, 72-hour reserve</td></tr><tr><td>Water resistance</td><td>100 metres / 10 ATM</td></tr><tr><td>Bracelet</td><td>Three-link steel, folding clasp with micro-adjust</td></tr></table></section></div>
+<section class="coll"><div class="wrap"><div class="hd"><h2>The collection</h2><a class="btn ghost" style="color:#ece8df;border-color:#3a3a3d">View all timepieces</a></div><div class="grid">
+ <div class="wc"><div class="im"><img data-u="photo-1749831754129-3a84b9fdeb87" data-w="900"></div><div class="m"><div><small>Chronograph · 42mm</small><b>Meridian</b></div><span>$6,200</span></div></div>
+ <div class="wc"><div class="im"><img data-u="photo-1584378687113-8739c327634c" data-w="900"></div><div class="m"><div><small>Tachymeter · 41mm</small><b>Velocità</b></div><span>$5,400</span></div></div>
+ <div class="wc"><div class="im"><img data-u="photo-1603850179998-3a57f293b2c5" data-w="900"></div><div class="m"><div><small>Diver · 42mm</small><b>Abysse 300</b></div><span>$3,900</span></div></div>
+</div></div></section>
+<div class="mini">MAISON ÉTAGE — TIMEPIECES &nbsp; · &nbsp; © 2026</div>
+<script src="shared.js"></script>
+<script>// lens: show a 2.6x crop of the main photo at the lens position (follows the cursor in the build)
+function lens(){const m=document.querySelector('.hero .w img'),L=document.querySelector('.hero .lens'),li=L.querySelector('img'),r=m.getBoundingClientRect(),l=L.getBoundingClientRect(),Z=2.6,cx=l.left+l.width/2-r.left,cy=l.top+l.height/2-r.top;
+li.style.width=r.width*Z+'px';li.style.left=-(cx*Z-l.width/2)+'px';li.style.top=-(cy*Z-l.height/2)+'px'}
+addEventListener('load',lens);addEventListener('resize',lens)</script></body></html>

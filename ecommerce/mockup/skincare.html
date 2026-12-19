@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumière Gold Serum — ÉTAGE</title><link rel="stylesheet" href="shared.css">
+<style>
+body{background:#f5f2ee}.nav{background:rgba(245,242,238,.8)}
+.pdp{display:grid;grid-template-columns:1.2fr 1fr;gap:80px;padding:20px 0 120px;align-items:center}
+.arch{position:relative;height:860px;border-radius:420px 420px 24px 24px;overflow:hidden;background:#ebe5dd}
+.arch img.m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.arch .blur{position:absolute;left:-200px;bottom:-120px;width:620px;filter:blur(18px);opacity:.7;mix-blend-mode:multiply}
+.arch .badge{position:absolute;right:30px;top:120px;width:120px;height:120px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font:italic 400 18px/1.1 'Cormorant Garamond'}
+.arch .badge b{display:block;font:500 9px Manrope;letter-spacing:.2em;font-style:normal;margin-top:4px}
+.arch .dots{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px}.arch .dots i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.25)}.arch .dots i:first-child{background:#000;width:22px;border-radius:4px}
+.info .eyebrow{color:#9a8f80}
+.info h1{font:300 92px/.92 'Cormorant Garamond';margin:18px 0}.info h1 i{color:#b08a4a}
+.info .rt{font:500 13px Manrope;color:#6d665d}
+.info p{font:400 19px/1.65 'Cormorant Garamond';color:#4f4a43;margin:24px 0;max-width:470px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tags span{border:1px solid #d8d0c4;border-radius:999px;padding:8px 14px;font:500 12px Manrope;color:#6d665d}
+.plan{margin-top:30px;display:flex;flex-direction:column;gap:10px}
+.plan div{display:flex;justify-content:space-between;align-items:center;border:1px solid #d8d0c4;border-radius:16px;padding:18px 20px;font:500 15px Manrope}
+.plan div.on{border-color:#1d1b18;background:#fff}
+.plan .r{display:flex;gap:12px;align-items:center}.plan .r i{width:18px;height:18px;border-radius:50%;border:1.5px solid #9a8f80}.plan .on .r i{border:5px solid #1d1b18}
+.plan small{display:block;font-size:12px;color:#9a8f80;margin-top:3px}.plan em{font-style:normal;background:#efe3cc;color:#8a6a33;border-radius:999px;padding:4px 10px;font-size:11px;margin-left:8px}
+.qty{display:flex;gap:12px;margin-top:20px}.qty .q{display:flex;align-items:center;gap:22px;border:1px solid #d8d0c4;border-radius:999px;padding:0 22px;font:500 16px Manrope}.qty .btn{flex:1;height:60px}
+/* ingredients */
+.ing{padding:130px 0;background:#ece6dd}
+.ing .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px}.ing h2{font:300 80px/.95 'Cormorant Garamond'}.ing h2 i{color:#b08a4a}
+.ing .hd p{font:400 15px/1.7 Manrope;color:#6d665d;max-width:380px}
+.ing .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ic{background:#f7f4ef;border-radius:200px 200px 20px 20px;overflow:hidden}
+.ic .im{height:340px;overflow:hidden}.ic .im img{width:100%;height:100%;object-fit:cover}
+.ic .t{padding:24px}.ic b{font:400 46px 'Cormorant Garamond';display:block}.ic h4{font:600 13px Manrope;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 8px}.ic p{font:400 13px/1.6 Manrope;color:#7c7368}
+/* ritual */
+.rit{padding:130px 0}
+.rit h2{font:300 80px 'Cormorant Garamond';text-align:center}.rit .sub{text-align:center;font:italic 400 20px 'Cormorant Garamond';color:#8a8174;margin:10px 0 60px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.step .im{height:460px;border-radius:24px;overflow:hidden}.step .im img{width:100%;height:100%;object-fit:cover}
+.step .n{font:300 70px 'Cormorant Garamond';color:#b08a4a;margin-top:18px}.step h4{font:500 26px 'Cormorant Garamond'}.step p{font:400 14px/1.6 Manrope;color:#7c7368;margin-top:6px}
+.rev{background:#1d1b18;color:#efe9df;padding:110px 0}
+.rev .grid{display:grid;grid-template-columns:1fr 2fr;gap:80px;align-items:center}
+.rev .score{font:300 150px/.9 'Cormorant Garamond'}.rev .score small{display:block;margin-top:28px!important;font:500 12px Manrope;letter-spacing:.16em;color:#8f877b;margin-top:12px}
+.rev blockquote{font:italic 300 40px/1.25 'Cormorant Garamond'}.rev cite{display:block;font:500 12px Manrope;letter-spacing:.16em;color:#8f877b;margin-top:24px;font-style:normal}
+.mini{background:#1d1b18;color:#6a645a;padding:40px 0;font:500 12px Manrope;text-align:center;letter-spacing:.1em;border-top:1px solid #2c2925}
+@media(max-width:820px){.pdp{grid-template-columns:1fr;gap:30px}.arch{height:560px}.info h1{font-size:58px}.ing h2,.rit h2{font-size:48px}.ing .hd{flex-direction:column;align-items:flex-start;gap:16px}.ing .grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.rev .grid{grid-template-columns:1fr;gap:30px}.rev blockquote{font-size:28px}}
+</style></head><body>
+<header class="nav"><div class="wrap"><nav class="l"><a>New in</a><a>Sneakers</a><a>Timepieces</a><a>Apparel</a><a>Audio</a><a class="on">Skincare</a></nav><div class="logo">ÉTAGE</div><div class="r"><a class="hide">Search</a><a class="hide">Account</a><a class="hide">Wishlist</a><a class="bag">Bag <i>2</i></a></div></div></header>
+<div class="wrap">
+ <div class="crumb">Home &nbsp;/&nbsp; Skincare &nbsp;/&nbsp; Serums &nbsp;/&nbsp; <b>Lumière Gold Serum</b></div>
+ <div class="pdp">
+  <div class="arch"><img class="m" data-u="photo-1781346325200-61cef7b29d76" data-w="1600" alt="Lumière Gold Serum"><img class="blur" data-u="photo-1710410815589-dd83514104d0" data-w="900" alt=""><div class="badge"><span>Clean<br>formula<b>VEGAN · 30ML</b></span></div><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+  <div class="info">
+   <div class="eyebrow">ÉTAGE Skin · Brightening serum</div>
+   <h1>Lumière<br><i>Gold</i> Serum</h1>
+   <div class="rt"><span class="stars">★★★★★</span> &nbsp;4.9 · 2,318 reviews</div>
+   <p>Stabilised vitamin C and 24k gold-infused squalane, for skin that looks rested even when you aren't. Three drops, morning and night.</p>
+   <div class="tags"><span>Dull skin</span><span>Uneven tone</span><span>Fragrance-free</span><span>Dermatologist tested</span></div>
+   <div class="plan"><div><span class="r"><i></i><span>One-time purchase<small>30 ml · ships in 24h</small></span></span><b>$96</b></div>
+    <div class="on"><span class="r"><i></i><span>Subscribe &amp; save<em>−15%</em><small>Every 8 weeks · cancel anytime</small></span></span><b>$81.60</b></div></div>
+   <div class="qty"><span class="q">− &nbsp;1&nbsp; +</span><a class="btn dark">Add to bag</a></div>
+  </div>
+ </div>
+</div>
+<section class="ing"><div class="wrap">
+ <div class="hd"><h2>Four ingredients,<br><i>nothing to hide</i></h2><p>Every ingredient is listed at its real percentage. No fillers, no fragrance, nothing you need to look up.</p></div>
+ <div class="grid">
+  <div class="ic"><div class="im"><img data-u="photo-1784294331171-6deaf6847268" data-w="600"></div><div class="t"><b>12%</b><h4>Vitamin C</h4><p>Stabilised ethyl ascorbic acid that fades dark spots.</p></div></div>
+  <div class="ic"><div class="im"><img data-u="photo-1741896135512-084b251887f7" data-w="600"></div><div class="t"><b>24k</b><h4>Gold squalane</h4><p>Weightless plant oil that seals in moisture.</p></div></div>
+  <div class="ic"><div class="im"><img data-u="photo-1764694187667-f28a05a52c0e" data-w="600"></div><div class="t"><b>3×</b><h4>Hyaluronic acid</h4><p>Three molecular weights to hydrate at every depth.</p></div></div>
+  <div class="ic"><div class="im"><img data-u="photo-1715750968540-841103c78d47" data-w="600"></div><div class="t"><b>5%</b><h4>Centella</h4><p>Calms redness and supports the skin barrier.</p></div></div>
+ </div>
+</div></section>
+<section class="rit"><div class="wrap"><h2>The ritual</h2><div class="sub">Three steps, sixty seconds</div><div class="steps">
+ <div class="step"><div class="im"><img data-u="photo-1781344116880-029945a42b75" data-w="800"></div><div class="n">01</div><h4>Cleanse</h4><p>Start on clean, slightly damp skin.</p></div>
+ <div class="step"><div class="im"><img data-u="photo-1784294331171-6deaf6847268" data-w="800"></div><div class="n">02</div><h4>Three drops</h4><p>Warm between your fingertips and press in.</p></div>
+ <div class="step"><div class="im"><img data-u="photo-1710410815589-dd83514104d0" data-w="800"></div><div class="n">03</div><h4>Seal</h4><p>Follow with moisturiser, and SPF by day.</p></div>
+</div></div></section>
+<section class="rev"><div class="wrap grid"><div class="score">4.9<small>2,318 VERIFIED REVIEWS</small></div><div><blockquote>"Three weeks in and my skin looks like I've finally started sleeping eight hours. I haven't."</blockquote><cite>— AMARA K., VERIFIED BUYER</cite></div></div></section>
+<div class="mini">ÉTAGE SKIN &nbsp; · &nbsp; © 2026</div>
+<script src="shared.js"></script></body></html>
