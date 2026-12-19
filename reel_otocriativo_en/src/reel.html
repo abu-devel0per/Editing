@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel: English recreation in the OtoCriativo style</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="config.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: 'Urbanist', sans-serif; -webkit-font-smoothing: antialiased; }
+  .emoji { font-family: 'Noto Color Emoji', sans-serif; font-weight: 400; }
+  #stage { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+  .sc { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .abs { position: absolute; }
+  .w { position: absolute; white-space: nowrap; top: 0; left: 0; will-change: transform, filter; }
+  .center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  #flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+
+  /* payment */
+  .coin { position: absolute; border-radius: 50%; background: #f0f0f2; display: flex; align-items: center; justify-content: center;
+          font-weight: 800; color: #2b2b2b; }
+  .check { width: 120px; height: 120px; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; }
+  /* cards */
+  .phone { position: absolute; width: 330px; height: 560px; border-radius: 34px; background: #fff; overflow: hidden;
+           box-shadow: 0 10px 40px rgba(0,0,0,.06); }
+  .cardTitle { position: absolute; width: 330px; text-align: center; font-weight: 600; font-size: 40px; color: #8b8b8e; top: -66px; }
+  .drv { position: absolute; left: 22px; right: 22px; height: 112px; background: #e9e9ec; border-radius: 16px; }
+  .drv .av { position: absolute; left: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%;
+             background: radial-gradient(circle at 40% 35%, #d9b49a, #7b5a48 70%); }
+  .drv .nm { position: absolute; left: 68px; top: 16px; font-size: 17px; font-weight: 700; color: #222; }
+  .drv .rt { position: absolute; left: 68px; top: 38px; font-size: 12px; font-weight: 600; color: #888; }
+  .drv .b1, .drv .b2 { position: absolute; bottom: 14px; height: 30px; border-radius: 10px; font-size: 13px; font-weight: 700;
+                       display: flex; align-items: center; justify-content: center; }
+  .drv .b1 { left: 14px; width: 120px; background: #f3f3f5; color: #e2384d; }
+  .drv .b2 { right: 14px; width: 120px; background: #c6f03a; color: #3c4a00; }
+  .dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #29d63b; }
+  /* toggles */
+  .pill { position: absolute; border-radius: 999px; background: #1f7df2; }
+  .knob { position: absolute; border-radius: 50%; background: #fff; }
+  /* imessage */
+  .bub { position: absolute; padding: 14px 24px; border-radius: 26px; font-size: 28px; font-weight: 600; white-space: nowrap; }
+  .blue { background: #2f9bf3; color: #fff; }
+  .grey { background: #ececef; color: #555; }
+  /* emoji circles */
+  .ecirc { position: absolute; border-radius: 50%; background: #f1f1f3; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 NEED -->
+  <section class="sc" id="s_need"><div class="cam"><div id="need_line"></div></div></section>
+
+  <!-- 2 AD CREATIVES echo + pause card -->
+  <section class="sc" id="s_echo"><div class="cam">
+    <div id="echo_lines" class="abs" style="left:0;right:0;top:0;bottom:0"></div>
+    <div id="pausecard" class="abs" style="left:50%;top:960px;width:300px;height:470px;margin:-235px 0 0 -150px;border-radius:40px;background:#f4f4f6;box-shadow:0 30px 60px rgba(0,0,0,.08)">
+      <div class="abs" style="left:118px;top:200px;width:20px;height:64px;border-radius:6px;background:#2a2a2a"></div>
+      <div class="abs" style="left:162px;top:200px;width:20px;height:64px;border-radius:6px;background:#2a2a2a"></div>
+      <div class="abs" style="left:40px;right:40px;bottom:36px;height:8px;border-radius:4px;background:#dedee2"><div id="pausebar" style="height:100%;width:40%;border-radius:4px;background:#8a8a8e"></div></div>
+    </div>
+  </div></section>
+
+  <!-- 3 PAYMENT SENT -->
+  <section class="sc" id="s_pay"><div class="cam">
+    <div id="pay_pill" class="abs" style="left:50%;top:620px;width:90px;height:38px;margin-left:-45px;border-radius:19px;background:#22c55e"></div>
+    <div id="pay_check" class="check abs" style="left:50%;top:560px;margin-left:-60px">
+      <svg width="64" height="64" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div id="pay_title" class="abs" style="left:0;right:0;top:710px;text-align:center;font-size:44px;font-weight:600;color:#333">Payment sent</div>
+    <div id="pay_amt" class="abs" style="left:0;right:0;top:764px;text-align:center;font-size:44px;font-weight:700;color:#222">R$11</div>
+    <div id="pay_info" class="abs" style="left:250px;right:250px;top:880px;color:#333">
+      <div style="font-size:30px;font-weight:700">About this transaction</div>
+      <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:20px;font-weight:600;color:#666"><span>Payment date</span><span style="color:#222;font-weight:700">Saturday, 09/20/2025</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:20px;font-weight:600;color:#666"><span>Time</span><span style="color:#222;font-weight:700">3:45 PM</span></div>
+    </div>
+    <div id="coin1" class="coin" style="width:130px;height:130px;font-size:72px">$</div>
+    <div id="coin2" class="coin" style="width:100px;height:100px;font-size:54px">$</div>
+    <div id="coin3" class="coin" style="width:300px;height:300px;font-size:170px">$</div>
+  </div></section>
+
+  <!-- 4 THEN YOU'RE IN THE -->
+  <section class="sc" id="s_then"><div class="cam"><div id="then_line"></div></div></section>
+
+  <!-- 5 RIGHT PLACE (black) -->
+  <section class="sc" id="s_place" style="background:#000"><div class="cam">
+    <div id="place_line"></div>
+    <svg id="place_arc" class="abs" style="left:440px;top:990px" width="200" height="140" viewBox="0 0 200 140">
+      <path id="arcpath" d="M20 20 Q 100 70 180 40" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 14"/>
+      <path id="archead" d="M120 50 Q 160 52 182 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+  </div></section>
+
+  <!-- 6 CREATIVES / STARTING AT / PRICE (black) -->
+  <section class="sc" id="s_price" style="background:#000"><div class="cam">
+    <canvas id="grid" class="abs" width="1080" height="1920" style="left:0;top:0"></canvas>
+    <div id="glow" class="abs" style="left:540px;top:1010px;width:1200px;height:1200px;margin:-600px 0 0 -600px;border-radius:50%;
+         background:radial-gradient(circle, rgba(40,220,80,.85) 0%, rgba(20,150,50,.45) 22%, rgba(10,80,30,.15) 45%, rgba(0,0,0,0) 65%)"></div>
+    <div id="rays" class="abs" style="left:540px;top:1010px;width:1400px;height:1400px;margin:-700px 0 0 -700px;
+         background:repeating-conic-gradient(from 0deg, rgba(60,255,110,.16) 0deg 4deg, rgba(0,0,0,0) 4deg 13deg);
+         -webkit-mask:radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 30%, transparent 62%)"></div>
+    <div id="cr_word" class="abs" style="left:0;right:0;top:900px;text-align:center;font-size:104px;font-weight:700;color:#fff;letter-spacing:-1px"></div>
+    <div id="cr_sub" class="abs" style="left:0;right:0;top:1030px;text-align:center;font-size:34px;font-weight:500;color:#eee">Starting at:</div>
+    <div id="price" class="abs" style="left:0;right:0;top:960px;text-align:center;color:#fff;white-space:nowrap">
+      <span id="p_cur" style="font-size:66px;font-weight:700;vertical-align:28px"></span><span id="p_num" style="font-size:190px;font-weight:700;letter-spacing:-4px;margin-left:10px"></span><span id="p_cents" style="font-size:56px;font-weight:700;vertical-align:96px;color:#5dff8a"></span>
+    </div>
+    <div id="pc1" class="ecirc" style="width:150px;height:150px;font-size:80px;background:rgba(255,255,255,.12)"><span class="emoji">💸</span></div>
+    <div id="pc2" class="ecirc" style="width:90px;height:90px;font-size:46px;background:rgba(255,255,255,.12)"><span class="emoji">💸</span></div>
+  </div></section>
+
+  <!-- 7 YOU GET ADS (ghost phones) -->
+  <section class="sc" id="s_ads"><div class="cam">
+    <div id="ghosts" class="abs" style="inset:0"></div>
+    <div id="ads_line"></div>
+  </div></section>
+
+  <!-- 8 WITH EDITING -->
+  <section class="sc" id="s_edit"><div class="cam"><div id="edit_line"></div></div></section>
+
+  <!-- 9 CARDS carousel -->
+  <section class="sc" id="s_cards" style="background:#efeef1"><div class="cam">
+    <div id="track" class="abs" style="left:0;top:0;width:3000px;height:1920px"></div>
+    <div id="cdot" class="dot"></div>
+  </div></section>
+
+  <!-- 10 ALL IN APPLE STYLE -->
+  <section class="sc" id="s_apple"><div class="cam"><div id="apple_line"></div></div></section>
+
+  <!-- 11 EXCLUSIVE SOUND EFFECTS -->
+  <section class="sc" id="s_sfx"><div class="cam">
+    <div id="pills" class="abs" style="inset:0"></div>
+    <div id="sfx_eyebrow" class="abs" style="left:0;right:0;top:880px;text-align:center;font-size:26px;font-weight:600;letter-spacing:.42em;color:#7c7c80">EXCLUSIVE</div>
+    <div id="sfx_title" class="abs" style="left:0;right:0;top:920px;text-align:center;font-size:56px;font-weight:700;color:#6d6d72">Sound effects</div>
+  </div></section>
+
+  <!-- 12 SCRIPT card -->
+  <section class="sc" id="s_script"><div class="cam">
+    <div id="doc" class="abs" style="left:240px;top:560px;width:600px;height:800px">
+      <div class="abs" style="left:0;top:0;width:40px;height:40px;border-left:6px solid #111;border-top:6px solid #111"></div>
+      <div class="abs" style="left:16px;top:6px;font-size:80px;font-weight:800;color:#111;letter-spacing:-2px">Script</div>
+      <div id="doc_by" class="abs" style="left:24px;top:96px;font-size:26px;font-weight:700;color:#111"></div>
+      <div class="abs" style="right:30px;top:30px" id="doc_mark"></div>
+      <div class="abs" style="left:20px;right:20px;top:160px;height:520px;border-radius:30px;background:#0b0b0b;padding:34px 34px;color:#fff;font-size:19px;font-weight:600;line-height:1.55;text-align:center">
+        <div style="display:inline-block;background:#c6f03a;color:#111;padding:2px 14px;border-radius:4px;font-weight:800;margin-bottom:12px">Narration · Product ad</div>
+        <div>"Tired of paying a lot for a little?<br>Then <span style="background:#c6f03a;color:#111;padding:0 6px">this one is for you.</span>"</div>
+        <div style="margin-top:14px">Here you pick <span style="text-decoration:underline">the price you want to pay</span>.<br>Simple as that: the budget is yours.</div>
+        <div style="margin-top:14px">And it doesn't stop there.<br>Choose the style, the pace and the voice,<br>and get an ad that feels made for you.</div>
+        <div style="margin-top:16px;display:inline-block;background:#c6f03a;color:#111;padding:4px 14px;border-radius:4px;font-weight:800">Ready to start? Let's go.</div>
+        <div style="margin-top:16px">Fast, clean and built to sell.</div>
+      </div>
+      <div class="abs" style="left:-40px;right:-40px;top:700px;height:40px;background:#c6f03a;transform:rotate(-3deg);overflow:hidden">
+        <div id="tape" style="white-space:nowrap;font-size:22px;font-weight:800;color:#111;line-height:40px">script • script • script • script • script • script • script • script • script • script • script • script •</div>
+      </div>
+      <div class="abs" style="right:40px;top:770px;width:120px;height:60px;border-radius:16px;background:#f0f0f2;color:#8c8c90;font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center">PDF</div>
+    </div>
+  </div></section>
+
+  <!-- 13 AND VOICEOVER INCLUDED -->
+  <section class="sc" id="s_vo"><div class="cam">
+    <div id="spk1" class="ecirc" style="width:200px;height:200px;font-size:110px"><span class="emoji">🔊</span></div>
+    <div id="spk2" class="ecirc" style="width:90px;height:90px;font-size:46px"><span class="emoji">🔊</span></div>
+    <div id="wave" class="abs" style="left:340px;top:820px;width:400px;height:200px"></div>
+    <div id="vo_line"></div>
+  </div></section>
+
+  <!-- 14 TO MAKE YOUR PROJECT EVEN MORE.. -->
+  <section class="sc" id="s_make"><div class="cam"><div id="make_line"></div></div></section>
+
+  <!-- 15 PROFESSIONAL echo + bubble -->
+  <section class="sc" id="s_pro"><div class="cam">
+    <div id="pro_mark" class="abs" style="left:50%;top:780px;margin-left:-45px"></div>
+    <div id="pro_l1" class="abs" style="left:0;right:0;top:860px;text-align:center;font-size:104px;font-weight:800;color:#7d7d82;letter-spacing:-2px">Professional</div>
+    <div id="pro_l2" class="abs" style="left:0;right:0;top:960px;text-align:center;font-size:96px;font-weight:800;color:#a7a7ab;letter-spacing:-2px">Professional</div>
+    <div id="pro_l3" class="abs" style="left:0;right:0;top:1050px;text-align:center;font-size:84px;font-weight:800;color:#dcdcdf;letter-spacing:-2px">Professional</div>
+    <div id="pro_bub" class="abs" style="left:50%;top:1170px;margin-left:-160px;width:320px;height:96px;border-radius:22px;background:#1b1b1d;color:#fff;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 30px 40px rgba(0,0,0,.18)">
+      Professional
+      <div class="abs" style="left:136px;bottom:-22px;width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-top:26px solid #1b1b1d"></div>
+    </div>
+  </div></section>
+
+  <!-- 16 AND THE BEST PART -->
+  <section class="sc" id="s_best"><div class="cam"><div id="best_line"></div></div></section>
+
+  <!-- 17 iMESSAGE -->
+  <section class="sc" id="s_msg"><div class="cam">
+    <div id="msgwrap" class="abs" style="left:0;top:0;width:1080px;height:1920px">
+      <div id="m_head" class="abs" style="left:0;right:0;top:620px;text-align:center">
+        <div style="font-size:34px;font-weight:700;color:#77777b">iMessage</div>
+        <div style="font-size:22px;font-weight:600;color:#9a9a9e;margin-top:2px">Today 9:45</div>
+      </div>
+      <div id="m1" class="bub blue" style="left:600px;top:730px">Uploading now..</div>
+      <div id="m2" class="bub grey" style="left:300px;top:830px;font-size:22px;padding:12px 22px">ALREADY? WOW</div>
+      <div id="m3" class="bub blue" style="left:520px;top:930px;width:380px;height:130px;border-radius:30px;padding:0">
+        <div class="abs" style="left:24px;top:30px;width:54px;height:66px;border:4px solid #fff;border-radius:10px"></div>
+        <div class="abs" style="left:36px;top:52px;font-size:22px">♪</div>
+        <div class="abs" style="left:96px;top:34px;font-size:24px;font-weight:700">Finished_Creative.mp4</div>
+        <div class="abs" style="left:96px;top:68px;font-size:20px;font-weight:600;opacity:.85">96.44 MB</div>
+      </div>
+      <div id="m_spark" class="abs emoji" style="left:880px;top:900px;font-size:44px">✨</div>
+      <div id="m_react" class="abs emoji" style="left:490px;top:1030px;font-size:54px">🤩</div>
+    </div>
+  </div></section>
+
+  <!-- 18 PRICE / QUALITY / RELIABILITY -->
+  <section class="sc" id="s_pqr"><div class="cam">
+    <div id="pqr_text" class="abs" style="left:0;right:0;top:920px;text-align:center;font-size:62px;font-weight:700;color:#707075"></div>
+    <div id="q1" class="ecirc" style="width:150px;height:150px;font-size:80px"><span class="emoji"></span></div>
+    <div id="q2" class="ecirc" style="width:110px;height:110px;font-size:58px"><span class="emoji"></span></div>
+  </div></section>
+
+  <!-- 19 LEARN MORE -->
+  <section class="sc" id="s_learn"><div class="cam">
+    <div id="btn" class="abs" style="left:50%;top:960px;width:400px;height:130px;margin:-65px 0 0 -200px">
+      <svg class="abs" style="left:-16px;top:-16px" width="432" height="162" viewBox="0 0 432 162">
+        <rect id="btnring" x="6" y="6" width="420" height="150" rx="75" fill="none" stroke="#3f8ef0" stroke-width="7"/>
+      </svg>
+      <div id="btnfill" class="abs" style="inset:0;border-radius:65px;background:#3f8ef0;color:#fff;font-size:50px;font-weight:700;display:flex;align-items:center;justify-content:center">Learn more</div>
+    </div>
+    <div id="cursor" class="abs" style="width:58px;height:58px;border-radius:50%;background:#8f8f94;border:6px solid #e6e6e9"></div>
+  </div></section>
+
+  <!-- 20 AND COME GET YOUR CREATIVE MADE -->
+  <section class="sc" id="s_come"><div class="cam">
+    <div id="c_phone" class="abs" style="left:120px;top:830px;width:150px;height:280px;border-radius:26px;background:#f2f2f4;box-shadow:0 10px 30px rgba(0,0,0,.05)">
+      <div class="abs" style="left:57px;top:18px;width:36px;height:8px;border-radius:4px;background:#9a9a9e"></div>
+    </div>
+    <div id="come_line"></div>
+    <svg class="abs" style="left:300px;top:960px" width="460" height="170" viewBox="0 0 460 170">
+      <path id="c_arrow" d="M420 10 C 470 110, 300 140, 40 120" fill="none" stroke="#6e6e72" stroke-width="7" stroke-linecap="round"/>
+      <path id="c_head" d="M70 96 L 38 120 L 70 142" fill="none" stroke="#6e6e72" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div></section>
+
+  <!-- 21 I'LL BE WAITING FOR YOU HERE -->
+  <section class="sc" id="s_wait"><div class="cam"><div id="wait_line"></div></div></section>
+
+  <!-- 22 LOGO MARK -->
+  <section class="sc" id="s_logo"><div class="cam"><div id="logo_mark" class="abs" style="left:50%;top:50%"></div></div></section>
+
+  <!-- 23 WORDMARK -->
+  <section class="sc" id="s_word"><div class="cam">
+    <div id="wordmark" class="abs" style="left:0;right:0;top:925px;text-align:center;font-size:66px;font-weight:700;color:#111"></div>
+  </div></section>
+
+  <div id="flash"></div>
+  <div id="preload" class="emoji" style="position:absolute;left:-9999px">💸🔊✨🤩✅🔒🔑👀♪</div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const C = window.CONFIG;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const E = {
+  out3: x => 1 - Math.pow(1 - x, 3),
+  out5: x => 1 - Math.pow(1 - x, 5),
+  io3: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  in3: x => x * x * x,
+  back: x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const $ = id => document.getElementById(id);
+const mixHex = (a, b, x) => {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(lerp(v, pb[i], x))).join(',')})`;
+};
+function st(el, o) { for (const k in o) el.style[k] = o[k]; }
+
+// Brand mark: two simple eyes looking to the side (a neutral mark, not the original creator's logo)
+function mark(size, look = 0) {
+  const s = size;
+  return `<svg width="${s * 2}" height="${s}" viewBox="0 0 200 100">
+    <ellipse cx="52" cy="52" rx="40" ry="44" fill="none" stroke="#111" stroke-width="12"/>
+    <ellipse cx="148" cy="52" rx="40" ry="44" fill="none" stroke="#111" stroke-width="12"/>
+    <circle class="pupil" cx="${62 + look * 8}" cy="60" r="15" fill="#111"/>
+    <circle class="pupil" cx="${158 + look * 8}" cy="60" r="15" fill="#111"/></svg>`;
+}
+
+// ---------- word-by-word line (the core text style of the original) ----------
+// Words enter grey, larger and blurred, then settle sharp; the line re-centres as words arrive.
+class Words {
+  constructor(host, lines, o) {
+    this.o = Object.assign({ size: 60, weight: 700, color: '#111', from: '#b0b0b4', cx: 540, cy: 960, lh: 1.08, dur: .24, gap: .24 }, o);
+    this.host = $(host); this.lines = [];
+    lines.forEach((ln, li) => {
+      const items = ln.map(([text, t, extra]) => {
+        const s = document.createElement('span'); s.className = 'w'; s.innerHTML = text;
+        st(s, { fontSize: this.o.size + 'px', fontWeight: (extra && extra.weight) || this.o.weight });
+        this.host.appendChild(s);
+        return { s, t, color: (extra && extra.color) || this.o.color, from: (extra && extra.from) || this.o.from };
+      });
+      this.lines.push(items);
+    });
+    this.measured = false;
+  }
+  measure() {
+    const gap = this.o.size * this.o.gap;
+    this.lines.forEach(items => items.forEach(it => { it.w = it.s.getBoundingClientRect().width; it.h = it.s.getBoundingClientRect().height; it.gap = gap; }));
+    this.measured = true;
+  }
+  update(t) {
+    if (!this.measured) this.measure();
+    const n = this.lines.length, lh = this.o.size * this.o.lh;
+    this.lines.forEach((items, li) => {
+      const y = this.o.cy + (li - (n - 1) / 2) * lh;
+      const prog = items.map(it => P(t, it.t, it.t + this.o.dur));
+      const wp = items.map(it => E.out3(P(t, it.t, it.t + this.o.dur * .75)));
+      let vis = 0; items.forEach((it, i) => vis += (it.w + (i ? it.gap : 0)) * wp[i]);
+      let x = this.o.cx - vis / 2;
+      items.forEach((it, i) => {
+        const p = prog[i], e = E.out3(p);
+        if (i) x += it.gap * wp[i];
+        st(it.s, {
+          opacity: p <= 0 ? 0 : Math.min(1, p * 3),
+          filter: `blur(${(1 - e) * 10}px)`,
+          color: mixHex(it.from, it.color, e),
+          transform: `translate(${x + (1 - e) * 14}px, ${y - it.h / 2 + (1 - e) * 5}px) scale(${1.1 - .1 * e})`,
+          transformOrigin: '0 50%',
+        });
+        x += it.w * wp[i];
+      });
+    });
+  }
+}
+
+// camera + exit helpers
+// base framing per scene, matched to how large the original frames each scene
+const BASE = { s_need: 1.3, s_echo: 1.1, s_pay: 1.32, s_then: 1.25, s_ads: 1.15, s_apple: 1.15, s_sfx: 1.1, s_script: 1.12, s_vo: 1.25,
+  s_make: 1.65, s_pro: 1.15, s_best: 1.35, s_msg: 1.45, s_pqr: 1.15, s_learn: 1.25, s_come: 1.3, s_wait: 1.5, s_logo: 1.2, s_word: 1.45 };
+function cam(sec, s, x = 0, y = 0, blur = 0, op = 1) {
+  s *= BASE[sec.id] || 1;
+  st(sec.querySelector('.cam'), { transform: `translate(${x}px,${y}px) scale(${s})`, filter: blur ? `blur(${blur}px)` : 'none', opacity: op });
+}
+function zoomExit(lt, len, d = .12) { // blur + push-in as the scene leaves
+  const p = E.in3(P(lt, len - d, len)); return { s: 1 + p * .25, blur: p * 26, op: 1 - p * .9 };
+}
+function blurIn(lt, d = .14) { const p = E.out3(P(lt, 0, d)); return { s: 1.12 - .12 * p, blur: (1 - p) * 22, op: Math.min(1, p * 1.6) }; }
+
+// ---------- build scenes ----------
+const W = {};
+function build() {
+  W.need = new Words('need_line', [[['Need', .03], ['ad', .15]]], { size: 72, cy: 960 });
+  // echo lines
+  const echo = $('echo_lines');
+  [['#6f6f73', 92], ['#a3a3a7', 92], ['#c9c9cc', 92], ['#e7e7ea', 92]].forEach(([c, s], i) => {
+    const d = document.createElement('div'); d.className = 'abs';
+    st(d, { left: 0, right: 0, textAlign: 'center', fontSize: s + 'px', fontWeight: 700, color: c, letterSpacing: '-1px' });
+    d.textContent = 'Ad creatives'; d.dataset.i = i; echo.appendChild(d);
+  });
+  W.then = new Words('then_line', [[['Then', 2.31], ['you’re', 2.45], ['in', 2.63], ['the', 2.71]]], { size: 46, cy: 950 });
+  W.place = new Words('place_line', [[['right', 2.86, { color: '#ffffff', from: '#555558' }], ['place', 3.0, { color: '#ffffff', from: '#3a3a3c' }]]], { size: 70, cy: 950 });
+  $('cr_word').innerHTML = 'Creatives'.split('').map(c => `<span style="display:inline-block">${c}</span>`).join('');
+  $('p_cur').textContent = C.currency; $('p_num').textContent = C.price; $('p_cents').textContent = C.cents;
+  // grid
+  const g = $('grid').getContext('2d'); g.strokeStyle = 'rgba(120,255,150,.16)'; g.lineWidth = 2;
+  for (let x = 0; x <= 1080; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1920); g.stroke(); }
+  for (let y = 0; y <= 1920; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(1080, y); g.stroke(); }
+  // ghost phones
+  const gh = $('ghosts');
+  [[40, 120, 300, 420], [700, 330, 160, 220], [-60, 1150, 360, 620], [800, 1120, 280, 520], [380, -120, 240, 300]].forEach(([l, t, w, h]) => {
+    const d = document.createElement('div'); d.className = 'abs';
+    st(d, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', borderRadius: '34px', background: '#f1f1f4', filter: 'blur(3px)' });
+    gh.appendChild(d);
+  });
+  W.ads = new Words('ads_line', [[['You', 6.1], ['get', 6.24], ['ads', 6.4]]], { size: 64, cy: 960 });
+  W.edit = new Words('edit_line', [[['With', 6.65, { weight: 600, color: '#1a1a1a' }], ['editing', 6.84]]], { size: 108, cy: 960 });
+  buildCards();
+  W.apple = new Words('apple_line', [[['All', 9.53], ['in', 9.65], ['Apple', 9.79], ['style', 10.0]]], { size: 64, cy: 940 });
+  // pills
+  const pl = $('pills');
+  const pillSpec = [ // [x, y, w, h, knob]
+    [430, 760, 130, 66, 1], [700, 830, 120, 50, 0], [190, 1020, 150, 60, 0], [760, 1035, 80, 40, 0], [560, 1120, 40, 14, 0], [880, 760, 50, 18, 0],
+  ];
+  pillSpec.forEach(([x, y, w, h, k], i) => {
+    const d = document.createElement('div'); d.className = 'pill'; d.dataset.i = i;
+    st(d, { width: w + 'px', height: h + 'px' }); d._x = x; d._y = y; d._w = w; d._h = h;
+    if (k) { const kn = document.createElement('div'); kn.className = 'knob'; kn.id = 'knob'; st(kn, { width: (h - 12) + 'px', height: (h - 12) + 'px', top: '6px', left: '6px' }); d.appendChild(kn); }
+    pl.appendChild(d);
+  });
+  $('doc_by').textContent = 'by: ' + C.brand; $('doc_mark').innerHTML = mark(36);
+  // waveform
+  const wv = $('wave'); const bars = 34;
+  for (let i = 0; i < bars; i++) {
+    const b = document.createElement('div'); b.className = 'abs';
+    const h = i < 18 ? 30 + 150 * Math.abs(Math.sin(i * 1.7)) * Math.exp(-Math.pow((i - 6) / 6, 2)) + 10 : 8;
+    st(b, { left: (i * 11) + 'px', top: (100 - h / 2) + 'px', width: '6px', height: h + 'px', borderRadius: '3px', background: '#111' });
+    b.dataset.i = i; wv.appendChild(b);
+  }
+  W.vo = new Words('vo_line', [[['and', 12.28, { weight: 600 }], ['voiceover', 12.48, { weight: 600 }], ['included', 12.9, { weight: 600, color: '#8a8a8e' }]]], { size: 34, cy: 1080, color: '#3a3a3e' });
+  W.make = new Words('make_line', [[['To', 13.3], ['make', 13.52], ['your', 13.67], ['project', 13.8]], [['even', 14.16], ['more..', 14.5]]],
+    { size: 38, weight: 600, color: '#707075', from: '#d0d0d3', cy: 950, lh: 1.2 });
+  $('pro_mark').innerHTML = mark(45);
+  W.best = new Words('best_line', [[['And', 15.5], ['the', 15.61], ['best', 15.71], ['part', 15.88]]], { size: 50, cy: 950 });
+  W.come = new Words('come_line', [[['And', 21.16, { weight: 600, color: '#6e6e72' }], ['come', 21.47, { weight: 600, color: '#6e6e72' }], ['get', 21.65, { weight: 600, color: '#6e6e72' }]],
+                                   [['your', 21.81], ['creative', 21.93], ['made', 22.2]]], { size: 46, cx: 560, cy: 900, lh: 1.05 });
+  W.wait = new Words('wait_line', [[['I’ll', 22.67], ['be', 22.81], ['waiting', 22.89], ['for', 23.15], ['you', 23.38], ['here', 23.53], ['<span class="emoji" style="font-size:.8em">👀</span>', 23.62]]], { size: 46, cy: 950 });
+  $('logo_mark').innerHTML = mark(80); $('wordmark').textContent = C.brand;
+}
+
+function buildCards() {
+  const tr = $('track');
+  const mk = (x, title, inner, titleHtml) => {
+    const wrap = document.createElement('div'); wrap.className = 'abs'; st(wrap, { left: x + 'px', top: '700px', width: '330px', height: '560px' });
+    wrap.innerHTML = `<div class="cardTitle">${titleHtml || title}</div><div class="phone">${inner}</div>`;
+    tr.appendChild(wrap); return wrap;
+  };
+  const drv = (top, nm, car, sc = 1, op = 1) => `<div class="drv" style="top:${top}px;transform:scale(${sc});opacity:${op}"><div class="av"></div><div class="nm">${nm}</div><div class="rt">4.9 ★ • ${car}</div><div class="b1">Decline</div><div class="b2">Accept</div></div>`;
+  W.card1 = mk(0, 'Professional', `<div class="abs" style="left:14px;right:14px;top:14px;bottom:60px;border-radius:24px;background:#f2f2f4">
+     <div class="abs" style="left:0;right:0;top:26px;text-align:center;font-size:17px;font-weight:700;color:#444">Choose your driver</div></div>
+     <div class="abs" style="left:14px;right:14px;top:14px">${drv(64, 'James Carter', 'Toyota Corolla')}${drv(190, 'Emma Wilson', 'Honda Civic')}${drv(316, 'Lucas Brown', 'Kia Rio', .8, .7)}</div>`);
+  const brazil = 'M18 22 L28 14 L36 16 L42 8 L52 10 L58 6 L64 14 L70 16 L78 22 L90 28 L98 36 L96 44 L90 50 L86 58 L84 66 L78 72 L70 76 L64 84 L58 92 L52 99 L47 93 L51 85 L45 79 L43 71 L37 66 L35 58 L27 54 L21 50 L13 48 L7 42 L3 36 L10 30 Z';
+  const pin = (x, y, r, id) => `<g id="${id}" transform="translate(${x} ${y})"><circle r="${r}" fill="#fff" stroke="#f26b2a" stroke-width="${r * .22}"/><path d="M${-r * .35} ${r * .35} L${r * .35} ${-r * .35} M${-r * .15} ${-r * .38} L${r * .38} ${-r * .38} L${r * .38} ${r * .15}" stroke="#f26b2a" stroke-width="${r * .2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  W.card2 = mk(420, 'Dynamic', `<div class="abs" style="left:22px;top:30px;font-size:15px;font-weight:700;color:#333">And that’s why</div>
+     <svg class="abs" style="left:10px;top:90px" width="310" height="330" viewBox="0 0 100 106"><path d="${brazil}" fill="#f26b2a"/>
+     ${pin(82, 22, 9, 'pinA')}${pin(84, 44, 6, 'pinB')}${pin(70, 54, 5, 'pinC')}${pin(78, 58, 4.5, 'pinD')}${pin(58, 40, 3.5, 'pinE')}</svg>`);
+  let ppl = ''; for (let r = 0; r < 2; r++) for (let c = 0; c < 7; c++) ppl += `<div class="abs" style="left:${40 + c * 38}px;top:${70 + r * 46}px;width:26px;height:36px;filter:drop-shadow(0 0 6px #ff2020)"><div style="width:14px;height:14px;border-radius:50%;background:#ff2b2b;margin:0 auto"></div><div style="width:26px;height:16px;border-radius:13px 13px 4px 4px;background:#ff2b2b;margin-top:3px"></div></div>`;
+  W.card3 = mk(840, 'Top quality', `<div class="abs" style="inset:0;background:radial-gradient(circle at 50% 55%, #6a0b0b 0%, #2a0505 55%, #120202 100%)">${ppl}
+     <div id="sales" class="abs" style="left:0;right:0;top:220px;text-align:center;font-size:150px;font-weight:800;color:#ff2222;text-shadow:0 0 30px #ff1a1a;letter-spacing:-6px">66</div>
+     <div class="abs" style="left:0;right:0;top:390px;text-align:center;font-size:44px;font-weight:800;color:#fff">SALES</div>
+     <div class="abs" style="right:-60px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:#ff2222;filter:blur(30px);opacity:.6"></div></div>`,
+     `<span style="color:#1b1b1b">Top</span> <span id="tq_q">quality</span>`);
+}
+
+// ---------- scene timeline (seconds) ----------
+const S = [
+  ['s_need', 0, .45, (lt, t, el) => {
+    W.need.update(t); const ex = zoomExit(lt, .45, .08); cam(el, (1 + lt * .08) * ex.s, 0, 0, ex.blur, ex.op);
+  }],
+  ['s_echo', .45, 1.05, (lt, t, el) => {
+    [...$('echo_lines').children].forEach(d => {
+      const i = +d.dataset.i, off = E.out3(P(lt, 0, .5)) * 90;
+      st(d, { top: (700 + i * 100 - off) + 'px', opacity: clamp(lt * 6 - i * .5), filter: `blur(${i * 1.2}px)` });
+    });
+    const p = E.back(P(lt, .02, .3)); st($('pausecard'), { transform: `translateY(${(1 - p) * 140}px) scale(${.7 + .3 * p})`, opacity: clamp(lt * 8) });
+    $('pausebar').style.width = (30 + lt * 80) + '%';
+    const bi = blurIn(lt, .1), ex = zoomExit(lt, .6, .1); cam(el, bi.s * ex.s, 0, 0, bi.blur + ex.blur, bi.op * ex.op);
+  }],
+  ['s_pay', 1.05, 2.25, (lt, t, el) => {
+    const m = E.out3(P(lt, .1, .26));
+    st($('pay_pill'), { opacity: 1 - m, transform: `scale(${1 + m * .5})` });
+    st($('pay_check'), { opacity: m, transform: `scale(${.4 + .6 * E.back(P(lt, .1, .3))})` });
+    st($('pay_title'), { opacity: clamp(lt * 5), filter: `blur(${(1 - E.out3(P(lt, 0, .2))) * 8}px)`, color: mixHex('#b5b5b9', '#333333', E.out3(P(lt, 0, .25))) });
+    const amts = C.paymentAmounts, idx = Math.min(amts.length - 1, Math.floor(P(lt, .3, 1.1) * amts.length));
+    $('pay_amt').textContent = amts[idx]; st($('pay_amt'), { opacity: E.out3(P(lt, .28, .4)) });
+    st($('pay_info'), { opacity: E.out3(P(lt, .35, .55)), transform: `translateY(${(1 - E.out3(P(lt, .35, .55))) * 30}px)` });
+    const c1 = E.out3(P(lt, .25, .5)); st($('coin1'), { left: lerp(120, 230, c1) + 'px', top: '560px', opacity: c1, transform: `scale(${.6 + .4 * c1})` });
+    const c2 = E.out3(P(lt, .45, .7)); st($('coin2'), { left: lerp(900, 760, c2) + 'px', top: (650 - lt * 20) + 'px', opacity: c2 });
+    const c3 = E.out3(P(lt, .45, 1.1)); st($('coin3'), { left: lerp(1100, 820, c3) + 'px', top: lerp(200, 180, c3) + 'px', opacity: c3 * .9, filter: `blur(${4 + c3 * 3}px)`, transform: `scale(${.6 + .5 * c3})` });
+    const ex = zoomExit(lt, 1.2, .14);
+    cam(el, (1 + lt * .06) * ex.s, -lt * 30, 0, ex.blur, ex.op);
+  }],
+  ['s_then', 2.25, 2.79, (lt, t, el) => { W.then.update(t); cam(el, 1 + lt * .05); }],
+  ['s_place', 2.79, 3.8, (lt, t, el) => {
+    W.place.update(t);
+    const a = P(lt, .05, 1.0); st($('place_arc'), { opacity: E.out3(P(lt, .05, .2)), transform: `rotate(${a * 200}deg)`, transformOrigin: '100px 60px' });
+    $('arcpath').setAttribute('stroke-dashoffset', -lt * 120);
+    const out = E.in3(P(lt, .78, 1.0)); st($('place_line'), { filter: `blur(${out * 18}px)`, opacity: 1 - out });
+    cam(el, 1 + lt * .05);
+  }],
+  ['s_price', 3.8, 5.74, (lt, t, el) => {
+    // letters of "Creatives" bounce in
+    [...$('cr_word').children].forEach((s, i) => {
+      const p = P(lt, .02 + i * .025, .2 + i * .025), e = E.back(p);
+      st(s, { transform: `translateY(${(1 - e) * -60}px) rotate(${(1 - e) * (i % 2 ? 10 : -10)}deg)`, opacity: clamp(p * 4) });
+    });
+    const sub = E.out3(P(lt, .48, .64)); st($('cr_sub'), { opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` });
+    // zoom out to the price
+    const z = E.io3(P(lt, .95, 1.2));
+    st($('cr_word'), { transform: `translateY(${-z * 150}px) scale(${1 - .45 * z})`, filter: z > 0 && z < 1 ? `blur(${Math.sin(z * Math.PI) * 6}px)` : 'none' });
+    st($('cr_sub'), { transform: `translateY(${-z * 205}px) scale(${1 - .4 * z})` });
+    const pr = E.out5(P(lt, 1.05, 1.35));
+    st($('price'), { opacity: pr, transform: `scale(${1.3 - .3 * pr})`, filter: `blur(${(1 - pr) * 16}px)` });
+    st($('p_num'), { color: mixHex('#46ff7a', '#ffffff', P(lt, 1.3, 1.7)), textShadow: `0 0 ${40 - 25 * P(lt, 1.3, 1.7)}px rgba(60,255,120,.9)` });
+    const gl = E.out3(P(lt, 1.0, 1.25)) * (1 - .35 * P(lt, 1.4, 1.9));
+    st($('glow'), { opacity: gl, transform: `scale(${.6 + .5 * gl + Math.sin(lt * 9) * .02})` });
+    st($('rays'), { opacity: gl * .9, transform: `rotate(${lt * 14}deg)` });
+    st($('grid'), { opacity: gl * .8, transform: `scale(${1.1 - .1 * gl})` });
+    const c1 = E.out3(P(lt, .9, 1.2)); st($('pc1'), { left: lerp(-80, 140, c1) + 'px', top: lerp(820, 760, c1) + 'px', opacity: c1, filter: `blur(${(1 - c1) * 8}px)` });
+    const c2 = E.out3(P(lt, 1.15, 1.4)); st($('pc2'), { left: lerp(1080, 870, c2) + 'px', top: (800 - lt * 10) + 'px', opacity: c2 });
+    cam(el, 1 + lt * .03);
+  }],
+  ['s_ads', 5.74, 6.62, (lt, t, el) => {
+    [...$('ghosts').children].forEach((d, i) => st(d, { transform: `translateY(${-lt * (60 + i * 25)}px)` }));
+    W.ads.update(t); const bi = blurIn(lt, .12), ex = zoomExit(lt, .88, .1);
+    cam(el, bi.s * ex.s * (1 + lt * .04), 0, 0, bi.blur + ex.blur, bi.op * ex.op);
+  }],
+  ['s_edit', 6.62, 7.2, (lt, t, el) => {
+    W.edit.update(t); const sh = E.io3(P(lt, .38, .55));
+    cam(el, 1 - sh * .45, 0, 0, sh * 10, 1 - E.in3(P(lt, .45, .58)));
+  }],
+  ['s_cards', 7.2, 9.46, (lt, t, el) => {
+    // active card index by voice: Professional 7.4, Dynamic 8.24, Top quality 8.76
+    const s1 = E.io3(P(t, 8.08, 8.3)), s2 = E.io3(P(t, 8.58, 8.8));
+    const pos = s1 + s2; // 0..2
+    const centers = [375, 795, 1215]; // card left positions in track + 165 = centre
+    const tx = 540 - (165 + pos * 420);
+    $('track').style.transform = `translateX(${tx}px)`;
+    [W.card1, W.card2, W.card3].forEach((c, i) => {
+      const d = Math.abs(pos - i), sc = 1 - Math.min(1, d) * .12;
+      st(c, { transform: `scale(${sc})`, opacity: 1 - Math.min(1, d) * .25, filter: `blur(${Math.min(1, d) * 1.5}px)` });
+    });
+    st($('cdot'), { left: '529px', top: '1290px', opacity: E.out3(P(lt, .2, .35)) });
+    // card 1 rows slide in
+    // pins pop
+    ['pinA', 'pinB', 'pinC', 'pinD', 'pinE'].forEach((id, i) => {
+      const p = E.back(P(t, 8.3 + i * .07, 8.5 + i * .07)); const g = document.getElementById(id);
+      g.style.transform = `scale(${p})`; g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+    });
+    $('tq_q').style.color = mixHex('#b8b8bc', '#1b1b1b', E.out3(P(t, 8.95, 9.15)));
+    $('tq_q').style.filter = `blur(${(1 - E.out3(P(t, 8.95, 9.15))) * 6}px)`;
+    const n = Math.round(lerp(66, 80, E.out3(P(t, 8.95, 9.35)))); document.getElementById('sales').textContent = n;
+    const bi = blurIn(lt, .18), ex = zoomExit(lt, 2.26, .16);
+    cam(el, bi.s * ex.s * (1 + lt * .015), 0, 0, bi.blur + ex.blur, bi.op * ex.op);
+  }],
+  ['s_apple', 9.46, 10.5, (lt, t, el) => {
+    W.apple.update(t); const ex = zoomExit(lt, 1.04, .08); cam(el, (1 + lt * .05) * ex.s, 0, -lt * 15, ex.blur, ex.op);
+  }],
+  ['s_sfx', 10.5, 11.8, (lt, t, el) => {
+    [...$('pills').children].forEach(d => {
+      const i = +d.dataset.i, p = E.out3(P(lt, .02 + i * .05, .35 + i * .05));
+      const dx = [-260, 300, -360, 320, 140, 260][i], dy = [-120, -60, 140, 150, 160, -140][i];
+      st(d, { left: (d._x + dx * (1 - p) - lt * [8, -10, 12, -14, 6, -8][i] * 4) + 'px', top: (d._y + dy * (1 - p)) + 'px', opacity: p, filter: `blur(${(1 - p) * 10}px)` });
+    });
+    const k = $('knob'); if (k) k.style.transform = `translateX(${E.io3(P(lt, .45, .6)) * 64}px)`;
+    const eb = E.out3(P(t, 10.68, 10.9)); st($('sfx_eyebrow'), { opacity: eb, filter: `blur(${(1 - eb) * 8}px)`, letterSpacing: (.2 + .22 * eb) + 'em' });
+    const ti = E.out3(P(t, 11.06, 11.3)); st($('sfx_title'), { opacity: ti, filter: `blur(${(1 - ti) * 12}px)`, transform: `scale(${1.1 - .1 * ti})` });
+    const ex = zoomExit(lt, 1.3, .12); cam(el, (1 + lt * .04) * ex.s, 0, 0, ex.blur, ex.op);
+  }],
+  ['s_script', 11.8, 12.27, (lt, t, el) => {
+    const p = E.out3(P(lt, 0, .2));
+    st($('doc'), { transform: `rotate(${(1 - p) * -6}deg) scale(${.9 + .1 * p})` });
+    $('tape').style.transform = `translateX(${-lt * 160}px)`;
+    const bi = blurIn(lt, .16), ex = zoomExit(lt, .47, .1); cam(el, bi.s * ex.s, 0, 0, bi.blur + ex.blur, bi.op * ex.op);
+  }],
+  ['s_vo', 12.27, 13.26, (lt, t, el) => {
+    const a = E.out3(P(lt, .1, .4)); st($('spk1'), { left: lerp(1100, 780, a) + 'px', top: lerp(520, 600, a) + 'px', opacity: a, transform: `scale(${.6 + .4 * a})` });
+    const b = E.out3(P(lt, 0, .25)); st($('spk2'), { left: lerp(200, 250, b) + 'px', top: '1010px', opacity: b });
+    const prog = P(lt, .1, .95) * 34;
+    [...$('wave').children].forEach((bar, i) => { bar.style.background = i < 18 ? '#111' : (i < prog ? '#3fd14a' : '#111'); bar.style.opacity = i < 18 || i < prog + 6 ? 1 : .4; });
+    W.vo.update(t);
+    const bi = blurIn(lt, .1), ex = zoomExit(lt, .99, .14); cam(el, bi.s * ex.s * (1 + lt * .04), 0, 0, bi.blur + ex.blur, bi.op * ex.op);
+  }],
+  ['s_make', 13.26, 14.62, (lt, t, el) => {
+    W.make.update(t);
+    // background dips from white to mid grey, like the original
+    const k = P(t, 13.85, 14.6); const g = Math.round(lerp(255, 132, E.in3(k)));
+    el.style.background = `rgb(${g},${g},${g + 2})`;
+    cam(el, 1 + lt * .05);
+  }],
+  ['s_pro', 14.62, 15.43, (lt, t, el) => {
+    [['pro_l1', 0], ['pro_l2', .04], ['pro_l3', .08]].forEach(([id, d]) => {
+      const p = E.out3(P(lt, .05 + d, .25 + d)); st($(id), { opacity: p, filter: `blur(${(1 - p) * 14}px)`, transform: `translateY(${(1 - p) * -40}px)` });
+    });
+    const m = E.back(P(lt, .02, .2)); st($('pro_mark'), { transform: `scale(${m})`, opacity: clamp(m) });
+    const b = E.back(P(lt, .2, .38)); st($('pro_bub'), { transform: `rotate(${-4 * b}deg) scale(${b})`, opacity: clamp(b * 2) });
+    const ex = zoomExit(lt, .81, .1); cam(el, (1 + lt * .04) * ex.s, 0, 0, ex.blur, ex.op);
+  }],
+  ['s_best', 15.43, 16.05, (lt, t, el) => { W.best.update(t); const ex = zoomExit(lt, .62, .08); cam(el, (1 + lt * .06) * ex.s, 0, 0, ex.blur, ex.op); }],
+  ['s_msg', 16.05, 18.3, (lt, t, el) => {
+    const h = E.out3(P(lt, 0, .2)); st($('m_head'), { opacity: h, filter: `blur(${(1 - h) * 10}px)` });
+    const pop = (id, a) => { const p = E.back(P(lt, a, a + .22)); st($(id), { transform: `scale(${p})`, opacity: clamp(p * 2), transformOrigin: id === 'm2' ? '0% 100%' : '100% 100%' }); };
+    pop('m1', .12); pop('m2', .72); pop('m3', 1.22);
+    const sp = E.back(P(lt, 1.32, 1.5)); st($('m_spark'), { transform: `scale(${sp}) rotate(${lt * 40}deg)`, opacity: clamp(sp) });
+    const r = E.back(P(lt, 1.52, 1.72)); st($('m_react'), { transform: `scale(${r})`, opacity: clamp(r) });
+    const z = E.io3(P(lt, .9, 1.5));
+    const out = E.in3(P(lt, 2.05, 2.25));
+    st($('msgwrap'), { transform: `translate(${-z * 60}px, ${-z * 80}px) scale(${1 + z * .12})` });
+    cam(el, 1 - out * .55, 0, 0, out * 8, 1 - out);
+  }],
+  ['s_pqr', 18.3, 20.4, (lt, t, el) => {
+    const parts = [[18.3, 'Affordable price', '💸', '💸'], [19.02, 'Quality', '✅', '✅'], [19.62, 'Reliability', '🔒', '🔑']];
+    let k = 0; parts.forEach((p, i) => { if (t >= p[0]) k = i; });
+    const [a, txt, e1, e2] = parts[k], b = k < 2 ? parts[k + 1][0] : 20.4, l = t - a;
+    const tx = $('pqr_text'); tx.textContent = txt;
+    const pin = E.out3(P(l, 0, .16)), pout = E.in3(P(t, b - .1, b));
+    st(tx, { opacity: pin * (1 - pout), filter: `blur(${(1 - pin) * 14 + pout * 14}px)`, transform: `scale(${1.08 - .08 * pin})` });
+    const q1 = $('q1'), q2 = $('q2'); q1.firstChild.textContent = e1; q2.firstChild.textContent = e2;
+    const pos = [[[150, 1000], [790, 760]], [[750, 960], [230, 780]], [[780, 700], [180, 1040]]][k];
+    const c1 = E.back(P(l, .02, .22)), c2 = E.back(P(l, .08, .28));
+    st(q1, { left: pos[0][0] + 'px', top: (pos[0][1] - l * 20) + 'px', transform: `scale(${c1 * (1 - pout)})` });
+    st(q2, { left: pos[1][0] + 'px', top: (pos[1][1] + l * 16) + 'px', transform: `scale(${c2 * (1 - pout)})` });
+    cam(el, 1 + lt * .02);
+  }],
+  ['s_learn', 20.4, 21.16, (lt, t, el) => {
+    const b = E.out3(P(lt, 0, .16)); st($('btn'), { opacity: b, filter: `blur(${(1 - b) * 16}px)` });
+    const ring = $('btnring'), len = 2 * (420 - 150) + Math.PI * 150;
+    ring.setAttribute('stroke-dasharray', len); ring.setAttribute('stroke-dashoffset', len * (1 - E.io3(P(lt, .12, .5))));
+    const fill = E.out3(P(lt, .05, .4)); st($('btnfill'), { clipPath: `inset(0 ${100 - fill * 100}% 0 0 round 65px)` });
+    const mv = E.io3(P(lt, .2, .55));
+    const tap = P(lt, .58, .7), tapE = Math.sin(tap * Math.PI);
+    st($('cursor'), { left: lerp(820, 560, mv) + 'px', top: lerp(1250, 975, mv) + 'px', transform: `scale(${1 - tapE * .25})`, background: mixHex('#8f8f94', '#3d6fb8', tapE), opacity: E.out3(P(lt, .15, .25)) });
+    st($('btnfill'), { transform: `scale(${1 - tapE * .05})` });
+    const ex = zoomExit(lt, .76, .08); cam(el, ex.s, 0, 0, ex.blur, ex.op);
+  }],
+  ['s_come', 21.16, 22.56, (lt, t, el) => {
+    const ph = E.out3(P(lt, 0, .18)); st($('c_phone'), { opacity: ph, transform: `translateY(${(1 - ph) * 30}px)` });
+    W.come.update(t);
+    const ar = $('c_arrow'), L = 520; ar.setAttribute('stroke-dasharray', L); ar.setAttribute('stroke-dashoffset', L * (1 - E.io3(P(t, 21.9, 22.3))));
+    $('c_head').style.opacity = P(t, 22.25, 22.32);
+    const ex = zoomExit(lt, 1.4, .12); cam(el, (1 + lt * .03) * ex.s, 0, 0, ex.blur, ex.op);
+  }],
+  ['s_wait', 22.56, 23.64, (lt, t, el) => { W.wait.update(t); cam(el, 1 + lt * .04); }],
+  ['s_logo', 23.64, 25.6, (lt, t, el) => {
+    cam(el, 1 + lt * .02);
+    const p = E.back(P(lt, 0, .2)); const blink = Math.abs(lt - 1.2) < .06 ? .15 : 1;
+    const look = Math.sin(clamp((lt - .4) / 1.2) * Math.PI);
+    $('logo_mark').innerHTML = mark(80, look);
+    st($('logo_mark'), { transform: `translate(-50%,-50%) scale(${p}) scaleY(${blink})`, opacity: clamp(p * 2) });
+  }],
+  ['s_word', 25.6, 27.74, (lt, t, el) => {
+    const p = E.out3(P(lt, 0, .15)); const out = P(t, 27.2, 27.55);
+    st($('wordmark'), { opacity: p * (1 - out), filter: `blur(${(1 - p) * 10}px)` }); cam(el, 1 + lt * .02);
+    el.style.background = t > 27.55 ? '#000' : '#fff';
+  }],
+];
+window.SCENES = S.map(([id, a, b]) => ({ id, a, b }));
+
+// flashes between scenes (grey dips), [start, end, colour]
+const FLASH = [[2.74, 2.86, '#4b4b4d'], [5.70, 5.80, '#8c8c8e']];
+
+window.render = function (t) {
+  S.forEach(([id, a, b, fn]) => {
+    const el = $(id), on = t >= a && t < b;
+    el.style.display = on ? 'block' : 'none';
+    if (on) fn(t - a, t, el);
+  });
+  const fl = $('flash'); fl.style.opacity = 0;
+  FLASH.forEach(([a, b, c]) => { if (t >= a && t < b) { fl.style.background = c; fl.style.opacity = Math.sin(P(t, a, b) * Math.PI); } });
+};
+
+document.fonts.ready.then(() => Promise.all([document.fonts.load('700 40px Urbanist'), document.fonts.load('600 40px Urbanist'), document.fonts.load('800 40px Urbanist'), document.fonts.load('40px "Noto Color Emoji"', '💸🔊✨🤩✅🔒🔑👀')]))
+  .then(() => { build(); render(0); window.READY = true; });
+</script>
+</body>
+</html>
